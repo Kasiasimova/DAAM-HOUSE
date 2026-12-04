@@ -1,0 +1,6 @@
+{
+  "name": "Daam House",
+  "description": "DAAM HOUSE — онлайн-кухня формата «Весь стол под ключ» в Бишкеке. Салаты на заказ по 1 кг, пицца и готовые праздничные наборы.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

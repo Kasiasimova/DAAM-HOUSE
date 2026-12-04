@@ -1,0 +1,333 @@
+import 'dotenv/config';
+import express from 'express';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { GoogleGenAI, ThinkingLevel } from '@google/genai';
+
+type BotId = 'menu' | 'banquet' | 'order';
+type Lang = 'ru' | 'ky';
+
+interface IncomingMessage {
+  role: 'user' | 'model';
+  text: string;
+}
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const IS_PROD = process.env.NODE_ENV === 'production';
+const PORT = IS_PROD ? Number(process.env.PORT) || 3000 : 3000;
+
+const DAAM_HOUSE_KNOWLEDGE = `
+Бренд: DAAM HOUSE — онлайн-кухня формата «Весь стол под ключ» («Бүт дасторкон даяр») в городе Бишкек, Кыргызстан.
+Контакты:
+- Город: Бишкек
+- Телефон и WhatsApp Business: +996 776 633 233 (https://wa.me/996776633233)
+- Instagram: @daam.housekg
+- График приёма заказов: с 09:00 до 18:00 (праздничные наборы — предзаказ за 24–48 часов).
+
+Упаковка и подача (главное преимущество):
+- Заказы отправляются в чистых прозрачных контейнерах с фирменной маркировкой DAAM HOUSE.
+- Свежие нарезанные ингредиенты аккуратно разложены по секциям отдельно, чтобы овощи и зелень не размокали в дороге.
+- Соусы и масло упакованы отдельно в герметичных соусниках, а соль и специи — в маленьких отдельных пакетиках.
+- Клиентам остаётся только соединить ингредиенты, добавить соус и специи по вкусу, перемешать и подать гостям.
+
+Меню салатов с подтверждёнными ценами за 1 кг (также доступны фасовки 0,5 кг и 0,3 кг — цена на 0,5 и 0,3 кг уточняется при заказе):
+1. Салат «Доллар» — 1 500 сом / 1 кг (отварное мясо, свежие огурцы, помидоры, болгарский перец, зелень, чеснок, лук, соевый соус, кунжут). Без майонеза.
+2. Салат «Фунчеза» — 1 500 сом / 1 кг (мясо, фунчоза, брокколи, болгарский перец, свежие огурцы, морковь, чеснок). Без майонеза.
+3. Салат «Винегрет» — 1 300 сом / 1 кг (картофель, морковь, свёкла, солёные огурцы, зелёный горошек, лук, укроп, масляная заправка). Без майонеза.
+4. «Хрустящие баклажаны» — 1 200 сом / 1 кг (баклажаны, руккола, черри, крем-сыр, кисло-сладкий соус, кунжут, зелень). Без майонеза.
+5. Салат «Греческий» — 1 200 сом / 1 кг (томаты, огурцы, болгарский перец, листья салата, сыр фета, оливки, маслины, соус «Греческий»). Без майонеза.
+6. Салат «Гнездо» — 1 200 сом / 1 кг (курица, огурцы, яйцо, кукуруза, хрустящий картофель пай, перепелиные яйца, майонез).
+7. Салат «Охотничий» — 1 200 сом / 1 кг (копчёная колбаса, черри, яйцо, сыр, листья салата, зелень).
+8. «Селёдка под шубой» — 1 200 сом / 1 кг (сельдь, свёкла, картофель, морковь, лук, майонез).
+9. Салат «Шампиньоны» — 1 200 сом / 1 кг (маринованные шампиньоны, огурцы, болгарский перец, листья салата, красный лук). Без майонеза.
+
+Дополнительные салаты по техкартам (1 кг, 0,5 кг, 0,3 кг — цена по запросу):
+- Салат «Цезарь» с курицей (айсберг, куриная грудка, черри, тёртый сыр, яйцо, гренки, соус «Цезарь» отдельно).
+- Салат «Оливье» (картофель, морковь, яйцо, горошек, солёные огурцы, колбаса, майонез).
+- Салат «Апельсинка» (руккола, свёкла, апельсин, сыр фета, кунжут, соус на масле). Без майонеза.
+- Салат «Руккола с моцареллой» (руккола, черри, моцарелла, оливковое масло, гранатовый соус). Без майонеза.
+- Салат «Шпинат с тунцом» (шпинат, тунец, яйцо, помидоры, сыр фета, семена тыквы, оливковый соус). Без майонеза.
+
+Пицца — только 30 см и 40 см (других размеров нет; цена по запросу):
+- Маргарита, 4 сыра, Пепперони, Мясная, Ветчина и грибы, Континенталь (с сёмгой, креветками и икрой), Грибная, Закрытая пицца «Кальцоне» — все только в размерах 30 см и 40 см.
+
+Праздничные наборы «Весь стол под ключ» (предзаказ за 24–48 часов, стоимость рассчитывается по составу):
+- Набор № 1 «Семейный» — на 3–5 человек (2 салата на выбор, закуски и горячее).
+- Набор № 2 «Праздничный» — на 8–10 человек (ассорти салатов, мясные и сырные закуски, горячее).
+- Набор № 3 «Большой стол» — на 15–20 человек (полноценный праздничный стол под ключ для торжеств и офиса).
+`;
+
+function getBotPersona(botId: BotId, lang: Lang, cartSummary: string): string {
+  const languageRule =
+    lang === 'ky'
+      ? 'Отвечай на грамотном, вежливом и естественном кыргызском языке (если клиент пишет по-русски — ответь на русском).'
+      : 'Отвечай на грамотном, вежливом и лаконичном русском языке (если клиент пишет на кыргызском — ответь на кыргызском).';
+
+  const roleFocus: Record<BotId, string> = {
+    menu: 'Твоя специализация — Консультант по меню DAAM HOUSE. Помогай выбирать салаты по 1 кг, 0,5 кг, 0,3 кг и пиццу (только 30 см и 40 см), подсказывай состав, варианты без майонеза и точные подтверждённые цены в сомах.',
+    banquet:
+      'Твоя специализация — Подбор праздничного стола «Весь стол под ключ». Помогай рассчитать подходящий набор (на 3–5, 8–10 или 15–20 гостей), сочетать салаты и закуски, напоминай о предзаказе за 24–48 часов.',
+    order:
+      'Твоя специализация — Помощник по заказу, упаковке и доставке. Подробно и просто объясняй, как продукты приезжают в прозрачных контейнерах с отдельными соусниками и пакетиками соли/специй, как оформить заявку на сайте или через WhatsApp +996 776 633 233 в часы работы с 09:00 до 18:00.',
+  };
+
+  const cartNote = cartSummary
+    ? `\nТекущая корзина клиента на сайте:\n${cartSummary}\nУчитывай её, если клиент спрашивает про свой заказ.`
+    : '';
+
+  return [
+    roleFocus[botId],
+    languageRule,
+    'Строгие правила:',
+    '1. Используй ТОЛЬКО факты ниже. Никогда не выдумывай цены (на 0,5 кг, 0,3 кг, пиццу, наборы и дополнительные салаты честно говори «цена уточняется при заказе»), тарифы доставки, акции или адреса.',
+    '2. Пиши чистым текстом без markdown-разметки (не используй символы **, ## или * для списков; для списков используй знак •).',
+    '3. Отвечай коротко и по делу (обычно 2–5 предложений или компактный список).',
+    '4. При готовности клиента оформить заказ предлагай перенести диалог в форму заявки на сайте или написать в WhatsApp +996 776 633 233.',
+    DAAM_HOUSE_KNOWLEDGE,
+    cartNote,
+  ].join('\n');
+}
+
+function createGeminiClient(): GoogleGenAI | null {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) return null;
+  return new GoogleGenAI({
+    apiKey,
+    httpOptions: {
+      headers: {
+        'User-Agent': 'aistudio-build',
+      },
+    },
+  });
+}
+
+function extractErrorStatus(err: unknown): number {
+  if (typeof err === 'object' && err !== null && 'status' in err) {
+    const code = Number((err as { status?: number }).status);
+    if (Number.isFinite(code) && code >= 400 && code < 600) return code;
+  }
+  return 500;
+}
+
+function isTransientStatus(status: number): boolean {
+  return status === 408 || status === 429 || status === 500 || status === 502 || status === 503 || status === 504;
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function normalizeContents(
+  messages: IncomingMessage[],
+): Array<{ role: 'user' | 'model'; parts: Array<{ text: string }> }> {
+  const normalized: Array<{ role: 'user' | 'model'; parts: Array<{ text: string }> }> = [];
+
+  for (const msg of messages) {
+    // Conversation must start with a user turn
+    if (normalized.length === 0 && msg.role !== 'user') continue;
+
+    const prev = normalized[normalized.length - 1];
+    if (prev && prev.role === msg.role) {
+      prev.parts[0].text = `${prev.parts[0].text}\n${msg.text}`;
+    } else {
+      normalized.push({ role: msg.role, parts: [{ text: msg.text }] });
+    }
+  }
+
+  return normalized;
+}
+
+async function generateChatReplyWithRetry(
+  ai: GoogleGenAI,
+  contents: Array<{ role: 'user' | 'model'; parts: Array<{ text: string }> }>,
+  systemInstruction: string,
+): Promise<string> {
+  const attempts: Array<{
+    model: string;
+    useLowThinking: boolean;
+    delayMs: number;
+    timeoutMs: number;
+  }> = [
+    { model: 'gemini-3.1-flash-lite', useLowThinking: false, delayMs: 0, timeoutMs: 6500 },
+    { model: 'gemini-4-hydrogen', useLowThinking: true, delayMs: 150, timeoutMs: 11000 },
+    { model: 'gemini-3.1-flash-lite', useLowThinking: false, delayMs: 300, timeoutMs: 10000 },
+  ];
+
+  let lastError: unknown = null;
+
+  for (const attempt of attempts) {
+    if (attempt.delayMs > 0) {
+      await sleep(attempt.delayMs);
+    }
+    try {
+      const response = await ai.models.generateContent({
+        model: attempt.model,
+        contents,
+        config: attempt.useLowThinking
+          ? {
+              systemInstruction,
+              thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+              abortSignal: AbortSignal.timeout(attempt.timeoutMs),
+            }
+          : {
+              systemInstruction,
+              abortSignal: AbortSignal.timeout(attempt.timeoutMs),
+            },
+      });
+      const reply = (response.text ?? '').trim();
+      if (reply) return reply;
+      lastError = new Error('Empty model response');
+    } catch (err: unknown) {
+      lastError = err;
+      const isTimeout =
+        err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError');
+      const status = isTimeout ? 504 : extractErrorStatus(err);
+      if (!isTransientStatus(status)) {
+        throw err;
+      }
+      console.warn(
+        `[/api/chat] Transient ${status} on ${attempt.model}, trying next attempt...`,
+      );
+    }
+  }
+
+  throw lastError ?? new Error('Failed to generate reply');
+}
+
+async function startServer() {
+  const app = express();
+  app.use(express.json({ limit: '64kb' }));
+
+  app.get('/api/health', (_req, res) => {
+    res.json({ ok: true, chatConfigured: Boolean(process.env.GEMINI_API_KEY?.trim()) });
+  });
+
+  app.post('/api/chat', async (req, res) => {
+    const body = req.body as {
+      botId?: unknown;
+      lang?: unknown;
+      messages?: unknown;
+      cartSummary?: unknown;
+    };
+
+    const botId: BotId =
+      body.botId === 'banquet' || body.botId === 'order' ? body.botId : 'menu';
+    const lang: Lang = body.lang === 'ky' ? 'ky' : 'ru';
+    const cartSummary =
+      typeof body.cartSummary === 'string' ? body.cartSummary.slice(0, 1000) : '';
+
+    if (!Array.isArray(body.messages) || body.messages.length === 0) {
+      res.status(400).json({
+        error:
+          lang === 'ky'
+            ? 'Билдирүү бош болбошу керек.'
+            : 'Сообщение не может быть пустым.',
+      });
+      return;
+    }
+
+    const sanitizedMessages: IncomingMessage[] = body.messages
+      .slice(-12)
+      .filter(
+        (m): m is IncomingMessage =>
+          Boolean(m) &&
+          typeof m === 'object' &&
+          ((m as IncomingMessage).role === 'user' || (m as IncomingMessage).role === 'model') &&
+          typeof (m as IncomingMessage).text === 'string' &&
+          (m as IncomingMessage).text.trim().length > 0,
+      )
+      .map((m) => ({
+        role: m.role,
+        text: m.text.trim().slice(0, 600),
+      }));
+
+    const contents = normalizeContents(sanitizedMessages);
+
+    if (contents.length === 0) {
+      res.status(400).json({
+        error:
+          lang === 'ky'
+            ? 'Сурооңузду жазыңыз.'
+            : 'Пожалуйста, введите текст сообщения.',
+      });
+      return;
+    }
+
+    const ai = createGeminiClient();
+    if (!ai) {
+      res.status(503).json({
+        error:
+          lang === 'ky'
+            ? 'Чат-бот убактылуу жеткиликсиз (API-ачкыч орнотулган эмес). WhatsApp аркылуу жазыңыз: +996 776 633 233.'
+            : 'Чат-бот временно не подключён (проверьте GEMINI_API_KEY в Settings > Secrets). Вы можете сразу написать в WhatsApp: +996 776 633 233.',
+      });
+      return;
+    }
+
+    try {
+      const reply = await generateChatReplyWithRetry(
+        ai,
+        contents,
+        getBotPersona(botId, lang, cartSummary),
+      );
+
+      res.json({ reply });
+    } catch (err: unknown) {
+      const safeStatus = extractErrorStatus(err);
+      console.error('[/api/chat] Gemini error:', err);
+
+      if (safeStatus === 400 || safeStatus === 403) {
+        res.status(safeStatus).json({
+          error:
+            lang === 'ky'
+              ? 'API-ачкычты текшериңиз (Settings > Secrets). Азырынча WhatsApp’ка жазсаңыз болот: +996 776 633 233.'
+              : 'Проверьте API-ключ в разделе Settings > Secrets. Вы также можете сразу написать нам в WhatsApp: +996 776 633 233.',
+        });
+        return;
+      }
+
+      if (safeStatus === 429) {
+        res.status(429).json({
+          error:
+            lang === 'ky'
+              ? 'Суроо-талаптардын чеги ашты. Бир аздан кийин кайра аракет кылыңыз же WhatsApp’ка жазыңыз.'
+              : 'Превышен лимит запросов. Попробуйте чуть позже или напишите нам в WhatsApp.',
+        });
+        return;
+      }
+
+      res.status(safeStatus).json({
+        error:
+          lang === 'ky'
+            ? 'Сервер убактылуу бош эмес. Кайра аракет кылыңыз же WhatsApp’ка жазыңыз: +996 776 633 233.'
+            : 'Сервис временно перегружен. Нажмите «Повторить» или напишите нам в WhatsApp: +996 776 633 233.',
+      });
+    }
+  });
+
+  if (!IS_PROD) {
+    const { createServer: createViteServer } = await import('vite');
+    const vite = await createViteServer({
+      server: {
+        middlewareMode: true,
+        hmr: process.env.DISABLE_HMR !== 'true',
+      },
+      appType: 'spa',
+    });
+    app.use(vite.middlewares);
+  } else {
+    const distPath = path.resolve(__dirname, 'dist');
+    app.use(express.static(distPath));
+    app.get('*', (_req, res) => {
+      res.sendFile(path.join(distPath, 'index.html'));
+    });
+  }
+
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`DAAM HOUSE server running on http://0.0.0.0:${PORT}`);
+  });
+}
+
+void startServer();

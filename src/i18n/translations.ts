@@ -1,0 +1,528 @@
+export type Language = 'ru' | 'ky';
+
+export interface Translations {
+  brandTagline: string;
+  nav: {
+    menu: string;
+    sets: string;
+    howItWorks: string;
+    contacts: string;
+    order: string;
+    openMenu: string;
+    closeMenu: string;
+  };
+  hero: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    primaryCta: string;
+    secondaryCta: string;
+    facts: string;
+    imageAlt: string;
+  };
+  menu: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    tabSalads: string;
+    tabPizza: string;
+    priceOnRequest: string;
+    ingredientsAndWeights: string;
+    addToOrder: string;
+    addShort: string;
+    otherSaladsTitle: string;
+    otherSaladsNote: string;
+    pizzaTitle: string;
+    pizzaNote: string;
+    detailsAria: (name: string) => string;
+    decreaseQtyAria: (name: string) => string;
+    increaseQtyAria: (name: string) => string;
+  };
+  sets: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    requestCta: string;
+  };
+  howItWorks: {
+    eyebrow: string;
+    title: string;
+    phoneImageAlt: string;
+    containerImageAlt: string;
+  };
+  processVideo: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    formatWide: string;
+    formatVertical: string;
+    play: string;
+    pause: string;
+    restart: string;
+    downloadBtn: string;
+    exportingLabel: (percent: number) => string;
+    downloadReady: string;
+    exportUnsupported: string;
+    exportError: string;
+    outroLine: string;
+    scenes: Array<{
+      step: string;
+      title: string;
+      caption: string;
+    }>;
+  };
+  contacts: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    cityLabel: string;
+    cityValue: string;
+    phoneLabel: string;
+    instagramLabel: string;
+    hoursLabel: string;
+    hoursValue: string;
+    whatsappTitle: string;
+    whatsappDesc: string;
+    whatsappBtn: string;
+    whatsappQrAlt: string;
+  };
+  form: {
+    title: string;
+    subtitle: string;
+    nameLabel: string;
+    namePlaceholder: string;
+    phoneLabel: string;
+    phonePlaceholder: string;
+    messageLabel: string;
+    messagePlaceholder: string;
+    insertCartBtn: string;
+    submitBtn: string;
+    helperNote: string;
+    errorRequired: string;
+    defaultMessage: string;
+    submittedTitle: (id: string) => string;
+    submittedTime: (time: string) => string;
+    sendToWhatsappBtn: string;
+    newLeadBtn: string;
+  };
+  modal: {
+    closeAria: string;
+    chooseFormat: string;
+    priceConfirmedOnOrder: string;
+    ingredientsTitle: string;
+    costLabel: string;
+    onRequestShort: string;
+    addBtn: string;
+    decreaseAria: string;
+    increaseAria: string;
+  };
+  cart: {
+    dialogAria: string;
+    title: string;
+    closeAria: string;
+    emptySubtitle: string;
+    countSubtitle: (count: number) => string;
+    emptyTitle: string;
+    emptyDesc: string;
+    goToMenuBtn: string;
+    removeAria: (name: string) => string;
+    byCalculation: string;
+    clearBtn: string;
+    preliminaryLabel: string;
+    calculationByComposition: string;
+    unpricedWithTotalNote: string;
+    unpricedOnlyNote: string;
+    submitOrderBtn: string;
+    sendWhatsappBtn: string;
+    mobileBarCount: (count: number) => string;
+    mobileBarAction: string;
+  };
+  orderMessage: {
+    greeting: string;
+    priceOnRequest: string;
+    partialTotal: (sum: string) => string;
+    fullTotal: (sum: string) => string;
+    askCalculation: string;
+    setInquiry: (code: string, name: string, guests: string) => string;
+    leadWhatsappHeader: (id: string, name: string, phone: string, message: string) => string;
+  };
+  footer: {
+    tagline: string;
+  };
+}
+
+export const TRANSLATIONS: Record<Language, Translations> = {
+  ru: {
+    brandTagline: 'Весь стол под ключ',
+    nav: {
+      menu: 'Меню',
+      sets: 'Наборы',
+      howItWorks: 'Как заказать',
+      contacts: 'Контакты',
+      order: 'Заказ',
+      openMenu: 'Открыть меню',
+      closeMenu: 'Закрыть меню',
+    },
+    hero: {
+      eyebrow: 'Онлайн-кухня в Бишкеке · Весь стол под ключ',
+      title: 'Свежие салаты по 1 кг и готовый стол на заказ',
+      subtitle:
+        'Готовим салаты, пиццу и праздничные наборы под ваш заказ в Бишкеке, чтобы вы накрыли стол для семьи, гостей или офиса без часов у плиты.',
+      primaryCta: 'Выбрать блюда',
+      secondaryCta: 'Оставить заявку',
+      facts: 'Салаты 1 кг, 0,5 кг и 0,3 кг · Праздничные наборы на 3–20 человек · Пицца только 30 см и 40 см',
+      imageAlt: 'Свежие салаты DAAM HOUSE в фирменной упаковке с доставкой по Бишкеку',
+    },
+    menu: {
+      eyebrow: 'Меню кухни',
+      title: 'Салаты по 1 кг и пицца',
+      subtitle:
+        'Указаны действующие цены на салаты фасовкой 1 кг. Стоимость фасовок 0,5 кг, 0,3 кг и пиццы уточняется при подтверждении заказа.',
+      tabSalads: 'Салаты',
+      tabPizza: 'Пицца',
+      priceOnRequest: 'Цена по запросу',
+      ingredientsAndWeights: 'Состав и веса',
+      addToOrder: 'В заказ',
+      addShort: 'Добавить',
+      otherSaladsTitle: 'Другие салаты по техкартам',
+      otherSaladsNote: 'Доступны фасовки 1 кг, 0,5 кг и 0,3 кг · Цена по запросу',
+      pizzaTitle: 'Пицца — только 30 см и 40 см',
+      pizzaNote: 'Доступны только два размера: 30 см и 40 см · Стоимость уточняется при заказе',
+      detailsAria: (name) => `Подробнее о блюде ${name}`,
+      decreaseQtyAria: (name) => `Уменьшить количество ${name}`,
+      increaseQtyAria: (name) => `Увеличить количество ${name}`,
+    },
+    sets: {
+      eyebrow: 'Весь стол под ключ · Предзаказ за 24–48 часов',
+      title: 'Праздничные наборы',
+      subtitle:
+        'Подбираем салаты, закуски и горячее под количество гостей и формат вашего вечера. Итоговая стоимость рассчитывается индивидуально по составу.',
+      requestCta: 'Запросить расчёт',
+    },
+    howItWorks: {
+      eyebrow: 'Три простых шага',
+      title: 'Как всё работает',
+      phoneImageAlt: 'Оформление заказа в DAAM HOUSE со смартфона',
+      containerImageAlt: 'Фирменный контейнер DAAM HOUSE салат 1 кг',
+    },
+    processVideo: {
+      eyebrow: 'Видео о подаче и упаковке',
+      title: 'От заказа до подачи гостям',
+      subtitle:
+        'Посмотрите, как мы собираем заказ: ингредиенты аккуратно разложены в прозрачных контейнерах, соусы, масло, соль и специи упакованы отдельно — вам остаётся только заправить, перемешать и подать к столу.',
+      formatWide: '16:9 · Сайт',
+      formatVertical: '9:16 · Reels / WhatsApp',
+      play: 'Смотреть',
+      pause: 'Пауза',
+      restart: 'Сначала',
+      downloadBtn: 'Скачать видео',
+      exportingLabel: (percent) => `Запись видео… ${percent}%`,
+      downloadReady: 'Видео сохранено на устройство',
+      exportUnsupported:
+        'Ваш браузер не поддерживает запись видео. Откройте сайт в Chrome или Safari, чтобы скачать файл.',
+      exportError: 'Не удалось сохранить видео. Попробуйте ещё раз.',
+      outroLine: 'DAAM HOUSE · Весь стол под ключ · Бишкек',
+      scenes: [
+        {
+          step: '01',
+          title: 'Принимаем ваш заказ',
+          caption:
+            'Выбираете салаты и наборы на сайте или в WhatsApp — мы сразу передаём заказ на кухню.',
+        },
+        {
+          step: '02',
+          title: 'Прозрачные контейнеры, всё по секциям',
+          caption:
+            'Свежие нарезанные ингредиенты аккуратно разложены отдельно, чтобы каждый продукт сохранил свежесть и вид.',
+        },
+        {
+          step: '03',
+          title: 'Соусы, масло, соль и специи — отдельно',
+          caption:
+            'Заправки и масло в герметичных соусниках, соль и специи — в аккуратных маленьких пакетиках.',
+        },
+        {
+          step: '04',
+          title: 'Перемешайте и подавайте гостям',
+          caption:
+            'Вам остаётся только соединить ингредиенты с соусом и специями по вкусу и красиво подать к столу.',
+        },
+      ],
+    },
+    contacts: {
+      eyebrow: 'Контакты',
+      title: 'Свяжитесь с DAAM HOUSE',
+      subtitle:
+        'Оставьте заявку в форме или напишите в WhatsApp Business — поможем подобрать блюда и рассчитать стол под ваше число гостей.',
+      cityLabel: 'Город',
+      cityValue: 'Бишкек',
+      phoneLabel: 'Телефон и WhatsApp',
+      instagramLabel: 'Instagram',
+      hoursLabel: 'График приёма заказов',
+      hoursValue: 'с 09:00 до 18:00 · Праздничные наборы — предзаказ за 24–48 ч',
+      whatsappTitle: 'WhatsApp Business',
+      whatsappDesc:
+        'Отсканируйте QR-код камерой телефона или откройте чат напрямую по кнопке.',
+      whatsappBtn: 'Написать в WhatsApp',
+      whatsappQrAlt: 'QR-код WhatsApp Business DAAM HOUSE',
+    },
+    form: {
+      title: 'Оставить заявку',
+      subtitle:
+        'Заполните три поля ниже — согласуем состав заказа, итоговую сумму и время доставки.',
+      nameLabel: 'Имя',
+      namePlaceholder: 'Как к вам обращаться',
+      phoneLabel: 'Телефон',
+      phonePlaceholder: '+996 (___) __-__-__',
+      messageLabel: 'Сообщение',
+      messagePlaceholder:
+        'Какие блюда или праздничный набор вас интересуют, на какую дату и сколько гостей?',
+      insertCartBtn: 'Вставить блюда из корзины',
+      submitBtn: 'Отправить заявку',
+      helperNote:
+        'После заполнения вы сможете сразу переслать готовую заявку в наш чат WhatsApp или подключить автоматическую отправку на сервер.',
+      errorRequired: 'Пожалуйста, укажите имя и номер телефона для связи.',
+      defaultMessage: 'Запрос на обратную связь и подбор меню.',
+      submittedTitle: (id) => `Заявка сформирована (${id})`,
+      submittedTime: (time) => `Время отправки: ${time}`,
+      sendToWhatsappBtn: 'Отправить в WhatsApp',
+      newLeadBtn: 'Создать новую заявку',
+    },
+    modal: {
+      closeAria: 'Закрыть окно',
+      chooseFormat: 'Выберите формат',
+      priceConfirmedOnOrder: 'Цена уточняется при подтверждении заказа.',
+      ingredientsTitle: 'Состав по техкарте',
+      costLabel: 'Стоимость',
+      onRequestShort: 'По запросу',
+      addBtn: 'Добавить в заказ',
+      decreaseAria: 'Уменьшить количество',
+      increaseAria: 'Увеличить количество',
+    },
+    cart: {
+      dialogAria: 'Корзина заказа',
+      title: 'Ваш заказ',
+      closeAria: 'Закрыть корзину',
+      emptySubtitle: 'Корзина пока пуста',
+      countSubtitle: (count) => `Выбрано позиций: ${count}`,
+      emptyTitle: 'Выберите блюда для стола',
+      emptyDesc:
+        'Добавьте салаты по 1 кг, пиццу или праздничный набор — затем мы перенесём список прямо в форму заявки.',
+      goToMenuBtn: 'Перейти к меню',
+      removeAria: (name) => `Удалить ${name}`,
+      byCalculation: 'По расчёту',
+      clearBtn: 'Очистить список',
+      preliminaryLabel: 'Предварительно',
+      calculationByComposition: 'Расчёт по составу',
+      unpricedWithTotalNote:
+        'В списке есть позиции с ценой по запросу — точную сумму подтвердим при согласовании.',
+      unpricedOnlyNote: 'Итоговую стоимость выбранных позиций подтвердим при согласовании заказа.',
+      submitOrderBtn: 'Оформить заявку',
+      sendWhatsappBtn: 'Отправить заказ в WhatsApp',
+      mobileBarCount: (count) => `В заказе: ${count}`,
+      mobileBarAction: 'Оформить',
+    },
+    orderMessage: {
+      greeting: 'Здравствуйте! Хочу оформить заказ:',
+      priceOnRequest: 'цена по запросу',
+      partialTotal: (sum) =>
+        `\nПредварительно по позициям с ценой: ${sum} (+ позиции по расчёту).`,
+      fullTotal: (sum) => `\nПредварительная сумма: ${sum}.`,
+      askCalculation: '\nПрошу рассчитать стоимость выбранных позиций.',
+      setInquiry: (code, name, guests) =>
+        `Здравствуйте! Интересует ${code} «${name}» (${guests}).\nДата мероприятия и пожелания по составу: `,
+      leadWhatsappHeader: (id, name, phone, message) =>
+        `Заявка ${id}\nИмя: ${name}\nТелефон: ${phone}\n\n${message}`,
+    },
+    footer: {
+      tagline: 'Весь стол под ключ · Бишкек',
+    },
+  },
+  ky: {
+    brandTagline: 'Бүт дасторкон даяр',
+    nav: {
+      menu: 'Меню',
+      sets: 'Топтомдор',
+      howItWorks: 'Кантип буюртма берем',
+      contacts: 'Байланыш',
+      order: 'Буюртма',
+      openMenu: 'Менюну ачуу',
+      closeMenu: 'Менюну жабуу',
+    },
+    hero: {
+      eyebrow: 'Бишкектеги онлайн-ашкана · Бүт дасторкон даяр',
+      title: '1 кг жаңы салаттар жана даяр дасторкон',
+      subtitle:
+        'Үй-бүлөңүз, конокторуңуз же кеңсеңиз үчүн дасторконду убакыт коротпой жаюу максатында Бишкек боюнча салаттарды, пиццаны жана майрамдык топтомдорду буюртма менен даярдайбыз.',
+      primaryCta: 'Тамактарды тандоо',
+      secondaryCta: 'Өтүнмө калтыруу',
+      facts: 'Салаттар 1 кг, 0,5 кг жана 0,3 кг · 3–20 кишиге майрамдык топтомдор · Пицца болгону 30 см жана 40 см',
+      imageAlt: 'DAAM HOUSE фирмалык таңгактагы жаңы салаттары, Бишкек',
+    },
+    menu: {
+      eyebrow: 'Ашкана менюсу',
+      title: '1 кг салаттар жана пицца',
+      subtitle:
+        '1 кг салаттардын учурдагы баалары көрсөтүлгөн. 0,5 кг, 0,3 кг салаттардын жана пиццанын баасы буюртманы тактоо учурунда айтылат.',
+      tabSalads: 'Салаттар',
+      tabPizza: 'Пицца',
+      priceOnRequest: 'Баасы суроо боюнча',
+      ingredientsAndWeights: 'Курамы жана салмагы',
+      addToOrder: 'Буюртмага',
+      addShort: 'Кошуу',
+      otherSaladsTitle: 'Техкарта боюнча башка салаттар',
+      otherSaladsNote: '1 кг, 0,5 кг жана 0,3 кг өлчөмдө · Баасы суроо боюнча',
+      pizzaTitle: 'Пицца — болгону 30 см жана 40 см',
+      pizzaNote: 'Болгону эки өлчөм: 30 см жана 40 см · Баасы буюртмада такталат',
+      detailsAria: (name) => `${name} тууралуу кененирээк`,
+      decreaseQtyAria: (name) => `${name} санын азайтуу`,
+      increaseQtyAria: (name) => `${name} санын көбөйтүү`,
+    },
+    sets: {
+      eyebrow: 'Бүт дасторкон даяр · 24–48 саат мурун алдын ала буюртма',
+      title: 'Майрамдык топтомдор',
+      subtitle:
+        'Коноктордун санына жана иш-чараңызга ылайык салаттарды, жеңил тамактарды жана ысык тамактарды тандап беребиз. Баасы курамына жараша жекече эсептелет.',
+      requestCta: 'Эсептетип билүү',
+    },
+    howItWorks: {
+      eyebrow: 'Үч жөнөкөй кадам',
+      title: 'Кантип иштейт',
+      phoneImageAlt: 'DAAM HOUSE сайты аркылуу телефондон буюртма берүү',
+      containerImageAlt: 'DAAM HOUSE 1 кг салат салынган фирмалык идиш',
+    },
+    processVideo: {
+      eyebrow: 'Таңгактоо жана сунуштоо видеосу',
+      title: 'Буюртмадан дасторконго чейин',
+      subtitle:
+        'Буюртма кантип чогултуларын көрүңүз: бардык азыктар тунук контейнерлерге тыкан тизилет, соустар, май, туз жана татымалдар өзүнчө баштыкчаларда келет — сизге аралаштырып, конокторго коюу гана калат.',
+      formatWide: '16:9 · Сайт',
+      formatVertical: '9:16 · Reels / WhatsApp',
+      play: 'Көрүү',
+      pause: 'Тыныгуу',
+      restart: 'Башынан',
+      downloadBtn: 'Видеону жүктөп алуу',
+      exportingLabel: (percent) => `Видео жазылууда… ${percent}%`,
+      downloadReady: 'Видео түзмөгүңүзгө сакталды',
+      exportUnsupported:
+        'Бул браузер видео жаздырууну колдобойт. Жүктөп алуу үчүн Chrome же Safari аркылуу ачыңыз.',
+      exportError: 'Видеону сактоо мүмкүн болгон жок. Кайра аракет кылыңыз.',
+      outroLine: 'DAAM HOUSE · Бүт дасторкон даяр · Бишкек',
+      scenes: [
+        {
+          step: '01',
+          title: 'Буюртмаңызды кабыл алабыз',
+          caption:
+            'Сайттан же WhatsApp аркылуу салаттарды жана топтомдорду тандайсыз — дароо ашканага өткөрөбүз.',
+        },
+        {
+          step: '02',
+          title: 'Тунук контейнерлерде тыкан тизилет',
+          caption:
+            'Жаңы тууралган азыктар ар бири өз ордунда бөлүнүп салынат, ошондуктан жаңылыгы сакталат.',
+        },
+        {
+          step: '03',
+          title: 'Соус, май, туз жана татымалдар — өзүнчө',
+          caption:
+            'Соустар менен май жабык идиштерде, ал эми туз жана татымалдар кичинекей баштыкчаларда жиберилет.',
+        },
+        {
+          step: '04',
+          title: 'Аралаштырып, конокторго коюңуз',
+          caption:
+            'Сизге азыктарды соус жана татымалдар менен даамына жараша аралаштырып, дасторконго сунуу гана калат.',
+        },
+      ],
+    },
+    contacts: {
+      eyebrow: 'Байланыш',
+      title: 'DAAM HOUSE менен байланышыңыз',
+      subtitle:
+        'Форма аркылуу өтүнмө калтырыңыз же WhatsApp Business’ке жазыңыз — тамактарды тандап, коноктордун санына жараша дасторконду эсептеп беребиз.',
+      cityLabel: 'Шаар',
+      cityValue: 'Бишкек',
+      phoneLabel: 'Телефон жана WhatsApp',
+      instagramLabel: 'Instagram',
+      hoursLabel: 'Буюртма кабыл алуу убактысы',
+      hoursValue: '09:00дөн 18:00гө чейин · Майрамдык топтомдор — 24–48 саат мурун',
+      whatsappTitle: 'WhatsApp Business',
+      whatsappDesc:
+        'Телефонуңуздун камерасы менен QR-кодду сканерлеңиз же баскыч аркылуу чатка дароо өтүңүз.',
+      whatsappBtn: 'WhatsApp’ка жазуу',
+      whatsappQrAlt: 'DAAM HOUSE WhatsApp Business QR-коду',
+    },
+    form: {
+      title: 'Өтүнмө калтыруу',
+      subtitle:
+        'Төмөнкү үч талааны толтуруңуз — буюртманын курамын, жалпы баасын жана жеткирүү убактысын макулдашабыз.',
+      nameLabel: 'Атыңыз',
+      namePlaceholder: 'Сизге кантип кайрылалы',
+      phoneLabel: 'Телефонуңуз',
+      phonePlaceholder: '+996 (___) __-__-__',
+      messageLabel: 'Билдирүү',
+      messagePlaceholder:
+        'Кайсы тамактар же майрамдык топтом керек, кайсы күнгө жана канча конокко?',
+      insertCartBtn: 'Себеттеги тамактарды кошуу',
+      submitBtn: 'Өтүнмө жөнөтүү',
+      helperNote:
+        'Толтургандан кийин даяр өтүнмөнү биздин WhatsApp чатка дароо жөнөтө аласыз.',
+      errorRequired: 'Байланыш үчүн атыңызды жана телефон номериңизди жазыңыз.',
+      defaultMessage: 'Кайра байланыш жана меню тандоо боюнча суроо.',
+      submittedTitle: (id) => `Өтүнмө даярдалды (${id})`,
+      submittedTime: (time) => `Убактысы: ${time}`,
+      sendToWhatsappBtn: 'WhatsApp’ка жөнөтүү',
+      newLeadBtn: 'Жаңы өтүнмө түзүү',
+    },
+    modal: {
+      closeAria: 'Терезени жабуу',
+      chooseFormat: 'Өлчөмүн тандаңыз',
+      priceConfirmedOnOrder: 'Баасы буюртманы ырастоо учурунда такталат.',
+      ingredientsTitle: 'Техкарта боюнча курамы',
+      costLabel: 'Баасы',
+      onRequestShort: 'Суроо боюнча',
+      addBtn: 'Буюртмага кошуу',
+      decreaseAria: 'Санын азайтуу',
+      increaseAria: 'Санын көбөйтүү',
+    },
+    cart: {
+      dialogAria: 'Буюртма себети',
+      title: 'Сиздин буюртмаңыз',
+      closeAria: 'Себетти жабуу',
+      emptySubtitle: 'Себет азырынча бош',
+      countSubtitle: (count) => `Тандалган позициялар: ${count}`,
+      emptyTitle: 'Дасторкон үчүн тамактарды тандаңыз',
+      emptyDesc:
+        '1 кг салаттарды, пиццаны же майрамдык топтомду кошуңуз — андан кийин тизмени өтүнмө формасына же WhatsApp’ка өткөрүп беребиз.',
+      goToMenuBtn: 'Менюга өтүү',
+      removeAria: (name) => `${name} өчүрүү`,
+      byCalculation: 'Эсептөө боюнча',
+      clearBtn: 'Тизмени тазалоо',
+      preliminaryLabel: 'Болжолдуу сумма',
+      calculationByComposition: 'Курамына жараша эсептелет',
+      unpricedWithTotalNote:
+        'Тизмеде баасы суроо боюнча позициялар бар — так сумманы макулдашууда ырастайбыз.',
+      unpricedOnlyNote:
+        'Тандалган позициялардын так баасын буюртманы макулдашуу учурунда ырастайбыз.',
+      submitOrderBtn: 'Өтүнмөнү тариздөө',
+      sendWhatsappBtn: 'Буюртманы WhatsApp’ка жөнөтүү',
+      mobileBarCount: (count) => `Буюртмада: ${count}`,
+      mobileBarAction: 'Тариздөө',
+    },
+    orderMessage: {
+      greeting: 'Саламатсызбы! Буюртма бергим келет:',
+      priceOnRequest: 'баасы суроо боюнча',
+      partialTotal: (sum) =>
+        `\nБаасы көрсөтүлгөн позициялар боюнча: ${sum} (+ кошумча эсептелүүчү позициялар).`,
+      fullTotal: (sum) => `\nБолжолдуу сумма: ${sum}.`,
+      askCalculation: '\nТандалган позициялардын баасын эсептеп берүүңүздү суранам.',
+      setInquiry: (code, name, guests) =>
+        `Саламатсызбы! ${code} «${name}» (${guests}) тууралуу билгим келет.\nИш-чаранын күнү жана курамы боюнча каалоолор: `,
+      leadWhatsappHeader: (id, name, phone, message) =>
+        `Өтүнмө ${id}\nАты: ${name}\nТелефон: ${phone}\n\n${message}`,
+    },
+    footer: {
+      tagline: 'Бүт дасторкон даяр · Бишкек',
+    },
+  },
+};
