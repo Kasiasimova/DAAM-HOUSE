@@ -235,7 +235,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         hot: 'Горячее',
         bakery: 'Выпечка',
         pizza: 'Пицца',
-        drinks: 'Фруктовые чаи',
+        drinks: 'Замороженные фруктовые чаи',
       },
       groupNotes: {
         salads: '1 кг, 0,5 кг, 0,3 кг · в прозрачном контейнере, соус отдельно',
@@ -474,7 +474,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         hot: 'Ысык тамактар',
         bakery: 'Бышырмалар',
         pizza: 'Пицца',
-        drinks: 'Жемиш чайлары',
+        drinks: 'Тоңдурулган жемиш чайлары',
       },
       groupNotes: {
         salads: '1 кг, 0,5 кг, 0,3 кг · тунук контейнерде, соусу өзүнчө',
