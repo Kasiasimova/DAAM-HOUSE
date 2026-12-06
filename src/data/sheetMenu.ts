@@ -191,6 +191,7 @@ export const SNACK_ITEMS: DishItem[] = [
     },
     ['Кабачки', 'Помидоры', 'Чеснок', 'Укроп и листья салата'],
     PIECE_FORMATS(['30 шт', '15 шт', '6 шт']),
+    { image: '/assets/daam/snack-kabachkovye-rulety.jpg' },
   ),
   item(
     'snacks',
@@ -202,6 +203,7 @@ export const SNACK_ITEMS: DishItem[] = [
     },
     ['Куриное филе', 'Яйцо', 'Твёрдый сыр', 'Морковь', 'Майонез', 'Чёрный перец'],
     PIECE_FORMATS(['30 шт', '15 шт', '6 шт']),
+    { image: '/assets/daam/snack-mandarinka.jpg' },
   ),
   item(
     'snacks',
@@ -224,6 +226,7 @@ export const SNACK_ITEMS: DishItem[] = [
     },
     ['Шпинат', 'Творожный сыр', 'Яйцо', 'Мука', 'Сёмга', 'Морковь', 'Свёкла', 'Сельдь'],
     ON_ORDER,
+    { image: '/assets/daam/snack-cvetnye-rulety.jpg' },
   ),
   item(
     'snacks',
@@ -235,6 +238,7 @@ export const SNACK_ITEMS: DishItem[] = [
     },
     ['Сельдь', 'Картофель', 'Морковь', 'Свёкла', 'Яйцо', 'Красный лук', 'Майонез'],
     SALAD_FORMATS([1500, 800, 370]),
+    { image: '/assets/daam/snack-tort-pod-shuboy.jpg' },
   ),
   item(
     'snacks',
@@ -257,6 +261,7 @@ export const SNACK_ITEMS: DishItem[] = [
     },
     ['Куриное филе', 'Яйцо', 'Картофель', 'Свежий огурец', 'Репчатый лук', 'Твёрдый сыр', 'Майонез'],
     SALAD_FORMATS(),
+    { image: '/assets/daam/snack-tort-nezhnost.jpg' },
   ),
 ];
 
@@ -269,6 +274,7 @@ export const HOT_ITEMS: DishItem[] = [
     { ru: 'Сочные голени, запечённые в духовке.', ky: 'Мешке бышырылган ширелүү тоок шыйрактары.' },
     ['Куриная голень'],
     PIECE_FORMATS(['12 шт', '6 шт', '3 шт']),
+    { image: '/assets/daam/hot-golen.jpg' },
   ),
   item(
     'hot',
@@ -277,6 +283,7 @@ export const HOT_ITEMS: DishItem[] = [
     { ru: 'Крылышки, запечённые до румяной корочки.', ky: 'Кызарганча бышырылган тоок канаттары.' },
     ['Куриные крылышки'],
     SALAD_FORMATS(),
+    { image: '/assets/daam/hot-krylyshki.jpg' },
   ),
 ];
 
