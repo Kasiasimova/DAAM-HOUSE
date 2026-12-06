@@ -22,6 +22,10 @@ import { ProcessVideoPlayer } from './components/ProcessVideoPlayer';
 import { ResilientImage } from './components/ResilientImage';
 import {
   BAKERY_ITEMS,
+  SNACK_ITEMS,
+  HOT_ITEMS,
+  PIZZA_ITEMS,
+  DRINK_ITEMS,
   BRAND_ASSETS,
   buildWhatsAppUrl,
   CONTACT_INFO,
@@ -34,6 +38,7 @@ import {
   getLocalizedItemName,
   HOW_IT_WORKS_STEPS,
   MenuFilterCategory,
+  MenuSectionTab,
   SALADS,
 } from './data/menu';
 import { Language, TRANSLATIONS } from './i18n/translations';
@@ -147,8 +152,6 @@ export default function App() {
     [t],
   );
 
-  const featuredSalads = useMemo(() => SALADS.filter((item) => Boolean(item.image)), []);
-  const additionalSalads = useMemo(() => SALADS.filter((item) => !item.image), []);
 
   const cartCount = useMemo(
     () => cart.reduce((sum, item) => sum + item.quantity, 0),
@@ -329,18 +332,25 @@ export default function App() {
     setSubmittedLead(submission);
   };
 
-  const totalCatalogCount = SALADS.length + FESTIVE_SETS.length + BAKERY_ITEMS.length;
-  const showSalads = menuCategory === 'all' || menuCategory === 'salads';
+  const menuGroups: { id: MenuSectionTab; items: DishItem[]; note: string }[] = [
+    { id: 'salads', items: SALADS, note: t.menu.groupNotes.salads },
+    { id: 'snacks', items: SNACK_ITEMS, note: t.menu.groupNotes.snacks },
+    { id: 'hot', items: HOT_ITEMS, note: t.menu.groupNotes.hot },
+    { id: 'bakery', items: BAKERY_ITEMS, note: t.menu.groupNotes.bakery },
+    { id: 'pizza', items: PIZZA_ITEMS, note: t.menu.groupNotes.pizza },
+    { id: 'drinks', items: DRINK_ITEMS, note: t.menu.groupNotes.drinks },
+  ];
+  const totalCatalogCount =
+    menuGroups.reduce((sum, g) => sum + g.items.length, 0) + FESTIVE_SETS.length;
+  const showGroup = (id: MenuSectionTab) => menuCategory === 'all' || menuCategory === id;
   const showSets = menuCategory === 'all' || menuCategory === 'sets';
-  const showBakery = menuCategory === 'all' || menuCategory === 'bakery';
 
-  const renderDishCard = (dish: DishItem, isBakery = false) => {
+  const renderDishCard = (dish: DishItem) => {
     const activeFormat = getActiveFormat(dish);
     const activeKey = getItemKey(dish.id, activeFormat.label);
     const inCart = cart.find((c) => c.key === activeKey);
     const anyFormatInCart = cart.some((c) => c.id === dish.id);
     const dishName = dish.name[lang];
-    const dishIngredients = dish.ingredients[lang];
 
     return (
       <article
@@ -351,42 +361,32 @@ export default function App() {
             : 'border-[#123C2D]/12 bg-[#FAF7F2] hover:border-[#123C2D]/30'
         }`}
       >
-        {dish.image ? (
-          <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EDE5D8]">
-            <button
-              type="button"
-              onClick={() => setSelectedDish(dish)}
-              className="block h-full w-full text-left"
-              aria-label={t.menu.detailsAria(dishName)}
-            >
-              <ResilientImage
-                src={dish.image}
-                alt={dishName}
-                cropMode={dish.cropMode ?? 'full'}
-              />
-            </button>
-            <span className="pointer-events-none absolute top-3 left-3 rounded-md bg-[#FAF7F2]/92 px-2.5 py-1 text-[11px] font-semibold tracking-[0.08em] text-[#123C2D] uppercase backdrop-blur-xs">
-              {dish.category[lang]}
+        <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EDE5D8]">
+          <button
+            type="button"
+            onClick={() => setSelectedDish(dish)}
+            className="block h-full w-full text-left"
+            aria-label={t.menu.detailsAria(dishName)}
+          >
+            <ResilientImage
+              src={dish.image}
+              alt={dishName}
+              cropMode={dish.cropMode ?? 'full'}
+            />
+          </button>
+          <span className="pointer-events-none absolute top-3 left-3 rounded-md bg-[#FAF7F2]/92 px-2.5 py-1 text-[11px] font-semibold tracking-[0.08em] text-[#123C2D] uppercase backdrop-blur-xs">
+            {dish.category[lang]}
+          </span>
+          {!dish.image && (
+            <span className="pointer-events-none absolute right-3 bottom-3 rounded-md bg-[#123C2D]/85 px-2.5 py-1 text-[11px] font-medium text-[#FAF7F2]">
+              {t.menu.photoSoon}
             </span>
-          </div>
-        ) : (
-          <div className="flex items-center justify-between border-b border-[#123C2D]/10 bg-[#F3ECE0]/60 px-5 py-3">
-            <span className="rounded-md bg-[#FAF7F2] px-2.5 py-1 text-[11px] font-semibold tracking-[0.08em] text-[#123C2D] uppercase">
-              {isBakery ? dish.category[lang] : t.menu.techCardTag}
-            </span>
-            <button
-              type="button"
-              onClick={() => setSelectedDish(dish)}
-              className="text-xs font-medium text-[#56615B] underline-offset-4 hover:text-[#123C2D] hover:underline"
-            >
-              {t.menu.moreDetails}
-            </button>
-          </div>
-        )}
+          )}
+        </div>
 
         <div className="flex flex-1 flex-col p-5">
           <p className="text-xs font-medium tabular-nums text-[#56615B]">
-            {isBakery
+            {dish.formats.length === 1 && dish.formats[0].price === null && !dish.formats[0].weight
               ? t.menu.bakeryFormatSubtitle
               : dish.formats
                   .map((f) => (lang === 'ky' && f.labelKy ? f.labelKy : f.label))
@@ -407,29 +407,10 @@ export default function App() {
             {dish.shortDescription[lang]}
           </p>
 
-          {/* Expandable Ingredients List (Munduz pattern) */}
-          {dishIngredients.length > 0 && (
-            <details className="group/details mt-3.5 rounded-xl border border-[#123C2D]/12 bg-white/80">
-              <summary className="flex min-h-[40px] cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2 text-xs font-semibold text-[#123C2D] select-none [&::-webkit-details-marker]:hidden">
-                <span>{t.menu.ingredientsSummary(dishIngredients.length)}</span>
-                <ChevronDown className="h-4 w-4 shrink-0 text-[#56615B] transition-transform duration-200 group-open/details:rotate-180" />
-              </summary>
-              <div className="border-t border-[#123C2D]/10 px-3.5 pt-2.5 pb-3">
-                <ul className="space-y-1 text-xs leading-relaxed text-[#56615B]">
-                  {dishIngredients.map((item) => (
-                    <li key={item} className="flex items-start gap-2">
-                      <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#C9A45C]" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-                {dish.note && (
-                  <p className="mt-2.5 rounded-lg bg-[#F3ECE0]/70 px-2.5 py-1.5 text-[11px] leading-relaxed text-[#123C2D]">
-                    {dish.note[lang]}
-                  </p>
-                )}
-              </div>
-            </details>
+          {dish.note && (
+            <p className="mt-2.5 rounded-lg bg-[#F3ECE0]/70 px-2.5 py-1.5 text-[11px] leading-relaxed text-[#123C2D]">
+              {dish.note[lang]}
+            </p>
           )}
 
           {/* Inline Variant / Size Selector (size-row) */}
@@ -729,6 +710,16 @@ export default function App() {
               </p>
             </div>
 
+            {/* Так мы собираем заказ: реальные фото подачи DAAM HOUSE */}
+            <div className="mt-8 grid grid-cols-3 gap-2 sm:gap-4">
+              {BRAND_ASSETS.servingPhotos.map((src, i) => (
+                <div key={src} className="aspect-[4/5] overflow-hidden rounded-xl bg-[#EDE5D8]">
+                  <ResilientImage src={src} alt={`${t.menu.servingAlt} ${i + 1}`} />
+                </div>
+              ))}
+            </div>
+            <p className="mt-2 text-xs text-[#56615B]">{t.menu.servingCaption}</p>
+
             {/* Category Filter Bar (Munduz filter-bar in DAAM HOUSE style) */}
             <div
               role="tablist"
@@ -738,10 +729,12 @@ export default function App() {
               {(
                 [
                   { id: 'all', label: `${t.menu.filterAll} (${totalCatalogCount})` },
-                  { id: 'salads', label: `${t.menu.tabSalads} (${SALADS.length})` },
+                  ...menuGroups.filter((g) => g.items.length > 0).map((g) => ({
+                    id: g.id,
+                    label: `${t.menu.groupTitles[g.id]} (${g.items.length})`,
+                  })),
                   { id: 'sets', label: `${t.menu.tabSets} (${FESTIVE_SETS.length})` },
-                  { id: 'bakery', label: `${t.menu.tabBakery} (${BAKERY_ITEMS.length})` },
-                ] as const
+                ] as { id: MenuFilterCategory; label: string }[]
               ).map((tab) => {
                 const selected = menuCategory === tab.id;
                 return (
@@ -763,38 +756,25 @@ export default function App() {
               })}
             </div>
 
-            {/* Group 1: Салаты */}
-            {showSalads && (
-              <div className="mt-10 space-y-10">
-                <div>
+            {menuGroups
+              .filter((g) => g.id === 'salads' && showGroup(g.id) && g.items.length > 0)
+              .map((g, idx) => (
+                <div
+                  key={g.id}
+                  id={`menu-${g.id}`}
+                  className={`scroll-mt-24 ${idx === 0 && g.id === 'salads' ? 'mt-10' : 'mt-14 border-t border-[#123C2D]/10 pt-12'}`}
+                >
                   <div className="flex flex-col justify-between gap-2 border-b border-[#123C2D]/10 pb-3 sm:flex-row sm:items-baseline">
                     <h3 className="font-display text-2xl font-semibold text-[#123C2D] sm:text-3xl">
-                      {t.menu.tabSalads}
+                      {t.menu.groupTitles[g.id]}
                     </h3>
-                    <p className="text-sm text-[#56615B]">
-                      {featuredSalads.length + additionalSalads.length} · 1 кг, 0,5 кг, 0,3 кг
-                    </p>
+                    <p className="text-sm text-[#56615B]">{g.note}</p>
                   </div>
-
                   <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                    {featuredSalads.map((dish) => renderDishCard(dish, false))}
+                    {g.items.map((dish) => renderDishCard(dish))}
                   </div>
                 </div>
-
-                <div>
-                  <div className="flex flex-col justify-between gap-2 border-b border-[#123C2D]/10 pb-3 sm:flex-row sm:items-baseline">
-                    <h3 className="font-display text-2xl font-semibold text-[#123C2D] sm:text-3xl">
-                      {t.menu.otherSaladsTitle}
-                    </h3>
-                    <p className="text-sm text-[#56615B]">{t.menu.otherSaladsNote}</p>
-                  </div>
-
-                  <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
-                    {additionalSalads.map((dish) => renderDishCard(dish, false))}
-                  </div>
-                </div>
-              </div>
-            )}
+              ))}
 
             {/* Group 2: Праздничные наборы */}
             {showSets && (
@@ -925,21 +905,26 @@ export default function App() {
               </div>
             )}
 
-            {/* Group 3: Бурсоки, Выпечка, Самсы, Мини-самсы, Чии фруктовые */}
-            {showBakery && (
-              <div className="mt-14 border-t border-[#123C2D]/10 pt-12">
-                <div className="flex flex-col justify-between gap-2 border-b border-[#123C2D]/10 pb-3 sm:flex-row sm:items-baseline">
-                  <h3 className="font-display text-2xl font-semibold text-[#123C2D] sm:text-3xl">
-                    {t.menu.bakeryTitle}
-                  </h3>
-                  <p className="text-sm text-[#56615B]">{t.menu.bakeryNote}</p>
+            {menuGroups
+              .filter((g) => g.id !== 'salads' && showGroup(g.id) && g.items.length > 0)
+              .map((g, idx) => (
+                <div
+                  key={g.id}
+                  id={`menu-${g.id}`}
+                  className={`scroll-mt-24 ${idx === 0 && g.id === 'salads' ? 'mt-10' : 'mt-14 border-t border-[#123C2D]/10 pt-12'}`}
+                >
+                  <div className="flex flex-col justify-between gap-2 border-b border-[#123C2D]/10 pb-3 sm:flex-row sm:items-baseline">
+                    <h3 className="font-display text-2xl font-semibold text-[#123C2D] sm:text-3xl">
+                      {t.menu.groupTitles[g.id]}
+                    </h3>
+                    <p className="text-sm text-[#56615B]">{g.note}</p>
+                  </div>
+                  <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    {g.items.map((dish) => renderDishCard(dish))}
+                  </div>
                 </div>
+              ))}
 
-                <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                  {BAKERY_ITEMS.map((item) => renderDishCard(item, true))}
-                </div>
-              </div>
-            )}
           </div>
         </section>
 

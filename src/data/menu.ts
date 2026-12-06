@@ -1,8 +1,16 @@
 import { Language } from '../i18n/translations';
 import { PhotoCropMode } from '../types';
+import {
+  SHEET_SALADS,
+  SNACK_ITEMS,
+  HOT_ITEMS,
+  SHEET_BAKERY,
+  PIZZA_ITEMS,
+  DRINK_ITEMS,
+} from './sheetMenu';
 
-export type MenuSectionTab = 'salads' | 'bakery';
-export type MenuFilterCategory = 'all' | 'salads' | 'sets' | 'bakery';
+export type MenuSectionTab = 'salads' | 'snacks' | 'hot' | 'bakery' | 'pizza' | 'drinks';
+export type MenuFilterCategory = 'all' | 'sets' | MenuSectionTab;
 
 export interface LocalizedText {
   ru: string;
@@ -58,6 +66,11 @@ export const BRAND_ASSETS = {
   whatsappQr: '/assets/aistudio/photo_2026-11-28_14-11-45_a6ef5e32.jpg',
   whatsappPreview: '/assets/aistudio/DAAM_HOUSE_-________WhatsApp_Business_c54c463e.png',
   caesarPhoto: '/assets/aistudio/__________________283c445f.png',
+  servingPhotos: [
+    '/assets/daam/podacha-1.jpg',
+    '/assets/daam/podacha-2.jpg',
+    '/assets/daam/podacha-3.jpg',
+  ],
 } as const;
 
 export const CONTACT_INFO = {
@@ -87,10 +100,9 @@ const PRICE_ON_REQUEST_NOTE: LocalizedText = {
 };
 
 const CAT_SALADS: LocalizedText = { ru: 'Салаты', ky: 'Салаттар' };
-const CAT_BAKERY: LocalizedText = { ru: 'Выпечка и закуски', ky: 'Бышырма жана кошумчалар' };
-const CAT_CHII: LocalizedText = { ru: 'Дополнения к столу', ky: 'Дасторконго кошумчалар' };
+const CAT_BAKERY: LocalizedText = { ru: 'Выпечка', ky: 'Бышырмалар' };
 
-export const SALADS: DishItem[] = [
+const BASE_SALADS: DishItem[] = [
   {
     id: 'salad-dollar',
     category: CAT_SALADS,
@@ -125,16 +137,15 @@ export const SALADS: DishItem[] = [
     formats: [
       { label: '1 кг', weight: '1 кг', price: 1500 },
       { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
-      { label: '0,3 кг', weight: '0,3 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
     ],
-    image: '/assets/aistudio/_______7_40cddc90.jpg',
-    cropMode: 'single_wa',
+    image: '/assets/daam/salat-dollar.jpg',
+    cropMode: 'full',
   },
   {
     id: 'salad-funcheza',
     category: CAT_SALADS,
     categoryTab: 'salads',
-    name: { ru: 'Салат «Фунчеза»', ky: '«Фунчеза» салаты' },
+    name: { ru: 'Салат «Фунчоза»', ky: '«Фунчоза» салаты' },
     shortDescription: {
       ru: 'Мясо, фунчоза, брокколи, болгарский перец, свежие огурцы, морковь и чеснок.',
       ky: 'Эт, фунчоза, брокколи, болгар калемпири, жаңы бадыраң, сабиз жана сарымсак.',
@@ -146,10 +157,9 @@ export const SALADS: DishItem[] = [
     formats: [
       { label: '1 кг', weight: '1 кг', price: 1500 },
       { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
-      { label: '0,3 кг', weight: '0,3 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
     ],
-    image: '/assets/aistudio/______1_e9367b33.jpg',
-    cropMode: 'bottom_pair',
+    image: '/assets/daam/salat-funchoza.jpg',
+    cropMode: 'full',
   },
   {
     id: 'salad-vinegret',
@@ -183,12 +193,11 @@ export const SALADS: DishItem[] = [
       ],
     },
     formats: [
-      { label: '1 кг', weight: '1 кг', price: 1300 },
-      { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
-      { label: '0,3 кг', weight: '0,3 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
+      { label: '1 кг', weight: '1 кг', price: 1500 },
+      { label: '0,5 кг', weight: '0,5 кг', price: 800 },
     ],
-    image: '/assets/aistudio/______5_656bae8b.jpg',
-    cropMode: 'bottom_pair',
+    image: '/assets/daam/salat-vinegret.jpg',
+    cropMode: 'full',
   },
   {
     id: 'salad-baklazhany',
@@ -222,10 +231,9 @@ export const SALADS: DishItem[] = [
     formats: [
       { label: '1 кг', weight: '1 кг', price: 1200 },
       { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
-      { label: '0,3 кг', weight: '0,3 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
     ],
-    image: '/assets/aistudio/______3_a6571b5f.jpg',
-    cropMode: 'top_pair',
+    image: '/assets/daam/salat-baklazhany.jpg',
+    cropMode: 'full',
   },
   {
     id: 'salad-grecheskiy',
@@ -257,47 +265,9 @@ export const SALADS: DishItem[] = [
     formats: [
       { label: '1 кг', weight: '1 кг', price: 1200 },
       { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
-      { label: '0,3 кг', weight: '0,3 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
     ],
-    image: '/assets/aistudio/______3_a6571b5f.jpg',
-    cropMode: 'bottom_pair',
-  },
-  {
-    id: 'salad-gnezdo',
-    category: CAT_SALADS,
-    categoryTab: 'salads',
-    name: { ru: 'Салат «Гнездо»', ky: '«Гнездо» салаты' },
-    shortDescription: {
-      ru: 'Курица, свежие огурцы, яйцо, кукуруза, хрустящий картофель пай и перепелиные яйца.',
-      ky: 'Тоок эти, жаңы бадыраң, жумуртка, жүгөрү, кытырак пай картошкасы жана бөдөнө жумурткасы.',
-    },
-    ingredients: {
-      ru: [
-        'Курица',
-        'Свежие огурцы',
-        'Яйцо',
-        'Кукуруза',
-        'Хрустящий картофель пай',
-        'Перепелиные яйца',
-        'Майонез',
-      ],
-      ky: [
-        'Тоок эти',
-        'Жаңы бадыраң',
-        'Жумуртка',
-        'Жүгөрү',
-        'Кытырак пай картошкасы',
-        'Бөдөнө жумурткасы',
-        'Майонез',
-      ],
-    },
-    formats: [
-      { label: '1 кг', weight: '1 кг', price: 1200 },
-      { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
-      { label: '0,3 кг', weight: '0,3 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
-    ],
-    image: '/assets/aistudio/______5_656bae8b.jpg',
-    cropMode: 'top_pair',
+    image: '/assets/daam/salat-grecheskiy.jpg',
+    cropMode: 'full',
   },
   {
     id: 'salad-ohotnichiy',
@@ -316,8 +286,8 @@ export const SALADS: DishItem[] = [
       { label: '1 кг', weight: '1 кг', price: 1200 },
       { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
     ],
-    image: '/assets/aistudio/______1_e9367b33.jpg',
-    cropMode: 'top_pair',
+    image: '/assets/daam/salat-ohotnichiy.jpg',
+    cropMode: 'full',
   },
   {
     id: 'salad-shuba',
@@ -325,19 +295,19 @@ export const SALADS: DishItem[] = [
     categoryTab: 'salads',
     name: { ru: '«Селёдка под шубой»', ky: '«Селёдка под шубой» салаты' },
     shortDescription: {
-      ru: 'Классический слоёный салат из сельди и отварных овощей, удобный формат 1 кг для стола.',
-      ky: 'Сельдь балыгы жана бышкан жашылчалардан даярдалган классикалык катмарлуу салат, дасторконго ыңгайлуу 1 кг өлчөм.',
+      ru: 'Классический слоёный салат из сельди и отварных овощей под желе из гранатового сока, удобный формат 1 кг для стола.',
+      ky: 'Сельдь балыгы жана бышкан жашылчалардан даярдалган, анар ширесинен желе менен капталган классикалык катмарлуу салат, дасторконго ыңгайлуу 1 кг өлчөм.',
     },
     ingredients: {
-      ru: ['Сельдь', 'Отварная свёкла', 'Картофель и морковь', 'Лук', 'Майонезная заправка'],
-      ky: ['Сельдь балыгы', 'Бышкан кызылча', 'Картошка жана сабиз', 'Пияз', 'Майонез'],
+      ru: ['Сельдь', 'Отварная свёкла', 'Картофель и морковь', 'Лук', 'Майонезная заправка', 'Желе из гранатового сока'],
+      ky: ['Сельдь балыгы', 'Бышкан кызылча', 'Картошка жана сабиз', 'Пияз', 'Майонез', 'Анар ширесинен желе'],
     },
     formats: [
       { label: '1 кг', weight: '1 кг', price: 1200 },
       { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
     ],
-    image: '/assets/aistudio/______2_b25d9c30.jpg',
-    cropMode: 'top_pair',
+    image: '/assets/daam/salat-shuba.jpg',
+    cropMode: 'full',
   },
   {
     id: 'salad-shampinony',
@@ -356,8 +326,8 @@ export const SALADS: DishItem[] = [
       { label: '1 кг', weight: '1 кг', price: 1200 },
       { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
     ],
-    image: '/assets/aistudio/______2_b25d9c30.jpg',
-    cropMode: 'bottom_pair',
+    image: '/assets/daam/salat-shampinony.jpg',
+    cropMode: 'full',
   },
   {
     id: 'salad-caesar',
@@ -389,16 +359,15 @@ export const SALADS: DishItem[] = [
       ],
     },
     formats: [
-      { label: '1 кг', weight: '1 кг', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
-      { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
-      { label: '0,3 кг', weight: '0,3 кг', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
+      { label: '1 кг', weight: '1 кг', price: 1500 },
+      { label: '0,5 кг', weight: '0,5 кг', price: 750 },
     ],
-    image: BRAND_ASSETS.caesarPhoto,
-    cropMode: 'full',
     note: {
       ru: 'Подаётся с соусом отдельно, чтобы листья и гренки оставались свежими до подачи.',
       ky: 'Жалбырактар менен кытырак нан жаңы бойдон сакталышы үчүн соусу өзүнчө берилет.',
     },
+    image: '/assets/daam/salat-caesar.jpg',
+    cropMode: 'full',
   },
   {
     id: 'salad-olivie',
@@ -414,10 +383,11 @@ export const SALADS: DishItem[] = [
       ky: ['Картошка', 'Сабиз', 'Жумуртка', 'Жашыл буурчак', 'Туздалган бадыраң', 'Колбаса', 'Майонез'],
     },
     formats: [
-      { label: '1 кг', weight: '1 кг', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
-      { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
-      { label: '0,3 кг', weight: '0,3 кг', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
+      { label: '1 кг', weight: '1 кг', price: 1500 },
+      { label: '0,5 кг', weight: '0,5 кг', price: 750 },
     ],
+    image: '/assets/daam/salat-olivie.jpg',
+    cropMode: 'full',
   },
   {
     id: 'salad-apelsinka',
@@ -435,8 +405,9 @@ export const SALADS: DishItem[] = [
     formats: [
       { label: '1 кг', weight: '1 кг', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
       { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
-      { label: '0,3 кг', weight: '0,3 кг', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
     ],
+    image: '/assets/daam/salat-apelsinka.jpg',
+    cropMode: 'full',
   },
   {
     id: 'salad-rukkola-mozzarella',
@@ -455,6 +426,8 @@ export const SALADS: DishItem[] = [
       { label: '1 кг', weight: '1 кг', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
       { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
     ],
+    image: '/assets/daam/salat-rukkola.jpg',
+    cropMode: 'full',
   },
   {
     id: 'salad-shpinat-tunets',
@@ -462,40 +435,23 @@ export const SALADS: DishItem[] = [
     categoryTab: 'salads',
     name: { ru: 'Салат «Шпинат с тунцом»', ky: '«Тунец кошулган шпинат» салаты' },
     shortDescription: {
-      ru: 'Свежий шпинат, тунец, яйцо, томаты, сыр фета, семена тыквы и оливковый соус.',
-      ky: 'Жаңы шпинат, тунец балыгы, жумуртка, помидор, фета сыры, ашкабак уругу жана зайтун соусу.',
+      ru: 'Свежий шпинат, тунец, яйцо, кукуруза, томаты, сыр фета, семена тыквы и оливковый соус.',
+      ky: 'Жаңы шпинат, тунец балыгы, жумуртка, жүгөрү, помидор, фета сыры, ашкабак уругу жана зайтун соусу.',
     },
     ingredients: {
-      ru: ['Шпинат', 'Тунец', 'Яйцо', 'Помидоры', 'Сыр фета', 'Семена тыквы', 'Оливковый соус'],
-      ky: ['Шпинат', 'Тунец балыгы', 'Жумуртка', 'Помидор', 'Фета сыры', 'Ашкабак уругу', 'Зайтун соусу'],
+      ru: ['Шпинат', 'Тунец', 'Яйцо', 'Кукуруза', 'Помидоры', 'Сыр фета', 'Семена тыквы', 'Оливковый соус'],
+      ky: ['Шпинат', 'Тунец балыгы', 'Жумуртка', 'Жүгөрү', 'Помидор', 'Фета сыры', 'Ашкабак уругу', 'Зайтун соусу'],
     },
     formats: [
       { label: '1 кг', weight: '1 кг', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
       { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
     ],
+    image: '/assets/daam/salat-shpinat-tunets.jpg',
+    cropMode: 'full',
   },
 ];
 
-export const BAKERY_ITEMS: DishItem[] = [
-  {
-    id: 'extra-bursoki',
-    category: CAT_BAKERY,
-    categoryTab: 'bakery',
-    name: { ru: 'Бурсоки', ky: 'Боорсок (Бурсоки)' },
-    shortDescription: {
-      ru: 'Традиционные свежие бурсоки к семейному и праздничному столу. Готовим под ваш заказ.',
-      ky: 'Үй-бүлөлүк жана майрамдык дасторконго салттуу жаңы боорсок (бурсоки). Буюртма боюнча даярдалат.',
-    },
-    ingredients: { ru: [], ky: [] },
-    formats: [
-      {
-        label: 'На заказ',
-        labelKy: 'Буюртма боюнча',
-        price: null,
-        priceNote: PRICE_ON_REQUEST_NOTE,
-      },
-    ],
-  },
+const BASE_BAKERY: DishItem[] = [
   {
     id: 'extra-vypechka',
     category: CAT_BAKERY,
@@ -515,66 +471,22 @@ export const BAKERY_ITEMS: DishItem[] = [
       },
     ],
   },
-  {
-    id: 'extra-samsy',
-    category: CAT_BAKERY,
-    categoryTab: 'bakery',
-    name: { ru: 'Самсы', ky: 'Самсы' },
-    shortDescription: {
-      ru: 'Румяные самсы под заказ для семейного ужина, приёма гостей и офисного стола.',
-      ky: 'Үй-бүлөлүк кечки тамакка, конокторго жана кеңсе дасторконуна буюртма менен бышырылган самсылар.',
-    },
-    ingredients: { ru: [], ky: [] },
-    formats: [
-      {
-        label: 'На заказ',
-        labelKy: 'Буюртма боюнча',
-        price: null,
-        priceNote: PRICE_ON_REQUEST_NOTE,
-      },
-    ],
-  },
-  {
-    id: 'extra-mini-samsy',
-    category: CAT_BAKERY,
-    categoryTab: 'bakery',
-    name: { ru: 'Мини-самсы', ky: 'Мини-самсы' },
-    shortDescription: {
-      ru: 'Компактные мини-самсы — удобный формат для праздничного стола и большой компании.',
-      ky: 'Майрамдык дасторконго жана конокторго ыңгайлуу чакан өлчөмдөгү мини-самсылар.',
-    },
-    ingredients: { ru: [], ky: [] },
-    formats: [
-      {
-        label: 'На заказ',
-        labelKy: 'Буюртма боюнча',
-        price: null,
-        priceNote: PRICE_ON_REQUEST_NOTE,
-      },
-    ],
-  },
-  {
-    id: 'extra-chii-fruktovye',
-    category: CAT_CHII,
-    categoryTab: 'bakery',
-    name: { ru: 'Чии фруктовые', ky: 'Чии фруктовые' },
-    shortDescription: {
-      ru: 'Позиция к семейному и праздничному столу. Состав, объём и стоимость уточняются при подтверждении заказа.',
-      ky: 'Үй-бүлөлүк жана майрамдык дасторконго кошумча позиция. Курамы, көлөмү жана баасы буюртмада такталат.',
-    },
-    ingredients: { ru: [], ky: [] },
-    formats: [
-      {
-        label: 'На заказ',
-        labelKy: 'Буюртма боюнча',
-        price: null,
-        priceNote: PRICE_ON_REQUEST_NOTE,
-      },
-    ],
-  },
 ];
 
-export const ALL_DISHES: DishItem[] = [...SALADS, ...BAKERY_ITEMS];
+export const SALADS: DishItem[] = [...BASE_SALADS, ...SHEET_SALADS];
+// «Выпечка» (общая карточка) скрыта по просьбе владельца.
+export const BAKERY_ITEMS: DishItem[] = [...SHEET_BAKERY];
+export const HIDDEN_BAKERY = BASE_BAKERY;
+export { SNACK_ITEMS, HOT_ITEMS, PIZZA_ITEMS, DRINK_ITEMS };
+
+export const ALL_DISHES: DishItem[] = [
+  ...SALADS,
+  ...SNACK_ITEMS,
+  ...HOT_ITEMS,
+  ...BAKERY_ITEMS,
+  ...PIZZA_ITEMS,
+  ...DRINK_ITEMS,
+];
 
 export const FESTIVE_SETS: FestiveSet[] = [
   {
@@ -703,8 +615,8 @@ export const HOW_IT_WORKS_STEPS: WorkflowStep[] = [
       ky: 'Тамактарды же топтомду тандайсыз',
     },
     description: {
-      ru: 'Добавьте в заказ салаты по 1 кг, выпечку, самсы, бурсоки, чии фруктовые или праздничный набор по числу гостей и отправьте заявку через сайт или WhatsApp.',
-      ky: '1 кг салаттарды, бышырма, самсы, боорсок, чии фруктовые же коноктордун санына жараша майрамдык топтомду тандап, сайт же WhatsApp аркылуу өтүнмө жөнөтүңүз.',
+      ru: 'Добавьте в заказ салаты по 1 кг, выпечку, самсы, бурсоки, фруктовые чаи или праздничный набор по числу гостей и отправьте заявку через сайт или WhatsApp.',
+      ky: '1 кг салаттарды, бышырма, самсы, боорсок, жемиш чайлары же коноктордун санына жараша майрамдык топтомду тандап, сайт же WhatsApp аркылуу өтүнмө жөнөтүңүз.',
     },
   },
   {
