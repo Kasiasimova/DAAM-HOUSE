@@ -124,13 +124,11 @@ const ing = (ru: string[]) => ({ ru, ky: ru.map((x) => KY[x] ?? x) });
 const SALAD_FORMATS = (prices?: [number, number, number]): FormatOption[] => [
   { label: '1 кг', weight: '1 кг', price: prices?.[0] ?? null, priceNote: prices ? undefined : PRICE_ON_REQUEST },
   { label: '0,5 кг', weight: '0,5 кг', price: prices?.[1] ?? null, priceNote: prices ? undefined : PRICE_ON_REQUEST },
-  { label: '0,3 кг', weight: '0,3 кг', price: prices?.[2] ?? null, priceNote: prices ? undefined : PRICE_ON_REQUEST },
 ];
 
 const PIECE_FORMATS = (pcs: [string, string, string], prices?: [number, number, number]): FormatOption[] => [
   { label: `1 кг · ${pcs[0]}`, labelKy: `1 кг · ${pcs[0].replace('шт', 'даана')}`, weight: '1 кг', price: prices?.[0] ?? null, priceNote: prices ? undefined : PRICE_ON_REQUEST },
   { label: `0,5 кг · ${pcs[1]}`, labelKy: `0,5 кг · ${pcs[1].replace('шт', 'даана')}`, weight: '0,5 кг', price: prices?.[1] ?? null, priceNote: prices ? undefined : PRICE_ON_REQUEST },
-  { label: `0,3 кг · ${pcs[2]}`, labelKy: `0,3 кг · ${pcs[2].replace('шт', 'даана')}`, weight: '0,3 кг', price: prices?.[2] ?? null, priceNote: prices ? undefined : PRICE_ON_REQUEST },
 ];
 
 const ON_ORDER: FormatOption[] = [

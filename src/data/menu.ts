@@ -137,7 +137,6 @@ const BASE_SALADS: DishItem[] = [
     formats: [
       { label: '1 кг', weight: '1 кг', price: 1500 },
       { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
-      { label: '0,3 кг', weight: '0,3 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
     ],
     image: '/assets/daam/salat-dollar.jpg',
     cropMode: 'full',
@@ -158,7 +157,6 @@ const BASE_SALADS: DishItem[] = [
     formats: [
       { label: '1 кг', weight: '1 кг', price: 1500 },
       { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
-      { label: '0,3 кг', weight: '0,3 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
     ],
     image: '/assets/daam/salat-funchoza.jpg',
     cropMode: 'full',
@@ -197,7 +195,6 @@ const BASE_SALADS: DishItem[] = [
     formats: [
       { label: '1 кг', weight: '1 кг', price: 1500 },
       { label: '0,5 кг', weight: '0,5 кг', price: 800 },
-      { label: '0,3 кг', weight: '0,3 кг', price: 330 },
     ],
     image: '/assets/daam/salat-vinegret.jpg',
     cropMode: 'full',
@@ -234,7 +231,6 @@ const BASE_SALADS: DishItem[] = [
     formats: [
       { label: '1 кг', weight: '1 кг', price: 1200 },
       { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
-      { label: '0,3 кг', weight: '0,3 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
     ],
     image: '/assets/daam/salat-baklazhany.jpg',
     cropMode: 'full',
@@ -269,7 +265,6 @@ const BASE_SALADS: DishItem[] = [
     formats: [
       { label: '1 кг', weight: '1 кг', price: 1200 },
       { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
-      { label: '0,3 кг', weight: '0,3 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
     ],
     image: '/assets/daam/salat-grecheskiy.jpg',
     cropMode: 'full',
@@ -366,7 +361,6 @@ const BASE_SALADS: DishItem[] = [
     formats: [
       { label: '1 кг', weight: '1 кг', price: 1500 },
       { label: '0,5 кг', weight: '0,5 кг', price: 750 },
-      { label: '0,3 кг', weight: '0,3 кг', price: 370 },
     ],
     note: {
       ru: 'Подаётся с соусом отдельно, чтобы листья и гренки оставались свежими до подачи.',
@@ -391,7 +385,6 @@ const BASE_SALADS: DishItem[] = [
     formats: [
       { label: '1 кг', weight: '1 кг', price: 1500 },
       { label: '0,5 кг', weight: '0,5 кг', price: 750 },
-      { label: '0,3 кг', weight: '0,3 кг', price: 350 },
     ],
     image: '/assets/daam/salat-olivie.jpg',
     cropMode: 'full',
@@ -412,7 +405,6 @@ const BASE_SALADS: DishItem[] = [
     formats: [
       { label: '1 кг', weight: '1 кг', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
       { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
-      { label: '0,3 кг', weight: '0,3 кг', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
     ],
     image: '/assets/daam/salat-apelsinka.jpg',
     cropMode: 'full',
@@ -623,8 +615,8 @@ export const HOW_IT_WORKS_STEPS: WorkflowStep[] = [
       ky: 'Тамактарды же топтомду тандайсыз',
     },
     description: {
-      ru: 'Добавьте в заказ салаты по 1 кг, выпечку, самсы, бурсоки, чии фруктовые или праздничный набор по числу гостей и отправьте заявку через сайт или WhatsApp.',
-      ky: '1 кг салаттарды, бышырма, самсы, боорсок, чии фруктовые же коноктордун санына жараша майрамдык топтомду тандап, сайт же WhatsApp аркылуу өтүнмө жөнөтүңүз.',
+      ru: 'Добавьте в заказ салаты по 1 кг, выпечку, самсы, бурсоки, фруктовые чаи или праздничный набор по числу гостей и отправьте заявку через сайт или WhatsApp.',
+      ky: '1 кг салаттарды, бышырма, самсы, боорсок, жемиш чайлары же коноктордун санына жараша майрамдык топтомду тандап, сайт же WhatsApp аркылуу өтүнмө жөнөтүңүз.',
     },
   },
   {
