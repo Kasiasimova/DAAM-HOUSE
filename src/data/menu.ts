@@ -1,8 +1,16 @@
 import { Language } from '../i18n/translations';
 import { PhotoCropMode } from '../types';
+import {
+  SHEET_SALADS,
+  SNACK_ITEMS,
+  HOT_ITEMS,
+  SHEET_BAKERY,
+  PIZZA_ITEMS,
+  DRINK_ITEMS,
+} from './sheetMenu';
 
-export type MenuSectionTab = 'salads' | 'bakery';
-export type MenuFilterCategory = 'all' | 'salads' | 'sets' | 'bakery';
+export type MenuSectionTab = 'salads' | 'snacks' | 'hot' | 'bakery' | 'pizza' | 'drinks';
+export type MenuFilterCategory = 'all' | 'sets' | MenuSectionTab;
 
 export interface LocalizedText {
   ru: string;
@@ -58,6 +66,11 @@ export const BRAND_ASSETS = {
   whatsappQr: '/assets/aistudio/photo_2026-11-28_14-11-45_a6ef5e32.jpg',
   whatsappPreview: '/assets/aistudio/DAAM_HOUSE_-________WhatsApp_Business_c54c463e.png',
   caesarPhoto: '/assets/aistudio/__________________283c445f.png',
+  servingPhotos: [
+    '/assets/daam/podacha-1.jpg',
+    '/assets/daam/podacha-2.jpg',
+    '/assets/daam/podacha-3.jpg',
+  ],
 } as const;
 
 export const CONTACT_INFO = {
@@ -87,10 +100,9 @@ const PRICE_ON_REQUEST_NOTE: LocalizedText = {
 };
 
 const CAT_SALADS: LocalizedText = { ru: 'Салаты', ky: 'Салаттар' };
-const CAT_BAKERY: LocalizedText = { ru: 'Выпечка и закуски', ky: 'Бышырма жана кошумчалар' };
-const CAT_CHII: LocalizedText = { ru: 'Дополнения к столу', ky: 'Дасторконго кошумчалар' };
+const CAT_BAKERY: LocalizedText = { ru: 'Выпечка', ky: 'Бышырмалар' };
 
-export const SALADS: DishItem[] = [
+const BASE_SALADS: DishItem[] = [
   {
     id: 'salad-dollar',
     category: CAT_SALADS,
@@ -134,7 +146,7 @@ export const SALADS: DishItem[] = [
     id: 'salad-funcheza',
     category: CAT_SALADS,
     categoryTab: 'salads',
-    name: { ru: 'Салат «Фунчеза»', ky: '«Фунчеза» салаты' },
+    name: { ru: 'Салат «Фунчоза»', ky: '«Фунчоза» салаты' },
     shortDescription: {
       ru: 'Мясо, фунчоза, брокколи, болгарский перец, свежие огурцы, морковь и чеснок.',
       ky: 'Эт, фунчоза, брокколи, болгар калемпири, жаңы бадыраң, сабиз жана сарымсак.',
@@ -183,9 +195,9 @@ export const SALADS: DishItem[] = [
       ],
     },
     formats: [
-      { label: '1 кг', weight: '1 кг', price: 1300 },
-      { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
-      { label: '0,3 кг', weight: '0,3 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
+      { label: '1 кг', weight: '1 кг', price: 1500 },
+      { label: '0,5 кг', weight: '0,5 кг', price: 800 },
+      { label: '0,3 кг', weight: '0,3 кг', price: 330 },
     ],
     image: '/assets/aistudio/______5_656bae8b.jpg',
     cropMode: 'bottom_pair',
@@ -389,9 +401,9 @@ export const SALADS: DishItem[] = [
       ],
     },
     formats: [
-      { label: '1 кг', weight: '1 кг', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
-      { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
-      { label: '0,3 кг', weight: '0,3 кг', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
+      { label: '1 кг', weight: '1 кг', price: 1500 },
+      { label: '0,5 кг', weight: '0,5 кг', price: 750 },
+      { label: '0,3 кг', weight: '0,3 кг', price: 370 },
     ],
     image: BRAND_ASSETS.caesarPhoto,
     cropMode: 'full',
@@ -414,9 +426,9 @@ export const SALADS: DishItem[] = [
       ky: ['Картошка', 'Сабиз', 'Жумуртка', 'Жашыл буурчак', 'Туздалган бадыраң', 'Колбаса', 'Майонез'],
     },
     formats: [
-      { label: '1 кг', weight: '1 кг', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
-      { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
-      { label: '0,3 кг', weight: '0,3 кг', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
+      { label: '1 кг', weight: '1 кг', price: 1500 },
+      { label: '0,5 кг', weight: '0,5 кг', price: 750 },
+      { label: '0,3 кг', weight: '0,3 кг', price: 350 },
     ],
   },
   {
@@ -476,26 +488,7 @@ export const SALADS: DishItem[] = [
   },
 ];
 
-export const BAKERY_ITEMS: DishItem[] = [
-  {
-    id: 'extra-bursoki',
-    category: CAT_BAKERY,
-    categoryTab: 'bakery',
-    name: { ru: 'Бурсоки', ky: 'Боорсок (Бурсоки)' },
-    shortDescription: {
-      ru: 'Традиционные свежие бурсоки к семейному и праздничному столу. Готовим под ваш заказ.',
-      ky: 'Үй-бүлөлүк жана майрамдык дасторконго салттуу жаңы боорсок (бурсоки). Буюртма боюнча даярдалат.',
-    },
-    ingredients: { ru: [], ky: [] },
-    formats: [
-      {
-        label: 'На заказ',
-        labelKy: 'Буюртма боюнча',
-        price: null,
-        priceNote: PRICE_ON_REQUEST_NOTE,
-      },
-    ],
-  },
+const BASE_BAKERY: DishItem[] = [
   {
     id: 'extra-vypechka',
     category: CAT_BAKERY,
@@ -515,66 +508,20 @@ export const BAKERY_ITEMS: DishItem[] = [
       },
     ],
   },
-  {
-    id: 'extra-samsy',
-    category: CAT_BAKERY,
-    categoryTab: 'bakery',
-    name: { ru: 'Самсы', ky: 'Самсы' },
-    shortDescription: {
-      ru: 'Румяные самсы под заказ для семейного ужина, приёма гостей и офисного стола.',
-      ky: 'Үй-бүлөлүк кечки тамакка, конокторго жана кеңсе дасторконуна буюртма менен бышырылган самсылар.',
-    },
-    ingredients: { ru: [], ky: [] },
-    formats: [
-      {
-        label: 'На заказ',
-        labelKy: 'Буюртма боюнча',
-        price: null,
-        priceNote: PRICE_ON_REQUEST_NOTE,
-      },
-    ],
-  },
-  {
-    id: 'extra-mini-samsy',
-    category: CAT_BAKERY,
-    categoryTab: 'bakery',
-    name: { ru: 'Мини-самсы', ky: 'Мини-самсы' },
-    shortDescription: {
-      ru: 'Компактные мини-самсы — удобный формат для праздничного стола и большой компании.',
-      ky: 'Майрамдык дасторконго жана конокторго ыңгайлуу чакан өлчөмдөгү мини-самсылар.',
-    },
-    ingredients: { ru: [], ky: [] },
-    formats: [
-      {
-        label: 'На заказ',
-        labelKy: 'Буюртма боюнча',
-        price: null,
-        priceNote: PRICE_ON_REQUEST_NOTE,
-      },
-    ],
-  },
-  {
-    id: 'extra-chii-fruktovye',
-    category: CAT_CHII,
-    categoryTab: 'bakery',
-    name: { ru: 'Чии фруктовые', ky: 'Чии фруктовые' },
-    shortDescription: {
-      ru: 'Позиция к семейному и праздничному столу. Состав, объём и стоимость уточняются при подтверждении заказа.',
-      ky: 'Үй-бүлөлүк жана майрамдык дасторконго кошумча позиция. Курамы, көлөмү жана баасы буюртмада такталат.',
-    },
-    ingredients: { ru: [], ky: [] },
-    formats: [
-      {
-        label: 'На заказ',
-        labelKy: 'Буюртма боюнча',
-        price: null,
-        priceNote: PRICE_ON_REQUEST_NOTE,
-      },
-    ],
-  },
 ];
 
-export const ALL_DISHES: DishItem[] = [...SALADS, ...BAKERY_ITEMS];
+export const SALADS: DishItem[] = [...BASE_SALADS, ...SHEET_SALADS];
+export const BAKERY_ITEMS: DishItem[] = [...SHEET_BAKERY, ...BASE_BAKERY];
+export { SNACK_ITEMS, HOT_ITEMS, PIZZA_ITEMS, DRINK_ITEMS };
+
+export const ALL_DISHES: DishItem[] = [
+  ...SALADS,
+  ...SNACK_ITEMS,
+  ...HOT_ITEMS,
+  ...BAKERY_ITEMS,
+  ...PIZZA_ITEMS,
+  ...DRINK_ITEMS,
+];
 
 export const FESTIVE_SETS: FestiveSet[] = [
   {
