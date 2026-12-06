@@ -139,6 +139,8 @@ const BASE_SALADS: DishItem[] = [
       { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
       { label: '0,3 кг', weight: '0,3 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
     ],
+    image: '/assets/daam/salat-dollar.jpg',
+    cropMode: 'full',
   },
   {
     id: 'salad-funcheza',
@@ -158,6 +160,8 @@ const BASE_SALADS: DishItem[] = [
       { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
       { label: '0,3 кг', weight: '0,3 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
     ],
+    image: '/assets/daam/salat-funchoza.jpg',
+    cropMode: 'full',
   },
   {
     id: 'salad-vinegret',
@@ -195,6 +199,8 @@ const BASE_SALADS: DishItem[] = [
       { label: '0,5 кг', weight: '0,5 кг', price: 800 },
       { label: '0,3 кг', weight: '0,3 кг', price: 330 },
     ],
+    image: '/assets/daam/salat-vinegret.jpg',
+    cropMode: 'full',
   },
   {
     id: 'salad-baklazhany',
@@ -230,6 +236,8 @@ const BASE_SALADS: DishItem[] = [
       { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
       { label: '0,3 кг', weight: '0,3 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
     ],
+    image: '/assets/daam/salat-baklazhany.jpg',
+    cropMode: 'full',
   },
   {
     id: 'salad-grecheskiy',
@@ -263,41 +271,8 @@ const BASE_SALADS: DishItem[] = [
       { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
       { label: '0,3 кг', weight: '0,3 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
     ],
-  },
-  {
-    id: 'salad-gnezdo',
-    category: CAT_SALADS,
-    categoryTab: 'salads',
-    name: { ru: 'Салат «Гнездо»', ky: '«Гнездо» салаты' },
-    shortDescription: {
-      ru: 'Курица, свежие огурцы, яйцо, кукуруза, хрустящий картофель пай и перепелиные яйца.',
-      ky: 'Тоок эти, жаңы бадыраң, жумуртка, жүгөрү, кытырак пай картошкасы жана бөдөнө жумурткасы.',
-    },
-    ingredients: {
-      ru: [
-        'Курица',
-        'Свежие огурцы',
-        'Яйцо',
-        'Кукуруза',
-        'Хрустящий картофель пай',
-        'Перепелиные яйца',
-        'Майонез',
-      ],
-      ky: [
-        'Тоок эти',
-        'Жаңы бадыраң',
-        'Жумуртка',
-        'Жүгөрү',
-        'Кытырак пай картошкасы',
-        'Бөдөнө жумурткасы',
-        'Майонез',
-      ],
-    },
-    formats: [
-      { label: '1 кг', weight: '1 кг', price: 1200 },
-      { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
-      { label: '0,3 кг', weight: '0,3 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
-    ],
+    image: '/assets/daam/salat-grecheskiy.jpg',
+    cropMode: 'full',
   },
   {
     id: 'salad-ohotnichiy',
@@ -316,8 +291,8 @@ const BASE_SALADS: DishItem[] = [
       { label: '1 кг', weight: '1 кг', price: 1200 },
       { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
     ],
-    image: '/assets/aistudio/______1_e9367b33.jpg',
-    cropMode: 'top_pair',
+    image: '/assets/daam/salat-ohotnichiy.jpg',
+    cropMode: 'full',
   },
   {
     id: 'salad-shuba',
@@ -356,8 +331,8 @@ const BASE_SALADS: DishItem[] = [
       { label: '1 кг', weight: '1 кг', price: 1200 },
       { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
     ],
-    image: '/assets/aistudio/______2_b25d9c30.jpg',
-    cropMode: 'bottom_pair',
+    image: '/assets/daam/salat-shampinony.jpg',
+    cropMode: 'full',
   },
   {
     id: 'salad-caesar',
@@ -393,12 +368,12 @@ const BASE_SALADS: DishItem[] = [
       { label: '0,5 кг', weight: '0,5 кг', price: 750 },
       { label: '0,3 кг', weight: '0,3 кг', price: 370 },
     ],
-    image: BRAND_ASSETS.caesarPhoto,
-    cropMode: 'full',
     note: {
       ru: 'Подаётся с соусом отдельно, чтобы листья и гренки оставались свежими до подачи.',
       ky: 'Жалбырактар менен кытырак нан жаңы бойдон сакталышы үчүн соусу өзүнчө берилет.',
     },
+    image: '/assets/daam/salat-caesar.jpg',
+    cropMode: 'full',
   },
   {
     id: 'salad-olivie',
@@ -418,6 +393,8 @@ const BASE_SALADS: DishItem[] = [
       { label: '0,5 кг', weight: '0,5 кг', price: 750 },
       { label: '0,3 кг', weight: '0,3 кг', price: 350 },
     ],
+    image: '/assets/daam/salat-olivie.jpg',
+    cropMode: 'full',
   },
   {
     id: 'salad-apelsinka',
@@ -437,6 +414,8 @@ const BASE_SALADS: DishItem[] = [
       { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
       { label: '0,3 кг', weight: '0,3 кг', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
     ],
+    image: '/assets/daam/salat-apelsinka.jpg',
+    cropMode: 'full',
   },
   {
     id: 'salad-rukkola-mozzarella',
@@ -455,6 +434,8 @@ const BASE_SALADS: DishItem[] = [
       { label: '1 кг', weight: '1 кг', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
       { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
     ],
+    image: '/assets/daam/salat-rukkola.jpg',
+    cropMode: 'full',
   },
   {
     id: 'salad-shpinat-tunets',
@@ -473,6 +454,8 @@ const BASE_SALADS: DishItem[] = [
       { label: '1 кг', weight: '1 кг', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
       { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
     ],
+    image: '/assets/daam/salat-shpinat-tunets.jpg',
+    cropMode: 'full',
   },
 ];
 
