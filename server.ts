@@ -207,9 +207,9 @@ async function generateChatReplyWithRetry(
   throw lastError ?? new Error('Failed to generate reply');
 }
 
-async function startServer() {
-  const app = express();
-  app.use(express.json({ limit: '64kb' }));
+export const app = express();
+app.use(express.json({ limit: '64kb' }));
+{
 
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true, chatConfigured: Boolean(process.env.GEMINI_API_KEY?.trim()) });
@@ -318,6 +318,11 @@ async function startServer() {
     }
   });
 
+}
+
+export default app;
+
+async function startServer() {
   if (!IS_PROD) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
@@ -341,4 +346,5 @@ async function startServer() {
   });
 }
 
-void startServer();
+// На Vercel приложение запускается как serverless-функция (api/), без listen.
+if (!process.env.VERCEL) void startServer();
