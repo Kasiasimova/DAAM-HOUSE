@@ -379,7 +379,7 @@ const tea = (id: string, ru: string, ky: string, ingredients: string[]) =>
     { ru: ingredients.join(', ') + '.', ky: ing(ingredients).ky.join(', ') + '.' },
     ingredients,
     ON_ORDER,
-    id === 'kompot' ? {} : { image: `/assets/daam/tea-${id}.jpg` },
+    { image: `/assets/daam/tea-${id}.jpg` },
   );
 
 export const DRINK_ITEMS: DishItem[] = [
