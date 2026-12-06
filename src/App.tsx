@@ -94,6 +94,18 @@ export default function App() {
   const [cartOpen, setCartOpen] = useState(false);
   const [selectedDish, setSelectedDish] = useState<DishItem | null>(null);
   const [cart, setCart] = useState<CartItem[]>([]);
+  // Возврат со страницы оплаты Stripe: ?payment=success | cancel
+  const [paymentStatus, setPaymentStatus] = useState<'success' | 'cancel' | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const v = new URLSearchParams(window.location.search).get('payment');
+    return v === 'success' || v === 'cancel' ? v : null;
+  });
+  useEffect(() => {
+    if (!paymentStatus) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete('payment');
+    window.history.replaceState(null, '', url.toString());
+  }, [paymentStatus]);
   const [isContactsVisible, setIsContactsVisible] = useState(false);
 
   // 3-field inquiry form state: Имя / Атыңыз, Телефон, Сообщение / Билдирүү
@@ -1450,6 +1462,29 @@ export default function App() {
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>
+        </div>
+      )}
+
+      {paymentStatus && (
+        <div
+          role="status"
+          className={`fixed inset-x-4 top-4 z-[60] mx-auto flex max-w-xl items-start gap-3 rounded-xl border px-4 py-3 text-sm shadow-lg ${
+            paymentStatus === 'success'
+              ? 'border-[#123C2D]/20 bg-[#EAF2EC] text-[#123C2D]'
+              : 'border-[#A63D2F]/20 bg-[#FBEDEA] text-[#7A2A20]'
+          }`}
+        >
+          <span className="flex-1 leading-relaxed">
+            {paymentStatus === 'success' ? t.cart.paymentSuccess : t.cart.paymentCancel}
+          </span>
+          <button
+            type="button"
+            onClick={() => setPaymentStatus(null)}
+            aria-label={t.cart.closeAria}
+            className="-m-1 rounded p-1 hover:bg-black/5"
+          >
+            ×
+          </button>
         </div>
       )}
 
