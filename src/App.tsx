@@ -103,7 +103,17 @@ export default function App() {
   useEffect(() => {
     if (!paymentStatus) return;
     const url = new URL(window.location.href);
+    const sessionId = url.searchParams.get('session_id');
+    if (paymentStatus === 'success' && sessionId) {
+      // Сервер проверит оплату в Stripe и отправит письмо-уведомление
+      void fetch('/api/payment-confirm', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessionId }),
+      }).catch(() => undefined);
+    }
     url.searchParams.delete('payment');
+    url.searchParams.delete('session_id');
     window.history.replaceState(null, '', url.toString());
   }, [paymentStatus]);
   const [isContactsVisible, setIsContactsVisible] = useState(false);

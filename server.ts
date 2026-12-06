@@ -369,7 +369,7 @@ app.post('/api/checkout', async (req, res) => {
     `https://${req.headers.host}`;
   params.append('mode', 'payment');
   params.append('locale', 'ru');
-  params.append('success_url', `${origin}/?payment=success`);
+  params.append('success_url', `${origin}/?payment=success&session_id={CHECKOUT_SESSION_ID}`);
   params.append('cancel_url', `${origin}/?payment=cancel`);
   params.append('phone_number_collection[enabled]', 'true');
 
@@ -392,6 +392,113 @@ app.post('/api/checkout', async (req, res) => {
   } catch (err) {
     console.error('[/api/checkout] error:', err);
     fail(502, 'Не удалось открыть оплату. Попробуйте ещё раз или напишите в WhatsApp.', 'Төлөмдү ачуу мүмкүн болбоду. Кайра аракет кылыңыз же WhatsApp’ка жазыңыз.');
+  }
+});
+
+// ── Письмо после оплаты (Resend) ──
+// Браузер после возврата с оплаты присылает session_id; сервер сам проверяет
+// в Stripe, что сессия оплачена, и отправляет письмо один раз (метка в metadata).
+const escapeHtml = (v: string) =>
+  v.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
+
+async function sendResendEmail(to: string, subject: string, html: string, from: string) {
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${process.env.RESEND_API_KEY?.trim()}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ from, to: [to], subject, html }),
+  });
+  if (!res.ok) console.error('[resend] error:', res.status, await res.text());
+  return res.ok;
+}
+
+app.post('/api/payment-confirm', async (req, res) => {
+  const secretKey = process.env.STRIPE_SECRET_KEY?.trim();
+  const resendKey = process.env.RESEND_API_KEY?.trim();
+  const notifyTo = process.env.ORDER_NOTIFY_EMAIL?.trim();
+  const sessionId = (req.body as { sessionId?: unknown })?.sessionId;
+
+  if (typeof sessionId !== 'string' || !/^cs_(test|live)_[A-Za-z0-9]+$/.test(sessionId)) {
+    res.status(400).json({ ok: false });
+    return;
+  }
+  if (!secretKey || !resendKey || !notifyTo) {
+    res.status(503).json({ ok: false, reason: 'not_configured' });
+    return;
+  }
+
+  try {
+    const stripeHeaders = { Authorization: `Bearer ${secretKey}` };
+    const sRes = await fetch(
+      `https://api.stripe.com/v1/checkout/sessions/${sessionId}?expand[]=line_items`,
+      { headers: stripeHeaders },
+    );
+    const session = (await sRes.json()) as {
+      payment_status?: string;
+      amount_total?: number;
+      currency?: string;
+      metadata?: Record<string, string>;
+      customer_details?: { email?: string; phone?: string; name?: string };
+      line_items?: { data?: Array<{ description?: string; quantity?: number; amount_total?: number }> };
+    };
+    if (!sRes.ok || session.payment_status !== 'paid') {
+      res.status(409).json({ ok: false, reason: 'not_paid' });
+      return;
+    }
+    if (session.metadata?.notified === '1') {
+      res.json({ ok: true, already: true });
+      return;
+    }
+
+    // Сначала ставим метку, чтобы повторная загрузка страницы не отправила письмо ещё раз.
+    await fetch(`https://api.stripe.com/v1/checkout/sessions/${sessionId}`, {
+      method: 'POST',
+      headers: { ...stripeHeaders, 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ 'metadata[notified]': '1' }),
+    });
+
+    const som = (n: number) => `${(n / 100).toLocaleString('ru-RU')} сом`;
+    const rows = (session.line_items?.data ?? [])
+      .map(
+        (li) =>
+          `<tr><td style="padding:4px 12px 4px 0">${escapeHtml(li.description ?? '')}</td><td style="padding:4px 12px 4px 0">× ${li.quantity ?? 1}</td><td style="padding:4px 0;text-align:right">${som(li.amount_total ?? 0)}</td></tr>`,
+      )
+      .join('');
+    const c = session.customer_details ?? {};
+    const isTest = sessionId.startsWith('cs_test_');
+    const html = `
+      <div style="font-family:Arial,sans-serif;color:#123C2D">
+        <h2 style="margin:0 0 8px">Новый оплаченный заказ DAAM HOUSE${isTest ? ' (тестовый)' : ''}</h2>
+        <table style="border-collapse:collapse;font-size:14px">${rows}</table>
+        <p style="font-size:16px"><b>Итого: ${som(session.amount_total ?? 0)}</b></p>
+        <p style="font-size:14px">Клиент: ${escapeHtml(c.name ?? '—')}<br>Телефон: ${escapeHtml(c.phone ?? '—')}<br>Почта: ${escapeHtml(c.email ?? '—')}</p>
+        <p style="font-size:12px;color:#56615B">Платёж Stripe: ${escapeHtml(sessionId)}</p>
+      </div>`;
+
+    const from = process.env.RESEND_FROM?.trim() || 'DAAM HOUSE <onboarding@resend.dev>';
+    const sentOwner = await sendResendEmail(
+      notifyTo,
+      `Оплачен заказ на ${som(session.amount_total ?? 0)}${isTest ? ' (тест)' : ''}`,
+      html,
+      from,
+    );
+
+    // Письмо клиенту — только когда в Resend подтверждён свой домен (RESEND_FROM).
+    if (process.env.RESEND_FROM?.trim() && c.email) {
+      await sendResendEmail(
+        c.email,
+        'DAAM HOUSE: оплата получена',
+        `<div style="font-family:Arial,sans-serif;color:#123C2D"><h2>Спасибо за заказ!</h2><p>Оплата получена. Мы свяжемся с вами, чтобы уточнить время доставки.</p><table style="border-collapse:collapse;font-size:14px">${rows}</table><p><b>Итого: ${som(session.amount_total ?? 0)}</b></p><p>DAAM HOUSE · +996 776 633 233</p></div>`,
+        from,
+      );
+    }
+
+    res.json({ ok: sentOwner });
+  } catch (err) {
+    console.error('[/api/payment-confirm] error:', err);
+    res.status(502).json({ ok: false });
   }
 });
 }
