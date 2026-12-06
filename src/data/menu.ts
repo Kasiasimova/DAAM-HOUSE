@@ -482,7 +482,9 @@ const BASE_BAKERY: DishItem[] = [
 ];
 
 export const SALADS: DishItem[] = [...BASE_SALADS, ...SHEET_SALADS];
-export const BAKERY_ITEMS: DishItem[] = [...SHEET_BAKERY, ...BASE_BAKERY];
+// «Выпечка» (общая карточка) скрыта по просьбе владельца.
+export const BAKERY_ITEMS: DishItem[] = [...SHEET_BAKERY];
+export const HIDDEN_BAKERY = BASE_BAKERY;
 export { SNACK_ITEMS, HOT_ITEMS, PIZZA_ITEMS, DRINK_ITEMS };
 
 export const ALL_DISHES: DishItem[] = [

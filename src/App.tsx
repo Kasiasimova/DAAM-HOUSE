@@ -749,7 +749,7 @@ export default function App() {
               {(
                 [
                   { id: 'all', label: `${t.menu.filterAll} (${totalCatalogCount})` },
-                  ...menuGroups.map((g) => ({
+                  ...menuGroups.filter((g) => g.items.length > 0).map((g) => ({
                     id: g.id,
                     label: `${t.menu.groupTitles[g.id]} (${g.items.length})`,
                   })),
