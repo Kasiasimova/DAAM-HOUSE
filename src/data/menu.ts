@@ -139,8 +139,6 @@ const BASE_SALADS: DishItem[] = [
       { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
       { label: '0,3 кг', weight: '0,3 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
     ],
-    image: '/assets/aistudio/_______7_40cddc90.jpg',
-    cropMode: 'single_wa',
   },
   {
     id: 'salad-funcheza',
@@ -160,8 +158,6 @@ const BASE_SALADS: DishItem[] = [
       { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
       { label: '0,3 кг', weight: '0,3 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
     ],
-    image: '/assets/aistudio/______1_e9367b33.jpg',
-    cropMode: 'bottom_pair',
   },
   {
     id: 'salad-vinegret',
@@ -199,8 +195,6 @@ const BASE_SALADS: DishItem[] = [
       { label: '0,5 кг', weight: '0,5 кг', price: 800 },
       { label: '0,3 кг', weight: '0,3 кг', price: 330 },
     ],
-    image: '/assets/aistudio/______5_656bae8b.jpg',
-    cropMode: 'bottom_pair',
   },
   {
     id: 'salad-baklazhany',
@@ -236,8 +230,6 @@ const BASE_SALADS: DishItem[] = [
       { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
       { label: '0,3 кг', weight: '0,3 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
     ],
-    image: '/assets/aistudio/______3_a6571b5f.jpg',
-    cropMode: 'top_pair',
   },
   {
     id: 'salad-grecheskiy',
@@ -271,8 +263,6 @@ const BASE_SALADS: DishItem[] = [
       { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
       { label: '0,3 кг', weight: '0,3 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
     ],
-    image: '/assets/aistudio/______3_a6571b5f.jpg',
-    cropMode: 'bottom_pair',
   },
   {
     id: 'salad-gnezdo',
@@ -308,8 +298,6 @@ const BASE_SALADS: DishItem[] = [
       { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
       { label: '0,3 кг', weight: '0,3 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
     ],
-    image: '/assets/aistudio/______5_656bae8b.jpg',
-    cropMode: 'top_pair',
   },
   {
     id: 'salad-ohotnichiy',
