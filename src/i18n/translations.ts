@@ -163,6 +163,12 @@ export interface Translations {
     unpricedOnlyNote: string;
     submitOrderBtn: string;
     sendWhatsappBtn: string;
+    payCardBtn: string;
+    payCardLoading: string;
+    payCardTestNote: string;
+    payCardOnlyPriced: string;
+    paymentSuccess: string;
+    paymentCancel: string;
     mobileBarCount: (count: number) => string;
     mobileBarAction: string;
   };
@@ -401,6 +407,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       unpricedOnlyNote: 'Итоговую стоимость выбранных позиций подтвердим при согласовании заказа.',
       submitOrderBtn: 'Оформить заявку',
       sendWhatsappBtn: 'Отправить заказ в WhatsApp',
+      payCardBtn: 'Оплатить картой',
+      payCardLoading: 'Открываем оплату…',
+      payCardTestNote: 'Тестовый режим: деньги не списываются. Тестовая карта 4242 4242 4242 4242.',
+      payCardOnlyPriced: 'Оплата картой доступна, когда у всех позиций в корзине указана цена.',
+      paymentSuccess: 'Оплата прошла (тестовый режим). Мы свяжемся с вами, чтобы уточнить время доставки.',
+      paymentCancel: 'Оплата отменена. Корзину можно собрать заново или отправить заказ через WhatsApp.',
       mobileBarCount: (count) => `В заказе: ${count}`,
       mobileBarAction: 'Оформить',
     },
@@ -635,6 +647,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         'Тандалган позициялардын так баасын буюртманы макулдашуу учурунда ырастайбыз.',
       submitOrderBtn: 'Өтүнмөнү тариздөө',
       sendWhatsappBtn: 'Буюртманы WhatsApp’ка жөнөтүү',
+      payCardBtn: 'Карта менен төлөө',
+      payCardLoading: 'Төлөм ачылууда…',
+      payCardTestNote: 'Тест режими: акча чегерилбейт. Тест картасы 4242 4242 4242 4242.',
+      payCardOnlyPriced: 'Себеттеги бардык позициялардын баасы көрсөтүлгөндө карта менен төлөөгө болот.',
+      paymentSuccess: 'Төлөм өттү (тест режими). Жеткирүү убактысын тактоо үчүн сиз менен байланышабыз.',
+      paymentCancel: 'Төлөм жокко чыгарылды. Себетти кайра чогултуп же буюртманы WhatsApp аркылуу жөнөтсөңүз болот.',
       mobileBarCount: (count) => `Буюртмада: ${count}`,
       mobileBarAction: 'Тариздөө',
     },

@@ -1,5 +1,5 @@
-import { Language } from '../i18n/translations';
-import { PhotoCropMode } from '../types';
+import type { Language } from '../i18n/translations';
+import type { PhotoCropMode } from '../types';
 import {
   SHEET_SALADS,
   SNACK_ITEMS,
@@ -7,7 +7,7 @@ import {
   SHEET_BAKERY,
   PIZZA_ITEMS,
   DRINK_ITEMS,
-} from './sheetMenu';
+} from './sheetMenu.js';
 
 export type MenuSectionTab = 'salads' | 'snacks' | 'hot' | 'bakery' | 'pizza' | 'drinks';
 export type MenuFilterCategory = 'all' | 'sets' | MenuSectionTab;

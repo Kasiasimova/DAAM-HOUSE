@@ -3,6 +3,7 @@ import express from 'express';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GoogleGenAI, ThinkingLevel } from '@google/genai';
+import { ALL_DISHES } from './src/data/menu.js';
 
 type BotId = 'menu' | 'banquet' | 'order';
 type Lang = 'ru' | 'ky';
@@ -318,6 +319,81 @@ app.use(express.json({ limit: '64kb' }));
     }
   });
 
+
+// ── Оплата картой: Stripe Checkout, только тестовый режим (sandbox) ──
+// Цены берутся из меню на сервере, а не из браузера клиента.
+app.post('/api/checkout', async (req, res) => {
+  const secretKey = process.env.STRIPE_SECRET_KEY?.trim();
+  const body = req.body as { items?: unknown; lang?: unknown };
+  const lang: Lang = body.lang === 'ky' ? 'ky' : 'ru';
+  const fail = (status: number, ru: string, ky: string) =>
+    res.status(status).json({ error: lang === 'ky' ? ky : ru });
+
+  if (!secretKey) {
+    fail(503, 'Оплата картой пока не подключена. Оформите заказ через форму или WhatsApp.', 'Карта менен төлөө азырынча туташа элек. Буюртманы форма же WhatsApp аркылуу жөнөтүңүз.');
+    return;
+  }
+  if (!secretKey.startsWith('sk_test_')) {
+    fail(503, 'Оплата настроена только в тестовом режиме.', 'Төлөм тест режиминде гана орнотулган.');
+    return;
+  }
+  if (!Array.isArray(body.items) || body.items.length === 0 || body.items.length > 50) {
+    fail(400, 'Корзина пуста.', 'Себет бош.');
+    return;
+  }
+
+  const params = new URLSearchParams();
+  let index = 0;
+  for (const raw of body.items as Array<Record<string, unknown>>) {
+    const dish = ALL_DISHES.find((d) => d.id === raw?.id);
+    const format = dish?.formats.find((f) => f.label === raw?.formatLabel);
+    const quantity = Math.floor(Number(raw?.quantity));
+    if (!dish || !format || !Number.isFinite(quantity) || quantity < 1 || quantity > 99) {
+      fail(400, 'В корзине есть позиция, которой нет в меню. Обновите страницу.', 'Себетте менюда жок позиция бар. Баракчаны жаңылаңыз.');
+      return;
+    }
+    if (format.price === null) {
+      fail(400, 'Онлайн можно оплатить только блюда с указанной ценой. Остальное оформите через заявку.', 'Онлайн баасы көрсөтүлгөн тамактарды гана төлөөгө болот.');
+      return;
+    }
+    const p = `line_items[${index}]`;
+    params.append(`${p}[quantity]`, String(quantity));
+    params.append(`${p}[price_data][currency]`, 'kgs');
+    params.append(`${p}[price_data][unit_amount]`, String(format.price * 100));
+    params.append(`${p}[price_data][product_data][name]`, `${dish.name[lang]} · ${format.labelKy && lang === 'ky' ? format.labelKy : format.label}`);
+    index += 1;
+  }
+
+  const origin =
+    (typeof req.headers.origin === 'string' && /^https?:\/\//.test(req.headers.origin) && req.headers.origin) ||
+    `https://${req.headers.host}`;
+  params.append('mode', 'payment');
+  params.append('locale', 'ru');
+  params.append('success_url', `${origin}/?payment=success`);
+  params.append('cancel_url', `${origin}/?payment=cancel`);
+  params.append('phone_number_collection[enabled]', 'true');
+
+  try {
+    const stripeRes = await fetch('https://api.stripe.com/v1/checkout/sessions', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${secretKey}`,
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: params,
+    });
+    const data = (await stripeRes.json()) as { url?: string; error?: { message?: string } };
+    if (!stripeRes.ok || !data.url) {
+      console.error('[/api/checkout] Stripe error:', data.error?.message);
+      fail(502, 'Не удалось открыть оплату. Попробуйте ещё раз или напишите в WhatsApp.', 'Төлөмдү ачуу мүмкүн болбоду. Кайра аракет кылыңыз же WhatsApp’ка жазыңыз.');
+      return;
+    }
+    res.json({ url: data.url });
+  } catch (err) {
+    console.error('[/api/checkout] error:', err);
+    fail(502, 'Не удалось открыть оплату. Попробуйте ещё раз или напишите в WhatsApp.', 'Төлөмдү ачуу мүмкүн болбоду. Кайра аракет кылыңыз же WhatsApp’ка жазыңыз.');
+  }
+});
 }
 
 export default app;
