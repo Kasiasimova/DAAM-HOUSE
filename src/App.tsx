@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   Check,
+  ChevronDown,
   Clock,
   Instagram,
   MapPin,
@@ -11,6 +12,7 @@ import {
   Phone,
   Plus,
   ShoppingBag,
+  Trash2,
   X,
 } from 'lucide-react';
 import { CartDrawer } from './components/CartDrawer';
@@ -19,7 +21,7 @@ import { DishDetailModal } from './components/DishDetailModal';
 import { ProcessVideoPlayer } from './components/ProcessVideoPlayer';
 import { ResilientImage } from './components/ResilientImage';
 import {
-  ALL_DISHES,
+  BAKERY_ITEMS,
   BRAND_ASSETS,
   buildWhatsAppUrl,
   CONTACT_INFO,
@@ -28,9 +30,10 @@ import {
   FestiveSet,
   FormatOption,
   formatSom,
+  getLocalizedFormatLabel,
+  getLocalizedItemName,
   HOW_IT_WORKS_STEPS,
-  MenuSectionTab,
-  PIZZAS,
+  MenuFilterCategory,
   SALADS,
 } from './data/menu';
 import { Language, TRANSLATIONS } from './i18n/translations';
@@ -51,13 +54,13 @@ function buildOrderMessage(items: CartItem[], lang: Language): string {
   const msgT = TRANSLATIONS[lang].orderMessage;
 
   const lines = items.map((item) => {
-    const dish = ALL_DISHES.find((d) => d.id === item.id);
-    const localizedName = dish ? dish.name[lang] : item.name;
+    const localizedName = getLocalizedItemName(item.id, item.name, lang);
+    const localizedFormat = getLocalizedFormatLabel(item.id, item.formatLabel, lang);
     const pricePart =
       item.unitPrice !== null
         ? formatSom(item.unitPrice * item.quantity)
         : msgT.priceOnRequest;
-    return `• ${localizedName} (${item.formatLabel}) × ${item.quantity} — ${pricePart}`;
+    return `• ${localizedName} (${localizedFormat}) × ${item.quantity} — ${pricePart}`;
   });
 
   const knownTotal = items.reduce(
@@ -80,11 +83,13 @@ function buildOrderMessage(items: CartItem[], lang: Language): string {
 
 export default function App() {
   const [lang, setLang] = useState<Language>(readInitialLanguage);
-  const [activeTab, setActiveTab] = useState<MenuSectionTab>('salads');
+  const [menuCategory, setMenuCategory] = useState<MenuFilterCategory>('all');
+  const [selectedFormats, setSelectedFormats] = useState<Record<string, string>>({});
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [selectedDish, setSelectedDish] = useState<DishItem | null>(null);
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [isContactsVisible, setIsContactsVisible] = useState(false);
 
   // 3-field inquiry form state: Имя / Атыңыз, Телефон, Сообщение / Билдирүү
   const [clientName, setClientName] = useState('');
@@ -94,6 +99,7 @@ export default function App() {
   const [submittedLead, setSubmittedLead] = useState<LeadSubmission | null>(null);
 
   const nameInputRef = useRef<HTMLInputElement | null>(null);
+  const contactsSectionRef = useRef<HTMLElement | null>(null);
 
   const t = TRANSLATIONS[lang];
 
@@ -114,6 +120,22 @@ export default function App() {
     window.addEventListener('resize', closeOnResize);
     return () => window.removeEventListener('resize', closeOnResize);
   }, [mobileMenuOpen]);
+
+  useEffect(() => {
+    const target = contactsSectionRef.current;
+    if (!target || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) {
+          setIsContactsVisible(entry.isIntersecting);
+        }
+      },
+      { threshold: 0.15 },
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, []);
 
   const navLinks = useMemo(
     () => [
@@ -140,8 +162,21 @@ export default function App() {
       ),
     [cart],
   );
+  const hasUnpricedCartItems = useMemo(
+    () => cart.some((item) => item.unitPrice === null),
+    [cart],
+  );
 
   const getItemKey = (id: string, formatLabel: string) => `${id}__${formatLabel}`;
+
+  const getActiveFormat = (dish: DishItem): FormatOption => {
+    const chosen = selectedFormats[dish.id];
+    if (chosen) {
+      const found = dish.formats.find((f) => f.label === chosen);
+      if (found) return found;
+    }
+    return dish.formats[0];
+  };
 
   const addDishToCart = (dish: DishItem, format: FormatOption, quantity = 1) => {
     const key = getItemKey(dish.id, format.label);
@@ -170,6 +205,33 @@ export default function App() {
     });
   };
 
+  const addFestiveSetToCart = (setItem: FestiveSet) => {
+    const key = getItemKey(setItem.id, 'set');
+    setCart((prev) => {
+      const existing = prev.find((item) => item.key === key);
+      if (existing) {
+        return prev.map((item) =>
+          item.key === key ? { ...item, quantity: item.quantity + 1 } : item,
+        );
+      }
+      return [
+        ...prev,
+        {
+          key,
+          id: setItem.id,
+          name: `${setItem.code[lang]} «${setItem.name[lang]}»`,
+          category: t.menu.tabSets,
+          formatLabel: setItem.guests[lang],
+          unitPrice: null,
+          priceHint: setItem.priceNote[lang],
+          quantity: 1,
+          image: setItem.image,
+          cropMode: 'full',
+        },
+      ];
+    });
+  };
+
   const updateCartQty = (key: string, delta: number) => {
     setCart((prev) =>
       prev
@@ -182,6 +244,24 @@ export default function App() {
 
   const removeCartItem = (key: string) => {
     setCart((prev) => prev.filter((item) => item.key !== key));
+  };
+
+  const scrollToMenuSection = (category?: MenuFilterCategory) => {
+    if (category) setMenuCategory(category);
+    window.requestAnimationFrame(() => {
+      const targetId = category === 'sets' ? 'sets' : 'menu';
+      const el = document.getElementById(targetId) ?? document.getElementById('menu');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  };
+
+  const handleNavClick = (href: string) => {
+    setMobileMenuOpen(false);
+    if (href === '#sets') {
+      scrollToMenuSection('sets');
+    }
   };
 
   const scrollToContactsAndFocus = (prefillMessage?: string) => {
@@ -225,18 +305,235 @@ export default function App() {
       return;
     }
 
+    let finalMessage = trimmedMessage || t.form.defaultMessage;
+    if (cart.length > 0) {
+      const cartSummary = buildOrderMessage(cart, lang);
+      if (!trimmedMessage) {
+        finalMessage = cartSummary;
+      } else if (!trimmedMessage.includes(t.orderMessage.greeting)) {
+        finalMessage = `${cartSummary}\n\n${t.orderMessage.clientNoteLabel} ${trimmedMessage}`;
+      }
+    }
+
     setFormError(null);
     const submission: LeadSubmission = {
       id: `DH-${Date.now().toString().slice(-5)}`,
       name: trimmedName,
       phone: trimmedPhone,
-      message: trimmedMessage || t.form.defaultMessage,
+      message: finalMessage,
       createdAt: new Date().toLocaleTimeString(lang === 'ky' ? 'ky-KG' : 'ru-RU', {
         hour: '2-digit',
         minute: '2-digit',
       }),
     };
     setSubmittedLead(submission);
+  };
+
+  const totalCatalogCount = SALADS.length + FESTIVE_SETS.length + BAKERY_ITEMS.length;
+  const showSalads = menuCategory === 'all' || menuCategory === 'salads';
+  const showSets = menuCategory === 'all' || menuCategory === 'sets';
+  const showBakery = menuCategory === 'all' || menuCategory === 'bakery';
+
+  const renderDishCard = (dish: DishItem, isBakery = false) => {
+    const activeFormat = getActiveFormat(dish);
+    const activeKey = getItemKey(dish.id, activeFormat.label);
+    const inCart = cart.find((c) => c.key === activeKey);
+    const anyFormatInCart = cart.some((c) => c.id === dish.id);
+    const dishName = dish.name[lang];
+    const dishIngredients = dish.ingredients[lang];
+
+    return (
+      <article
+        key={dish.id}
+        className={`group flex flex-col overflow-hidden rounded-2xl border transition-all ${
+          anyFormatInCart
+            ? 'border-[#123C2D] bg-white ring-1 ring-[#123C2D]/15 shadow-sm'
+            : 'border-[#123C2D]/12 bg-[#FAF7F2] hover:border-[#123C2D]/30'
+        }`}
+      >
+        {dish.image ? (
+          <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EDE5D8]">
+            <button
+              type="button"
+              onClick={() => setSelectedDish(dish)}
+              className="block h-full w-full text-left"
+              aria-label={t.menu.detailsAria(dishName)}
+            >
+              <ResilientImage
+                src={dish.image}
+                alt={dishName}
+                cropMode={dish.cropMode ?? 'full'}
+              />
+            </button>
+            <span className="pointer-events-none absolute top-3 left-3 rounded-md bg-[#FAF7F2]/92 px-2.5 py-1 text-[11px] font-semibold tracking-[0.08em] text-[#123C2D] uppercase backdrop-blur-xs">
+              {dish.category[lang]}
+            </span>
+          </div>
+        ) : (
+          <div className="flex items-center justify-between border-b border-[#123C2D]/10 bg-[#F3ECE0]/60 px-5 py-3">
+            <span className="rounded-md bg-[#FAF7F2] px-2.5 py-1 text-[11px] font-semibold tracking-[0.08em] text-[#123C2D] uppercase">
+              {isBakery ? dish.category[lang] : t.menu.techCardTag}
+            </span>
+            <button
+              type="button"
+              onClick={() => setSelectedDish(dish)}
+              className="text-xs font-medium text-[#56615B] underline-offset-4 hover:text-[#123C2D] hover:underline"
+            >
+              {t.menu.moreDetails}
+            </button>
+          </div>
+        )}
+
+        <div className="flex flex-1 flex-col p-5">
+          <p className="text-xs font-medium tabular-nums text-[#56615B]">
+            {isBakery
+              ? t.menu.bakeryFormatSubtitle
+              : dish.formats
+                  .map((f) => (lang === 'ky' && f.labelKy ? f.labelKy : f.label))
+                  .join(' · ')}
+          </p>
+
+          <button
+            type="button"
+            onClick={() => setSelectedDish(dish)}
+            className="mt-1.5 text-left"
+          >
+            <h3 className="font-display text-2xl leading-snug font-semibold text-[#123C2D] transition-colors group-hover:text-[#0D2D22]">
+              {dishName}
+            </h3>
+          </button>
+
+          <p className="mt-2 text-sm leading-relaxed text-[#56615B]">
+            {dish.shortDescription[lang]}
+          </p>
+
+          {/* Expandable Ingredients List (Munduz pattern) */}
+          {dishIngredients.length > 0 && (
+            <details className="group/details mt-3.5 rounded-xl border border-[#123C2D]/12 bg-white/80">
+              <summary className="flex min-h-[40px] cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2 text-xs font-semibold text-[#123C2D] select-none [&::-webkit-details-marker]:hidden">
+                <span>{t.menu.ingredientsSummary(dishIngredients.length)}</span>
+                <ChevronDown className="h-4 w-4 shrink-0 text-[#56615B] transition-transform duration-200 group-open/details:rotate-180" />
+              </summary>
+              <div className="border-t border-[#123C2D]/10 px-3.5 pt-2.5 pb-3">
+                <ul className="space-y-1 text-xs leading-relaxed text-[#56615B]">
+                  {dishIngredients.map((item) => (
+                    <li key={item} className="flex items-start gap-2">
+                      <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#C9A45C]" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+                {dish.note && (
+                  <p className="mt-2.5 rounded-lg bg-[#F3ECE0]/70 px-2.5 py-1.5 text-[11px] leading-relaxed text-[#123C2D]">
+                    {dish.note[lang]}
+                  </p>
+                )}
+              </div>
+            </details>
+          )}
+
+          {/* Inline Variant / Size Selector (size-row) */}
+          <div
+            role="group"
+            aria-label={t.modal.chooseFormat}
+            className="mt-3.5 flex flex-wrap gap-1.5"
+          >
+            {dish.formats.map((format) => {
+              const isSelected = format.label === activeFormat.label;
+              const formatLabel = lang === 'ky' && format.labelKy ? format.labelKy : format.label;
+              const formatCart = cart.find(
+                (c) => c.key === getItemKey(dish.id, format.label),
+              );
+              return (
+                <button
+                  key={format.label}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() =>
+                    setSelectedFormats((prev) => ({
+                      ...prev,
+                      [dish.id]: format.label,
+                    }))
+                  }
+                  className={`inline-flex min-h-[38px] items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium tabular-nums transition-colors ${
+                    isSelected
+                      ? 'border-[#123C2D] bg-[#123C2D] text-[#FAF7F2]'
+                      : 'border-[#123C2D]/18 bg-white text-[#1F2421] hover:border-[#123C2D]'
+                  }`}
+                >
+                  <span>{formatLabel}</span>
+                  <span
+                    className={
+                      isSelected ? 'text-[#FAF7F2]/80' : 'text-[#56615B]'
+                    }
+                  >
+                    ·{' '}
+                    {format.price !== null
+                      ? formatSom(format.price)
+                      : t.menu.priceOnRequestShort}
+                  </span>
+                  {formatCart && (
+                    <span
+                      className={`ml-0.5 font-semibold ${
+                        isSelected ? 'text-[#C9A45C]' : 'text-[#123C2D]'
+                      }`}
+                    >
+                      ({formatCart.quantity})
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Card Footer: Price + Add / Stepper */}
+          <div className="mt-auto pt-4">
+            <div className="flex items-center justify-between gap-3 border-t border-[#123C2D]/10 pt-4">
+              <div className="min-w-0">
+                <p className="text-base font-semibold tabular-nums text-[#123C2D] sm:text-lg">
+                  {activeFormat.price !== null
+                    ? formatSom(activeFormat.price)
+                    : t.menu.priceOnRequest}
+                </p>
+              </div>
+
+              {inCart ? (
+                <div className="flex shrink-0 items-center rounded-lg border border-[#123C2D]/25 bg-white">
+                  <button
+                    type="button"
+                    onClick={() => updateCartQty(activeKey, -1)}
+                    aria-label={t.menu.decreaseQtyAria(dishName)}
+                    className="flex h-11 w-10 items-center justify-center text-[#123C2D] transition-colors hover:bg-[#F3ECE0]"
+                  >
+                    <Minus className="h-4 w-4" />
+                  </button>
+                  <span className="w-7 text-center text-sm font-semibold tabular-nums text-[#1F2421]">
+                    {inCart.quantity}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => updateCartQty(activeKey, 1)}
+                    aria-label={t.menu.increaseQtyAria(dishName)}
+                    className="flex h-11 w-10 items-center justify-center text-[#123C2D] transition-colors hover:bg-[#F3ECE0]"
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => addDishToCart(dish, activeFormat, 1)}
+                  className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg bg-[#123C2D] px-4 text-sm font-semibold text-[#FAF7F2] transition-colors hover:bg-[#0D2D22]"
+                >
+                  <Plus className="h-4 w-4" />
+                  <span>{t.menu.addToOrder}</span>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </article>
+    );
   };
 
   return (
@@ -268,6 +565,12 @@ export default function App() {
               <a
                 key={link.href}
                 href={link.href}
+                onClick={(e) => {
+                  if (link.href === '#sets') {
+                    e.preventDefault();
+                    handleNavClick(link.href);
+                  }
+                }}
                 className="shrink-0 text-sm font-medium whitespace-nowrap text-[#1F2421] transition-colors hover:text-[#123C2D]"
               >
                 {link.label}
@@ -343,7 +646,12 @@ export default function App() {
                 <a
                   key={link.href}
                   href={link.href}
-                  onClick={() => setMobileMenuOpen(false)}
+                  onClick={(e) => {
+                    if (link.href === '#sets') {
+                      e.preventDefault();
+                    }
+                    handleNavClick(link.href);
+                  }}
                   className="flex min-h-[48px] items-center justify-between text-base font-medium text-[#1F2421] hover:text-[#123C2D]"
                 >
                   <span>{link.label}</span>
@@ -403,128 +711,185 @@ export default function App() {
           </div>
         </section>
 
-        {/* 2. Меню: Салаты по 1 кг и Пицца */}
+        {/* 2. Меню и стоимость: Салаты, Праздничные наборы, Выпечка и самсы */}
         <section
           id="menu"
           className="scroll-mt-20 border-t border-[#123C2D]/10 bg-white py-16 sm:py-24"
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-              <div className="max-w-2xl">
-                <p className="text-xs font-semibold tracking-[0.16em] text-[#56615B] uppercase">
-                  {t.menu.eyebrow}
-                </p>
-                <h2 className="font-display mt-2 text-3xl leading-tight font-semibold text-[#123C2D] sm:text-5xl">
-                  {t.menu.title}
-                </h2>
-                <p className="mt-3 text-base text-[#56615B]">{t.menu.subtitle}</p>
-              </div>
-
-              <div
-                role="tablist"
-                aria-label={t.menu.eyebrow}
-                className="inline-flex w-full rounded-lg border border-[#123C2D]/15 bg-[#FAF7F2] p-1 sm:w-auto"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === 'salads'}
-                  onClick={() => setActiveTab('salads')}
-                  className={`min-h-[44px] flex-1 rounded-md px-5 text-sm font-semibold whitespace-nowrap transition-colors sm:flex-initial ${
-                    activeTab === 'salads'
-                      ? 'bg-[#123C2D] text-[#FAF7F2]'
-                      : 'text-[#1F2421] hover:text-[#123C2D]'
-                  }`}
-                >
-                  {t.menu.tabSalads} ({SALADS.length})
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === 'pizza'}
-                  onClick={() => setActiveTab('pizza')}
-                  className={`min-h-[44px] flex-1 rounded-md px-5 text-sm font-semibold whitespace-nowrap transition-colors sm:flex-initial ${
-                    activeTab === 'pizza'
-                      ? 'bg-[#123C2D] text-[#FAF7F2]'
-                      : 'text-[#1F2421] hover:text-[#123C2D]'
-                  }`}
-                >
-                  {t.menu.tabPizza} ({PIZZAS.length})
-                </button>
-              </div>
+            <div className="max-w-3xl">
+              <p className="text-xs font-semibold tracking-[0.16em] text-[#56615B] uppercase">
+                {t.menu.eyebrow}
+              </p>
+              <h2 className="font-display mt-2 text-3xl leading-tight font-semibold text-[#123C2D] sm:text-5xl">
+                {t.menu.title}
+              </h2>
+              <p className="mt-3 text-base leading-relaxed text-[#56615B]">
+                {t.menu.subtitle}
+              </p>
             </div>
 
-            {activeTab === 'salads' ? (
-              <>
-                <div className="mt-10 grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
-                  {featuredSalads.map((dish) => {
-                    const defaultFormat = dish.formats[0];
-                    const itemKey = getItemKey(dish.id, defaultFormat.label);
-                    const inCart = cart.find((c) => c.key === itemKey);
-                    const dishName = dish.name[lang];
+            {/* Category Filter Bar (Munduz filter-bar in DAAM HOUSE style) */}
+            <div
+              role="tablist"
+              aria-label={t.menu.eyebrow}
+              className="mt-8 flex flex-wrap gap-2"
+            >
+              {(
+                [
+                  { id: 'all', label: `${t.menu.filterAll} (${totalCatalogCount})` },
+                  { id: 'salads', label: `${t.menu.tabSalads} (${SALADS.length})` },
+                  { id: 'sets', label: `${t.menu.tabSets} (${FESTIVE_SETS.length})` },
+                  { id: 'bakery', label: `${t.menu.tabBakery} (${BAKERY_ITEMS.length})` },
+                ] as const
+              ).map((tab) => {
+                const selected = menuCategory === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    onClick={() => setMenuCategory(tab.id)}
+                    className={`min-h-[44px] rounded-lg border px-4 text-sm font-semibold whitespace-nowrap transition-colors ${
+                      selected
+                        ? 'border-[#123C2D] bg-[#123C2D] text-[#FAF7F2]'
+                        : 'border-[#123C2D]/18 bg-[#FAF7F2] text-[#1F2421] hover:border-[#123C2D] hover:bg-white'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Group 1: Салаты */}
+            {showSalads && (
+              <div className="mt-10 space-y-10">
+                <div>
+                  <div className="flex flex-col justify-between gap-2 border-b border-[#123C2D]/10 pb-3 sm:flex-row sm:items-baseline">
+                    <h3 className="font-display text-2xl font-semibold text-[#123C2D] sm:text-3xl">
+                      {t.menu.tabSalads}
+                    </h3>
+                    <p className="text-sm text-[#56615B]">
+                      {featuredSalads.length + additionalSalads.length} · 1 кг, 0,5 кг, 0,3 кг
+                    </p>
+                  </div>
+
+                  <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    {featuredSalads.map((dish) => renderDishCard(dish, false))}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex flex-col justify-between gap-2 border-b border-[#123C2D]/10 pb-3 sm:flex-row sm:items-baseline">
+                    <h3 className="font-display text-2xl font-semibold text-[#123C2D] sm:text-3xl">
+                      {t.menu.otherSaladsTitle}
+                    </h3>
+                    <p className="text-sm text-[#56615B]">{t.menu.otherSaladsNote}</p>
+                  </div>
+
+                  <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    {additionalSalads.map((dish) => renderDishCard(dish, false))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Group 2: Праздничные наборы */}
+            {showSets && (
+              <div
+                id="sets"
+                className="scroll-mt-24 mt-14 border-t border-[#123C2D]/10 pt-12"
+              >
+                <div className="flex flex-col justify-between gap-2 border-b border-[#123C2D]/10 pb-3 sm:flex-row sm:items-baseline">
+                  <div>
+                    <p className="text-xs font-semibold tracking-[0.14em] text-[#56615B] uppercase">
+                      {t.sets.eyebrow}
+                    </p>
+                    <h3 className="font-display mt-1 text-2xl font-semibold text-[#123C2D] sm:text-3xl">
+                      {t.sets.title}
+                    </h3>
+                  </div>
+                  <p className="max-w-md text-sm text-[#56615B]">{t.sets.subtitle}</p>
+                </div>
+
+                <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
+                  {FESTIVE_SETS.map((setItem) => {
+                    const setKey = getItemKey(setItem.id, 'set');
+                    const inCart = cart.find((c) => c.key === setKey);
+                    const setLabel = `${setItem.code[lang]} «${setItem.name[lang]}»`;
+                    const setHighlights = setItem.highlights[lang];
 
                     return (
                       <article
-                        key={dish.id}
-                        className="group flex flex-col overflow-hidden rounded-2xl border border-[#123C2D]/12 bg-[#FAF7F2] transition-colors hover:border-[#123C2D]/30"
+                        key={setItem.id}
+                        className={`flex flex-col overflow-hidden rounded-2xl border transition-all ${
+                          inCart
+                            ? 'border-[#123C2D] bg-white ring-1 ring-[#123C2D]/15 shadow-sm'
+                            : 'border-[#123C2D]/12 bg-[#FAF7F2] hover:border-[#123C2D]/30'
+                        }`}
                       >
-                        <button
-                          type="button"
-                          onClick={() => setSelectedDish(dish)}
-                          className="block aspect-[4/3] w-full overflow-hidden bg-[#EDE5D8] text-left"
-                          aria-label={t.menu.detailsAria(dishName)}
-                        >
+                        <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EDE5D8]">
                           <ResilientImage
-                            src={dish.image}
-                            alt={dishName}
-                            cropMode={dish.cropMode ?? 'full'}
+                            src={setItem.image}
+                            alt={setLabel}
                           />
-                        </button>
+                          <span className="pointer-events-none absolute top-3 left-3 rounded-md bg-[#FAF7F2]/92 px-2.5 py-1 text-[11px] font-semibold tracking-[0.08em] text-[#123C2D] uppercase backdrop-blur-xs">
+                            {setItem.code[lang]}
+                          </span>
+                        </div>
 
                         <div className="flex flex-1 flex-col p-5">
-                          <div className="flex items-baseline justify-between gap-3">
-                            <button
-                              type="button"
-                              onClick={() => setSelectedDish(dish)}
-                              className="text-left"
-                            >
-                              <h3 className="font-display text-2xl leading-snug font-semibold text-[#123C2D] transition-colors group-hover:text-[#0D2D22]">
-                                {dishName}
-                              </h3>
-                            </button>
-                            <span className="shrink-0 text-xs font-medium tabular-nums text-[#56615B]">
-                              {defaultFormat.label}
-                            </span>
-                          </div>
-
-                          <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-[#56615B]">
-                            {dish.shortDescription[lang]}
+                          <p className="text-xs font-medium text-[#56615B]">
+                            {setItem.guests[lang]} · {t.sets.preOrderShort}
+                          </p>
+                          <h4 className="font-display mt-1.5 text-3xl font-semibold text-[#123C2D]">
+                            {setItem.name[lang]}
+                          </h4>
+                          <p className="mt-2.5 text-sm leading-relaxed text-[#56615B]">
+                            {setItem.composition[lang]}
                           </p>
 
-                          <div className="mt-auto pt-5">
+                          <details className="group/details mt-3.5 rounded-xl border border-[#123C2D]/12 bg-white/80">
+                            <summary className="flex min-h-[40px] cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2 text-xs font-semibold text-[#123C2D] select-none [&::-webkit-details-marker]:hidden">
+                              <span>{t.sets.highlightsSummary(setHighlights.length)}</span>
+                              <ChevronDown className="h-4 w-4 shrink-0 text-[#56615B] transition-transform duration-200 group-open/details:rotate-180" />
+                            </summary>
+                            <div className="border-t border-[#123C2D]/10 px-3.5 pt-2.5 pb-3">
+                              <ul className="space-y-1 text-xs leading-relaxed text-[#56615B]">
+                                {setHighlights.map((point) => (
+                                  <li key={point} className="flex items-start gap-2">
+                                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#C9A45C]" />
+                                    <span>{point}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          </details>
+
+                          <div className="mt-auto pt-4">
                             <div className="flex items-center justify-between gap-3 border-t border-[#123C2D]/10 pt-4">
-                              <div>
-                                <p className="text-lg font-semibold tabular-nums text-[#123C2D]">
-                                  {defaultFormat.price !== null
-                                    ? formatSom(defaultFormat.price)
-                                    : t.menu.priceOnRequest}
+                              <div className="min-w-0">
+                                <p className="text-sm font-semibold text-[#123C2D]">
+                                  {setItem.priceNote[lang]}
                                 </p>
                                 <button
                                   type="button"
-                                  onClick={() => setSelectedDish(dish)}
+                                  onClick={() => handleRequestFestiveSet(setItem)}
                                   className="mt-0.5 text-xs font-medium text-[#56615B] underline-offset-4 hover:text-[#123C2D] hover:underline"
                                 >
-                                  {t.menu.ingredientsAndWeights}
+                                  {t.sets.requestCta}
                                 </button>
                               </div>
 
                               {inCart ? (
-                                <div className="flex items-center rounded-lg border border-[#123C2D]/20 bg-white">
+                                <div className="flex shrink-0 items-center rounded-lg border border-[#123C2D]/25 bg-white">
                                   <button
                                     type="button"
-                                    onClick={() => updateCartQty(itemKey, -1)}
-                                    aria-label={t.menu.decreaseQtyAria(dishName)}
-                                    className="flex h-11 w-10 items-center justify-center text-[#123C2D] hover:bg-[#F3ECE0]"
+                                    onClick={() => updateCartQty(setKey, -1)}
+                                    aria-label={t.menu.decreaseQtyAria(setLabel)}
+                                    className="flex h-11 w-10 items-center justify-center text-[#123C2D] transition-colors hover:bg-[#F3ECE0]"
                                   >
                                     <Minus className="h-4 w-4" />
                                   </button>
@@ -533,9 +898,9 @@ export default function App() {
                                   </span>
                                   <button
                                     type="button"
-                                    onClick={() => updateCartQty(itemKey, 1)}
-                                    aria-label={t.menu.increaseQtyAria(dishName)}
-                                    className="flex h-11 w-10 items-center justify-center text-[#123C2D] hover:bg-[#F3ECE0]"
+                                    onClick={() => updateCartQty(setKey, 1)}
+                                    aria-label={t.menu.increaseQtyAria(setLabel)}
+                                    className="flex h-11 w-10 items-center justify-center text-[#123C2D] transition-colors hover:bg-[#F3ECE0]"
                                   >
                                     <Plus className="h-4 w-4" />
                                   </button>
@@ -543,11 +908,11 @@ export default function App() {
                               ) : (
                                 <button
                                   type="button"
-                                  onClick={() => addDishToCart(dish, defaultFormat, 1)}
-                                  className="flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#123C2D] px-4 text-sm font-semibold text-[#FAF7F2] transition-colors hover:bg-[#0D2D22]"
+                                  onClick={() => addFestiveSetToCart(setItem)}
+                                  className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg bg-[#123C2D] px-4 text-sm font-semibold text-[#FAF7F2] transition-colors hover:bg-[#0D2D22]"
                                 >
                                   <Plus className="h-4 w-4" />
-                                  <span>{t.menu.addToOrder}</span>
+                                  <span>{t.sets.addToOrderCta}</span>
                                 </button>
                               )}
                             </div>
@@ -557,191 +922,28 @@ export default function App() {
                     );
                   })}
                 </div>
+              </div>
+            )}
 
-                {/* Additional Tech-Card Salads */}
-                <div className="mt-12 rounded-2xl border border-[#123C2D]/12 bg-[#FAF7F2] p-6 sm:p-8">
-                  <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-baseline">
-                    <h3 className="font-display text-2xl font-semibold text-[#123C2D] sm:text-3xl">
-                      {t.menu.otherSaladsTitle}
-                    </h3>
-                    <p className="text-sm text-[#56615B]">{t.menu.otherSaladsNote}</p>
-                  </div>
-
-                  <div className="mt-6 grid grid-cols-1 gap-x-8 gap-y-5 md:grid-cols-2">
-                    {additionalSalads.map((dish) => {
-                      const defaultFormat = dish.formats[0];
-                      return (
-                        <div
-                          key={dish.id}
-                          className="flex items-start justify-between gap-4 border-t border-[#123C2D]/10 pt-4"
-                        >
-                          <div className="min-w-0">
-                            <button
-                              type="button"
-                              onClick={() => setSelectedDish(dish)}
-                              className="text-left text-base font-semibold text-[#123C2D] hover:underline"
-                            >
-                              {dish.name[lang]}
-                            </button>
-                            <p className="mt-1 text-sm leading-relaxed text-[#56615B]">
-                              {dish.shortDescription[lang]}
-                            </p>
-                            <p className="mt-1.5 text-xs text-[#56615B]">
-                              {dish.formats.map((f) => f.label).join(' · ')} · {t.menu.priceOnRequest}
-                            </p>
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={() => addDishToCart(dish, defaultFormat, 1)}
-                            className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg border border-[#123C2D]/25 bg-white px-3.5 text-sm font-semibold text-[#123C2D] transition-colors hover:bg-[#123C2D] hover:text-[#FAF7F2]"
-                          >
-                            <Plus className="h-4 w-4" />
-                            <span>{t.menu.addShort}</span>
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
+            {/* Group 3: Бурсоки, Выпечка, Самсы, Мини-самсы, Чии фруктовые */}
+            {showBakery && (
+              <div className="mt-14 border-t border-[#123C2D]/10 pt-12">
+                <div className="flex flex-col justify-between gap-2 border-b border-[#123C2D]/10 pb-3 sm:flex-row sm:items-baseline">
+                  <h3 className="font-display text-2xl font-semibold text-[#123C2D] sm:text-3xl">
+                    {t.menu.bakeryTitle}
+                  </h3>
+                  <p className="text-sm text-[#56615B]">{t.menu.bakeryNote}</p>
                 </div>
-              </>
-            ) : (
-              <div className="mt-10">
-                <div className="rounded-2xl border border-[#123C2D]/12 bg-[#FAF7F2] p-6 sm:p-8">
-                  <div className="flex flex-col justify-between gap-2 pb-6 sm:flex-row sm:items-baseline">
-                    <h3 className="font-display text-2xl font-semibold text-[#123C2D] sm:text-3xl">
-                      {t.menu.pizzaTitle}
-                    </h3>
-                    <p className="text-sm text-[#56615B]">{t.menu.pizzaNote}</p>
-                  </div>
 
-                  <div className="grid grid-cols-1 gap-x-10 gap-y-6 md:grid-cols-2">
-                    {PIZZAS.map((pizza) => (
-                      <article
-                        key={pizza.id}
-                        className="flex flex-col justify-between border-t border-[#123C2D]/12 pt-5"
-                      >
-                        <div>
-                          <div className="flex items-baseline justify-between gap-3">
-                            <button
-                              type="button"
-                              onClick={() => setSelectedDish(pizza)}
-                              className="text-left"
-                            >
-                              <h4 className="font-display text-2xl font-semibold text-[#123C2D] hover:underline">
-                                {pizza.name[lang]}
-                              </h4>
-                            </button>
-                            <span className="shrink-0 text-xs font-medium text-[#56615B]">
-                              {t.menu.priceOnRequest}
-                            </span>
-                          </div>
-                          <p className="mt-2 text-sm leading-relaxed text-[#56615B]">
-                            {pizza.shortDescription[lang]}
-                          </p>
-                        </div>
-
-                        <div className="mt-4 flex flex-wrap gap-2">
-                          {pizza.formats.map((format) => {
-                            const key = getItemKey(pizza.id, format.label);
-                            const existing = cart.find((item) => item.key === key);
-                            return (
-                              <button
-                                key={format.label}
-                                type="button"
-                                onClick={() => addDishToCart(pizza, format, 1)}
-                                className={`flex min-h-[44px] items-center gap-1.5 rounded-lg border px-3.5 text-sm font-medium tabular-nums transition-colors ${
-                                  existing
-                                    ? 'border-[#123C2D] bg-[#123C2D] text-[#FAF7F2]'
-                                    : 'border-[#123C2D]/20 bg-white text-[#123C2D] hover:border-[#123C2D]'
-                                }`}
-                              >
-                                <Plus className="h-3.5 w-3.5" />
-                                <span>{format.label}</span>
-                                {existing && (
-                                  <span className="ml-1 text-xs text-[#C9A45C]">
-                                    ({existing.quantity})
-                                  </span>
-                                )}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </article>
-                    ))}
-                  </div>
+                <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  {BAKERY_ITEMS.map((item) => renderDishCard(item, true))}
                 </div>
               </div>
             )}
           </div>
         </section>
 
-        {/* 2б. Праздничные наборы «Весь стол под ключ» */}
-        <section
-          id="sets"
-          className="scroll-mt-20 border-t border-[#123C2D]/10 bg-[#F3ECE0] py-16 sm:py-24"
-        >
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="max-w-2xl">
-              <p className="text-xs font-semibold tracking-[0.16em] text-[#56615B] uppercase">
-                {t.sets.eyebrow}
-              </p>
-              <h2 className="font-display mt-2 text-3xl leading-tight font-semibold text-[#123C2D] sm:text-5xl">
-                {t.sets.title}
-              </h2>
-              <p className="mt-3 text-base text-[#56615B]">{t.sets.subtitle}</p>
-            </div>
-
-            <div className="mt-10 grid grid-cols-1 gap-7 md:grid-cols-3">
-              {FESTIVE_SETS.map((setItem) => (
-                <article
-                  key={setItem.id}
-                  className="flex flex-col overflow-hidden rounded-2xl border border-[#123C2D]/12 bg-[#FAF7F2]"
-                >
-                  <div className="aspect-[4/3] w-full overflow-hidden bg-[#EDE5D8]">
-                    <ResilientImage
-                      src={setItem.image}
-                      alt={`${setItem.code[lang]} ${setItem.name[lang]}`}
-                    />
-                  </div>
-
-                  <div className="flex flex-1 flex-col p-6">
-                    <p className="text-xs font-semibold tracking-[0.14em] text-[#56615B] uppercase">
-                      {setItem.code[lang]} · {setItem.guests[lang]}
-                    </p>
-                    <h3 className="font-display mt-2 text-3xl font-semibold text-[#123C2D]">
-                      {setItem.name[lang]}
-                    </h3>
-                    <p className="mt-3 text-sm leading-relaxed text-[#56615B]">
-                      {setItem.composition[lang]}
-                    </p>
-
-                    <div className="mt-auto pt-6">
-                      <div className="border-t border-[#123C2D]/10 pt-4">
-                        <p className="text-sm font-semibold text-[#123C2D]">
-                          {setItem.priceNote[lang]}
-                        </p>
-                        <p className="mt-1 text-xs text-[#56615B]">
-                          {setItem.preOrderNote[lang]}
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => handleRequestFestiveSet(setItem)}
-                          className="mt-4 flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg bg-[#123C2D] px-5 text-sm font-semibold text-[#FAF7F2] transition-colors hover:bg-[#0D2D22]"
-                        >
-                          <span>{t.sets.requestCta}</span>
-                          <ArrowRight className="h-4 w-4" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* 3. Как всё работает — 3 шага */}
+        {/* 3. Как всё работает — 3 шага + Видео процесса */}
         <section
           id="how-it-works"
           className="scroll-mt-20 border-t border-[#123C2D]/10 bg-[#FAF7F2] py-16 sm:py-24"
@@ -779,8 +981,9 @@ export default function App() {
           </div>
         </section>
 
-        {/* 4. Контакты и форма заявки (строго 3 поля) */}
+        {/* 4. Контакты, расчёт заказа и форма заявки (строго 3 поля) */}
         <section
+          ref={contactsSectionRef}
           id="contacts"
           className="scroll-mt-20 border-t border-[#123C2D]/10 bg-[#F3ECE0] py-16 sm:py-24"
         >
@@ -884,13 +1087,154 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Правая колонка: Форма заявки (строго 3 поля) */}
+              {/* Правая колонка: Расчёт стоимости заказа + Форма заявки (строго 3 поля) */}
               <div className="lg:col-span-7">
                 <div className="rounded-2xl border border-[#123C2D]/12 bg-white p-6 sm:p-8 lg:p-10">
                   <h3 className="font-display text-3xl font-semibold text-[#123C2D]">
                     {t.form.title}
                   </h3>
                   <p className="mt-2 text-sm text-[#56615B]">{t.form.subtitle}</p>
+
+                  {/* Встроенный расчёт заказа (как #orderCart у Munduz) */}
+                  {!submittedLead && (
+                    <div
+                      id="orderCart"
+                      className="mt-6 rounded-xl border border-[#123C2D]/14 bg-[#FAF7F2] p-4 sm:p-5"
+                    >
+                      {cart.length === 0 ? (
+                        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+                          <div>
+                            <p className="text-sm font-semibold text-[#123C2D]">
+                              {t.orderSummary.emptyTitle}
+                            </p>
+                            <p className="mt-1 text-xs leading-relaxed text-[#56615B]">
+                              {t.orderSummary.emptyDesc}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => scrollToMenuSection()}
+                            className="min-h-[40px] shrink-0 rounded-lg border border-[#123C2D]/25 bg-white px-4 text-xs font-semibold text-[#123C2D] transition-colors hover:bg-[#123C2D] hover:text-[#FAF7F2]"
+                          >
+                            {t.orderSummary.goToMenuBtn}
+                          </button>
+                        </div>
+                      ) : (
+                        <div>
+                          <div className="flex items-center justify-between gap-2 border-b border-[#123C2D]/10 pb-3">
+                            <p className="text-sm font-semibold text-[#123C2D]">
+                              {t.orderSummary.title}{' '}
+                              <span className="font-normal tabular-nums text-[#56615B]">
+                                · {t.orderSummary.countLabel(cartCount)}
+                              </span>
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => setCart([])}
+                              className="text-xs font-medium text-[#56615B] underline-offset-4 hover:text-[#123C2D] hover:underline"
+                            >
+                              {t.orderSummary.clearBtn}
+                            </button>
+                          </div>
+
+                          <ul className="divide-y divide-[#123C2D]/10">
+                            {cart.map((item) => {
+                              const localizedName = getLocalizedItemName(
+                                item.id,
+                                item.name,
+                                lang,
+                              );
+                              const localizedFormat = getLocalizedFormatLabel(
+                                item.id,
+                                item.formatLabel,
+                                lang,
+                              );
+                              const lineTotal =
+                                item.unitPrice !== null
+                                  ? formatSom(item.unitPrice * item.quantity)
+                                  : '—';
+
+                              return (
+                                <li
+                                  key={item.key}
+                                  className="flex flex-col justify-between gap-3 py-3 sm:flex-row sm:items-center"
+                                >
+                                  <div className="min-w-0 flex-1">
+                                    <p className="truncate text-sm font-semibold text-[#1F2421]">
+                                      {localizedName}
+                                    </p>
+                                    <p className="mt-0.5 text-xs tabular-nums text-[#56615B]">
+                                      {localizedFormat} ·{' '}
+                                      {item.unitPrice !== null
+                                        ? formatSom(item.unitPrice)
+                                        : t.menu.priceOnRequest}
+                                    </p>
+                                  </div>
+
+                                  <div className="flex items-center justify-between gap-3 sm:justify-end">
+                                    <div className="flex items-center rounded-lg border border-[#123C2D]/15 bg-white">
+                                      <button
+                                        type="button"
+                                        onClick={() => updateCartQty(item.key, -1)}
+                                        aria-label={t.menu.decreaseQtyAria(localizedName)}
+                                        className="flex h-9 w-9 items-center justify-center text-[#123C2D] hover:bg-[#F3ECE0]"
+                                      >
+                                        <Minus className="h-3.5 w-3.5" />
+                                      </button>
+                                      <span className="w-7 text-center text-xs font-semibold tabular-nums text-[#1F2421]">
+                                        {item.quantity}
+                                      </span>
+                                      <button
+                                        type="button"
+                                        onClick={() => updateCartQty(item.key, 1)}
+                                        aria-label={t.menu.increaseQtyAria(localizedName)}
+                                        className="flex h-9 w-9 items-center justify-center text-[#123C2D] hover:bg-[#F3ECE0]"
+                                      >
+                                        <Plus className="h-3.5 w-3.5" />
+                                      </button>
+                                    </div>
+
+                                    <span className="min-w-[82px] text-right text-sm font-semibold tabular-nums text-[#123C2D]">
+                                      {lineTotal}
+                                    </span>
+
+                                    <button
+                                      type="button"
+                                      onClick={() => removeCartItem(item.key)}
+                                      aria-label={t.cart.removeAria(localizedName)}
+                                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-[#56615B] transition-colors hover:bg-white hover:text-[#123C2D]"
+                                    >
+                                      <Trash2 className="h-4 w-4" />
+                                    </button>
+                                  </div>
+                                </li>
+                              );
+                            })}
+                          </ul>
+
+                          <div className="mt-1 border-t border-[#123C2D]/12 pt-3">
+                            <div className="flex items-baseline justify-between gap-4">
+                              <span className="text-sm font-medium text-[#56615B]">
+                                {t.orderSummary.totalKnownLabel}
+                              </span>
+                              <span className="text-lg font-semibold tabular-nums text-[#123C2D]">
+                                {cartKnownTotal > 0
+                                  ? formatSom(cartKnownTotal)
+                                  : t.orderSummary.totalRequestVal}
+                              </span>
+                            </div>
+                            {hasUnpricedCartItems && (
+                              <p className="mt-1.5 text-xs leading-relaxed text-[#56615B]">
+                                {cartKnownTotal > 0
+                                  ? t.orderSummary.partialNote
+                                  : t.orderSummary.unpricedOnlyNote}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
 
                   {submittedLead ? (
                     <div className="mt-6 rounded-xl border border-[#123C2D]/20 bg-[#FAF7F2] p-6">
@@ -1020,7 +1364,7 @@ export default function App() {
                         <textarea
                           id="lead-message"
                           name="message"
-                          rows={5}
+                          rows={4}
                           value={clientMessage}
                           onChange={(e) => setClientMessage(e.target.value)}
                           placeholder={t.form.messagePlaceholder}
@@ -1055,7 +1399,7 @@ export default function App() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-[#123C2D]/10 bg-[#FAF7F2] py-10 pb-24 md:pb-10">
+      <footer className="border-t border-[#123C2D]/10 bg-[#FAF7F2] py-10 pb-24 md:pb-20">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 sm:px-6 md:flex-row md:items-center lg:px-8">
           <div>
             <p className="font-display text-2xl font-semibold text-[#123C2D]">DAAM HOUSE</p>
@@ -1070,6 +1414,12 @@ export default function App() {
               <a
                 key={link.href}
                 href={link.href}
+                onClick={(e) => {
+                  if (link.href === '#sets') {
+                    e.preventDefault();
+                    handleNavClick(link.href);
+                  }
+                }}
                 className="text-sm text-[#56615B] transition-colors hover:text-[#123C2D]"
               >
                 {link.label}
@@ -1081,22 +1431,40 @@ export default function App() {
         </div>
       </footer>
 
-      {/* Mobile Sticky Cart Bar */}
-      {cartCount > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#123C2D]/15 bg-[#FAF7F2]/95 p-3 backdrop-blur-md md:hidden">
-          <button
-            type="button"
-            onClick={() => setCartOpen(true)}
-            className="flex min-h-[48px] w-full items-center justify-between rounded-lg bg-[#123C2D] px-5 text-sm font-semibold text-[#FAF7F2]"
-          >
-            <span className="flex items-center gap-2">
-              <ShoppingBag className="h-4 w-4" />
-              <span className="tabular-nums">{t.cart.mobileBarCount(cartCount)}</span>
-            </span>
-            <span className="tabular-nums text-[#C9A45C]">
-              {cartKnownTotal > 0 ? formatSom(cartKnownTotal) : t.cart.mobileBarAction}
-            </span>
-          </button>
+      {/* Плавающая панель заказа (Desktop bottom-left + Mobile sticky bottom bar) */}
+      {cartCount > 0 && !isContactsVisible && (
+        <div
+          id="orderDock"
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-[#123C2D]/15 bg-[#FAF7F2]/95 p-3 backdrop-blur-md md:inset-x-auto md:bottom-5 md:left-6 md:rounded-2xl md:border md:bg-white/95 md:p-3.5 md:shadow-xl"
+        >
+          <div className="flex items-center justify-between gap-3 md:gap-5">
+            <button
+              type="button"
+              onClick={() => setCartOpen(true)}
+              className="flex min-h-[44px] items-center gap-2.5 rounded-lg px-2 text-left transition-colors hover:bg-[#F3ECE0]"
+            >
+              <ShoppingBag className="h-4 w-4 shrink-0 text-[#123C2D]" />
+              <div>
+                <p className="text-xs font-medium text-[#56615B] tabular-nums">
+                  {t.orderSummary.dockPrefix}: {t.orderSummary.countLabel(cartCount)}
+                </p>
+                <p className="text-sm font-semibold tabular-nums text-[#123C2D]">
+                  {cartKnownTotal > 0
+                    ? formatSom(cartKnownTotal)
+                    : t.orderSummary.totalRequestVal}
+                </p>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => scrollToContactsAndFocus()}
+              className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg bg-[#123C2D] px-4 text-sm font-semibold text-[#FAF7F2] transition-colors hover:bg-[#0D2D22]"
+            >
+              <span>{t.orderSummary.dockAction}</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
         </div>
       )}
 

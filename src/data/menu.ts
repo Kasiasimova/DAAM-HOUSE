@@ -1,7 +1,8 @@
 import { Language } from '../i18n/translations';
 import { PhotoCropMode } from '../types';
 
-export type MenuSectionTab = 'salads' | 'pizza';
+export type MenuSectionTab = 'salads' | 'bakery';
+export type MenuFilterCategory = 'all' | 'salads' | 'sets' | 'bakery';
 
 export interface LocalizedText {
   ru: string;
@@ -10,6 +11,7 @@ export interface LocalizedText {
 
 export interface FormatOption {
   label: string;
+  labelKy?: string;
   weight?: string;
   price: number | null; // null = цена уточняется при заказе
   priceNote?: LocalizedText;
@@ -34,6 +36,7 @@ export interface FestiveSet {
   name: LocalizedText;
   guests: LocalizedText;
   composition: LocalizedText;
+  highlights: Record<Language, string[]>;
   priceNote: LocalizedText;
   preOrderNote: LocalizedText;
   image: string;
@@ -84,7 +87,8 @@ const PRICE_ON_REQUEST_NOTE: LocalizedText = {
 };
 
 const CAT_SALADS: LocalizedText = { ru: 'Салаты', ky: 'Салаттар' };
-const CAT_PIZZA: LocalizedText = { ru: 'Пицца', ky: 'Пицца' };
+const CAT_BAKERY: LocalizedText = { ru: 'Выпечка и закуски', ky: 'Бышырма жана кошумчалар' };
+const CAT_CHII: LocalizedText = { ru: 'Дополнения к столу', ky: 'Дасторконго кошумчалар' };
 
 export const SALADS: DishItem[] = [
   {
@@ -472,154 +476,105 @@ export const SALADS: DishItem[] = [
   },
 ];
 
-export const PIZZAS: DishItem[] = [
+export const BAKERY_ITEMS: DishItem[] = [
   {
-    id: 'pizza-margarita',
-    category: CAT_PIZZA,
-    categoryTab: 'pizza',
-    name: { ru: 'Пицца «Маргарита»', ky: '«Маргарита» пиццасы' },
+    id: 'extra-bursoki',
+    category: CAT_BAKERY,
+    categoryTab: 'bakery',
+    name: { ru: 'Бурсоки', ky: 'Боорсок (Бурсоки)' },
     shortDescription: {
-      ru: 'Свежие томаты, базилик, моцарелла, пармезан и основной томатный соус.',
-      ky: 'Жаңы помидор, райкан, моцарелла, пармезан жана негизги томат соусу.',
+      ru: 'Традиционные свежие бурсоки к семейному и праздничному столу. Готовим под ваш заказ.',
+      ky: 'Үй-бүлөлүк жана майрамдык дасторконго салттуу жаңы боорсок (бурсоки). Буюртма боюнча даярдалат.',
     },
-    ingredients: {
-      ru: ['Томаты', 'Базилик', 'Моцарелла', 'Пармезан', 'Основной томатный соус'],
-      ky: ['Помидор', 'Райкан', 'Моцарелла', 'Пармезан', 'Негизги томат соусу'],
-    },
+    ingredients: { ru: [], ky: [] },
     formats: [
-      { label: '30 см', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
-      { label: '40 см', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
+      {
+        label: 'На заказ',
+        labelKy: 'Буюртма боюнча',
+        price: null,
+        priceNote: PRICE_ON_REQUEST_NOTE,
+      },
     ],
   },
   {
-    id: 'pizza-4-syra',
-    category: CAT_PIZZA,
-    categoryTab: 'pizza',
-    name: { ru: 'Пицца «4 сыра»', ky: '«4 сыр» пиццасы' },
+    id: 'extra-vypechka',
+    category: CAT_BAKERY,
+    categoryTab: 'bakery',
+    name: { ru: 'Выпечка', ky: 'Бышырмалар' },
     shortDescription: {
-      ru: 'Четыре вида сыра: дор-блю, гауда, моцарелла и пармезан на основном соусе.',
-      ky: 'Төрт түрдүү сыр: дор-блю, гауда, моцарелла жана пармезан негизги соус менен.',
+      ru: 'Свежая домашняя выпечка к столу и чаю. Ассортимент и количество согласуются при заказе.',
+      ky: 'Дасторконго жана чайга үй шартындагы жаңы бышырмалар. Түрү жана саны буюртмада макулдашылат.',
     },
-    ingredients: {
-      ru: ['Сыр дор-блю', 'Сыр гауда', 'Моцарелла', 'Пармезан', 'Основной соус'],
-      ky: ['Дор-блю сыры', 'Гауда сыры', 'Моцарелла', 'Пармезан', 'Негизги соус'],
-    },
+    ingredients: { ru: [], ky: [] },
     formats: [
-      { label: '30 см', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
-      { label: '40 см', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
+      {
+        label: 'На заказ',
+        labelKy: 'Буюртма боюнча',
+        price: null,
+        priceNote: PRICE_ON_REQUEST_NOTE,
+      },
     ],
   },
   {
-    id: 'pizza-pepperoni',
-    category: CAT_PIZZA,
-    categoryTab: 'pizza',
-    name: { ru: 'Пицца «Пепперони»', ky: '«Пепперони» пиццасы' },
+    id: 'extra-samsy',
+    category: CAT_BAKERY,
+    categoryTab: 'bakery',
+    name: { ru: 'Самсы', ky: 'Самсы' },
     shortDescription: {
-      ru: 'Салями, болгарский перец, красный лук, халапеньо, моцарелла, пармезан и сливочный соус.',
-      ky: 'Салями, болгар калемпири, кызыл пияз, халапеньо, моцарелла, пармезан жана каймак соусу.',
+      ru: 'Румяные самсы под заказ для семейного ужина, приёма гостей и офисного стола.',
+      ky: 'Үй-бүлөлүк кечки тамакка, конокторго жана кеңсе дасторконуна буюртма менен бышырылган самсылар.',
     },
-    ingredients: {
-      ru: ['Салями', 'Болгарский перец', 'Красный лук', 'Халапеньо', 'Моцарелла', 'Пармезан', 'Сливочный соус'],
-      ky: ['Салями', 'Болгар калемпири', 'Кызыл пияз', 'Халапеньо', 'Моцарелла', 'Пармезан', 'Каймак соусу'],
-    },
+    ingredients: { ru: [], ky: [] },
     formats: [
-      { label: '30 см', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
-      { label: '40 см', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
+      {
+        label: 'На заказ',
+        labelKy: 'Буюртма боюнча',
+        price: null,
+        priceNote: PRICE_ON_REQUEST_NOTE,
+      },
     ],
   },
   {
-    id: 'pizza-myasnaya',
-    category: CAT_PIZZA,
-    categoryTab: 'pizza',
-    name: { ru: 'Пицца «Мясная»', ky: '«Эттүү» пицца' },
+    id: 'extra-mini-samsy',
+    category: CAT_BAKERY,
+    categoryTab: 'bakery',
+    name: { ru: 'Мини-самсы', ky: 'Мини-самсы' },
     shortDescription: {
-      ru: 'Салями, охотничьи колбаски, ветчина, соус барбекю, лук-порей, каперсы, маслины и два сыра.',
-      ky: 'Салями, охотничьи колбаса, ветчина, барбекю соусу, порей пиязы, каперс, зайтун жана эки түрдүү сыр.',
+      ru: 'Компактные мини-самсы — удобный формат для праздничного стола и большой компании.',
+      ky: 'Майрамдык дасторконго жана конокторго ыңгайлуу чакан өлчөмдөгү мини-самсылар.',
     },
-    ingredients: {
-      ru: ['Салями', 'Охотничьи колбаски', 'Ветчина', 'Соус барбекю', 'Лук-порей', 'Каперсы', 'Маслины', 'Моцарелла', 'Пармезан'],
-      ky: ['Салями', 'Охотничьи колбаса', 'Ветчина', 'Барбекю соусу', 'Порей пиязы', 'Каперс', 'Кара зайтун', 'Моцарелла', 'Пармезан'],
-    },
+    ingredients: { ru: [], ky: [] },
     formats: [
-      { label: '30 см', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
-      { label: '40 см', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
+      {
+        label: 'На заказ',
+        labelKy: 'Буюртма боюнча',
+        price: null,
+        priceNote: PRICE_ON_REQUEST_NOTE,
+      },
     ],
   },
   {
-    id: 'pizza-vetchina-griby',
-    category: CAT_PIZZA,
-    categoryTab: 'pizza',
-    name: { ru: 'Пицца «Ветчина и грибы»', ky: '«Ветчина жана козу карын» пиццасы' },
+    id: 'extra-chii-fruktovye',
+    category: CAT_CHII,
+    categoryTab: 'bakery',
+    name: { ru: 'Чии фруктовые', ky: 'Чии фруктовые' },
     shortDescription: {
-      ru: 'Ветчина, свежие шампиньоны, томаты, маслины, моцарелла, пармезан и сливочный соус.',
-      ky: 'Ветчина, жаңы шампиньон, помидор, кара зайтун, моцарелла, пармезан жана каймак соусу.',
+      ru: 'Позиция к семейному и праздничному столу. Состав, объём и стоимость уточняются при подтверждении заказа.',
+      ky: 'Үй-бүлөлүк жана майрамдык дасторконго кошумча позиция. Курамы, көлөмү жана баасы буюртмада такталат.',
     },
-    ingredients: {
-      ru: ['Ветчина', 'Свежие шампиньоны', 'Помидоры', 'Маслины', 'Моцарелла', 'Пармезан', 'Сливочный соус'],
-      ky: ['Ветчина', 'Жаңы шампиньон', 'Помидор', 'Кара зайтун', 'Моцарелла', 'Пармезан', 'Каймак соусу'],
-    },
+    ingredients: { ru: [], ky: [] },
     formats: [
-      { label: '30 см', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
-      { label: '40 см', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
-    ],
-  },
-  {
-    id: 'pizza-kontinental',
-    category: CAT_PIZZA,
-    categoryTab: 'pizza',
-    name: { ru: 'Пицца «Континенталь»', ky: '«Континенталь» пиццасы' },
-    shortDescription: {
-      ru: 'Сёмга, королевские креветки, черри, маскарпоне, красная икра и морской соус.',
-      ky: 'Сёмга балыгы, королдук креветка, черри помидору, маскарпоне, кызыл икра жана деңиз соусу.',
-    },
-    ingredients: {
-      ru: ['Сёмга', 'Королевские креветки', 'Помидоры черри', 'Сыр маскарпоне', 'Красная икра', 'Морской соус', 'Моцарелла', 'Пармезан'],
-      ky: ['Сёмга балыгы', 'Королдук креветка', 'Черри помидору', 'Маскарпоне сыры', 'Кызыл икра', 'Деңиз соусу', 'Моцарелла', 'Пармезан'],
-    },
-    formats: [
-      { label: '30 см', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
-      { label: '40 см', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
-    ],
-  },
-  {
-    id: 'pizza-gribnaya',
-    category: CAT_PIZZA,
-    categoryTab: 'pizza',
-    name: { ru: 'Пицца «Грибная»', ky: '«Козу карындуу» пицца' },
-    shortDescription: {
-      ru: 'Жареные шампиньоны и белые грибы с луком-пореем, сливочным соусом, моцареллой и пармезаном.',
-      ky: 'Куурулган шампиньон жана ак козу карын, порей пиязы, каймак соусу, моцарелла жана пармезан.',
-    },
-    ingredients: {
-      ru: ['Жареные шампиньоны', 'Белые грибы', 'Лук-порей', 'Сливочный соус', 'Моцарелла', 'Пармезан'],
-      ky: ['Куурулган шампиньон', 'Ак козу карын', 'Порей пиязы', 'Каймак соусу', 'Моцарелла', 'Пармезан'],
-    },
-    formats: [
-      { label: '30 см', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
-      { label: '40 см', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
-    ],
-  },
-  {
-    id: 'pizza-calzone',
-    category: CAT_PIZZA,
-    categoryTab: 'pizza',
-    name: { ru: 'Закрытая пицца «Кальцоне»', ky: 'Жабык «Кальцоне» пиццасы' },
-    shortDescription: {
-      ru: 'Куриное филе, жареные шампиньоны, свежие томаты, сливочный соус, моцарелла и пармезан.',
-      ky: 'Тоок филеси, куурулган шампиньон, жаңы помидор, каймак соусу, моцарелла жана пармезан.',
-    },
-    ingredients: {
-      ru: ['Куриное филе', 'Жареные шампиньоны', 'Свежие томаты', 'Сливочный соус', 'Моцарелла', 'Пармезан'],
-      ky: ['Тоок филеси', 'Куурулган шампиньон', 'Жаңы помидор', 'Каймак соусу', 'Моцарелла', 'Пармезан'],
-    },
-    formats: [
-      { label: '30 см', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
-      { label: '40 см', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
+      {
+        label: 'На заказ',
+        labelKy: 'Буюртма боюнча',
+        price: null,
+        priceNote: PRICE_ON_REQUEST_NOTE,
+      },
     ],
   },
 ];
 
-export const ALL_DISHES: DishItem[] = [...SALADS, ...PIZZAS];
+export const ALL_DISHES: DishItem[] = [...SALADS, ...BAKERY_ITEMS];
 
 export const FESTIVE_SETS: FestiveSet[] = [
   {
@@ -630,6 +585,20 @@ export const FESTIVE_SETS: FestiveSet[] = [
     composition: {
       ru: '2 салата на выбор, закуски и горячее блюдо для домашнего ужина или встречи близких.',
       ky: 'Тандоо боюнча 2 салат, жеңил тамактар жана үй-бүлөлүк кечки тамакка ысык тамак.',
+    },
+    highlights: {
+      ru: [
+        '2 салата на ваш выбор',
+        'Закуски для общего стола',
+        'Горячее блюдо',
+        'Ингредиенты в прозрачных контейнерах, соусы и специи отдельно',
+      ],
+      ky: [
+        'Тандооңуз боюнча 2 салат',
+        'Дасторконго жеңил тамактар',
+        'Ысык тамак',
+        'Азыктар тунук контейнерде, соус жана татымалдар өзүнчө',
+      ],
     },
     priceNote: {
       ru: 'Цена уточняется после расчёта состава',
@@ -650,6 +619,20 @@ export const FESTIVE_SETS: FestiveSet[] = [
       ru: 'Ассорти салатов, мясные и сырные закуски и горячее — готовый стол к приходу гостей.',
       ky: 'Салаттардын ассортиси, эт жана сыр тилимдери, ысык тамак — коноктордун келишине даяр дасторкон.',
     },
+    highlights: {
+      ru: [
+        'Ассорти салатов на компанию',
+        'Мясные и сырные закуски',
+        'Горячее блюдо',
+        'Раздельные соусы, масло и специи к каждому салату',
+      ],
+      ky: [
+        'Конокторго ылайык салаттардын ассортиси',
+        'Эт жана сыр тилимдери',
+        'Ысык тамак',
+        'Ар бир салатка өзүнчө соус, май жана татымалдар',
+      ],
+    },
     priceNote: {
       ru: 'Цена рассчитывается по составу',
       ky: 'Баасы курамына жараша эсептелет',
@@ -669,6 +652,20 @@ export const FESTIVE_SETS: FestiveSet[] = [
       ru: 'Полноценный праздничный стол под ключ для семейных торжеств, мероприятий и офиса.',
       ky: 'Үй-бүлөлүк салтанаттар, иш-чаралар жана кеңсе үчүн толук кандуу даяр майрамдык дасторкон.',
     },
+    highlights: {
+      ru: [
+        'Расширенный набор салатов',
+        'Праздничные закуски на 15–20 гостей',
+        'Горячие блюда для большого стола',
+        'Индивидуальный подбор меню и времени подачи',
+      ],
+      ky: [
+        'Кеңейтилген салаттар топтому',
+        '15–20 конокко жеңил тамактар',
+        'Чоң дасторконго ысык тамактар',
+        'Менюну жана жеткирүү убактысын жекече макулдашуу',
+      ],
+    },
     priceNote: {
       ru: 'Индивидуальный расчёт',
       ky: 'Жекече эсептөө',
@@ -681,6 +678,23 @@ export const FESTIVE_SETS: FestiveSet[] = [
   },
 ];
 
+export function getLocalizedItemName(id: string, fallback: string, lang: Language): string {
+  const dish = ALL_DISHES.find((d) => d.id === id);
+  if (dish) return dish.name[lang];
+  const setItem = FESTIVE_SETS.find((s) => s.id === id);
+  if (setItem) return `${setItem.code[lang]} «${setItem.name[lang]}»`;
+  return fallback;
+}
+
+export function getLocalizedFormatLabel(id: string, fallback: string, lang: Language): string {
+  const setItem = FESTIVE_SETS.find((s) => s.id === id);
+  if (setItem) return setItem.guests[lang];
+  const dish = ALL_DISHES.find((d) => d.id === id);
+  const matched = dish?.formats.find((f) => f.label === fallback);
+  if (matched) return lang === 'ky' && matched.labelKy ? matched.labelKy : matched.label;
+  return fallback;
+}
+
 export const HOW_IT_WORKS_STEPS: WorkflowStep[] = [
   {
     number: '01',
@@ -689,8 +703,8 @@ export const HOW_IT_WORKS_STEPS: WorkflowStep[] = [
       ky: 'Тамактарды же топтомду тандайсыз',
     },
     description: {
-      ru: 'Добавьте в корзину салаты по 1 кг, пиццу или выберите праздничный набор по числу гостей и отправьте заявку через сайт или WhatsApp.',
-      ky: '1 кг салаттарды, пиццаны себетке кошуңуз же коноктордун санына жараша майрамдык топтомду тандап, сайт же WhatsApp аркылуу өтүнмө жөнөтүңүз.',
+      ru: 'Добавьте в заказ салаты по 1 кг, выпечку, самсы, бурсоки, чии фруктовые или праздничный набор по числу гостей и отправьте заявку через сайт или WhatsApp.',
+      ky: '1 кг салаттарды, бышырма, самсы, боорсок, чии фруктовые же коноктордун санына жараша майрамдык топтомду тандап, сайт же WhatsApp аркылуу өтүнмө жөнөтүңүз.',
     },
   },
   {

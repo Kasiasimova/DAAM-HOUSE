@@ -96,6 +96,7 @@ export function DishDetailModal({ dish, lang, onClose, onAdd }: DishDetailModalP
               <div className="mt-3 flex flex-wrap gap-2.5">
                 {dish.formats.map((fmt, index) => {
                   const active = index === selectedIndex;
+                  const fmtLabel = lang === 'ky' && fmt.labelKy ? fmt.labelKy : fmt.label;
                   return (
                     <button
                       key={fmt.label}
@@ -107,7 +108,7 @@ export function DishDetailModal({ dish, lang, onClose, onAdd }: DishDetailModalP
                           : 'border-[#123C2D]/20 bg-white text-[#1F2421] hover:border-[#123C2D]'
                       }`}
                     >
-                      <span className="tabular-nums">{fmt.label}</span>
+                      <span className="tabular-nums">{fmtLabel}</span>
                       {fmt.price !== null && (
                         <span
                           className={`ml-2 tabular-nums ${
@@ -128,17 +129,19 @@ export function DishDetailModal({ dish, lang, onClose, onAdd }: DishDetailModalP
               )}
             </div>
 
-            <div className="border-t border-[#123C2D]/10 pt-5">
-              <p className="text-xs font-semibold tracking-[0.12em] text-[#123C2D] uppercase">
-                {t.ingredientsTitle}
-              </p>
-              <p className="mt-2 text-sm leading-relaxed text-[#1F2421]">
-                {dish.ingredients[lang].join(', ')}.
-              </p>
-              {dish.note && (
-                <p className="mt-3 text-sm text-[#56615B]">{dish.note[lang]}</p>
-              )}
-            </div>
+            {dish.ingredients[lang].length > 0 && (
+              <div className="border-t border-[#123C2D]/10 pt-5">
+                <p className="text-xs font-semibold tracking-[0.12em] text-[#123C2D] uppercase">
+                  {t.ingredientsTitle}
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-[#1F2421]">
+                  {dish.ingredients[lang].join(', ')}.
+                </p>
+                {dish.note && (
+                  <p className="mt-3 text-sm text-[#56615B]">{dish.note[lang]}</p>
+                )}
+              </div>
+            )}
           </div>
         </div>
 

@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { ArrowRight, MessageCircle, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
-import { ALL_DISHES, formatSom } from '../data/menu';
+import { formatSom, getLocalizedFormatLabel, getLocalizedItemName } from '../data/menu';
 import { Language, TRANSLATIONS } from '../i18n/translations';
 import { CartItem } from '../types';
 import { ResilientImage } from './ResilientImage';
@@ -49,10 +49,11 @@ export function CartDrawer({
   );
   const hasUnpricedItems = items.some((item) => item.unitPrice === null);
 
-  const getLocalizedName = (item: CartItem) => {
-    const dish = ALL_DISHES.find((d) => d.id === item.id);
-    return dish ? dish.name[lang] : item.name;
-  };
+  const getLocalizedName = (item: CartItem) =>
+    getLocalizedItemName(item.id, item.name, lang);
+
+  const getLocalizedFormat = (item: CartItem) =>
+    getLocalizedFormatLabel(item.id, item.formatLabel, lang);
 
   return (
     <div
@@ -126,7 +127,7 @@ export function CartDrawer({
                             {localizedName}
                           </p>
                           <p className="mt-0.5 text-xs text-[#56615B] tabular-nums">
-                            {item.formatLabel}
+                            {getLocalizedFormat(item)}
                           </p>
                         </div>
                         <button

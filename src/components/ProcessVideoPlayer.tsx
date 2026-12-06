@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, Download, Pause, Play, RotateCcw } from 'lucide-react';
 import { BRAND_ASSETS, CONTACT_INFO } from '../data/menu';
 import { Language, TRANSLATIONS } from '../i18n/translations';
 
-type AspectFormat = '16:9' | '9:16';
+const VIDEO_WIDTH = 1280;
+const VIDEO_HEIGHT = 720;
 
 interface SceneConfig {
   imageSrc: string;
@@ -163,7 +164,6 @@ interface ProcessVideoPlayerProps {
 export function ProcessVideoPlayer({ lang }: ProcessVideoPlayerProps) {
   const t = TRANSLATIONS[lang].processVideo;
 
-  const [aspect, setAspect] = useState<AspectFormat>('16:9');
   const [isPlaying, setIsPlaying] = useState(true);
   const [displaySec, setDisplaySec] = useState(0);
   const [activeSceneIndex, setActiveSceneIndex] = useState(0);
@@ -181,11 +181,6 @@ export function ProcessVideoPlayer({ lang }: ProcessVideoPlayerProps) {
   const exportingRef = useRef(false);
   const lastSecRef = useRef(0);
   const lastSceneRef = useRef(0);
-
-  const dimensions = useMemo(
-    () => (aspect === '16:9' ? { width: 1280, height: 720 } : { width: 720, height: 1280 }),
-    [aspect],
-  );
 
   // Preload all kitchen & brand photos used in the video
   useEffect(() => {
@@ -227,7 +222,7 @@ export function ProcessVideoPlayer({ lang }: ProcessVideoPlayerProps) {
   const renderFrame = useCallback(
     (ctx: CanvasRenderingContext2D, width: number, height: number, sec: number) => {
       const clampedSec = ((sec % TOTAL_DURATION_SEC) + TOTAL_DURATION_SEC) % TOTAL_DURATION_SEC;
-      const isVertical = height > width;
+      const isVertical = false;
 
       // Base warm dark forest background
       ctx.fillStyle = '#0E241C';
@@ -488,7 +483,7 @@ export function ProcessVideoPlayer({ lang }: ProcessVideoPlayerProps) {
         if (canvas) {
           const ctx = canvas.getContext('2d');
           if (ctx) {
-            renderFrame(ctx, dimensions.width, dimensions.height, timeRef.current);
+            renderFrame(ctx, VIDEO_WIDTH, VIDEO_HEIGHT, timeRef.current);
           }
         }
       }
@@ -498,7 +493,7 @@ export function ProcessVideoPlayer({ lang }: ProcessVideoPlayerProps) {
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [dimensions, renderFrame, imagesReady]);
+  }, [renderFrame, imagesReady]);
 
   const jumpToScene = (index: number) => {
     const target = SCENES[index];
@@ -531,8 +526,8 @@ export function ProcessVideoPlayer({ lang }: ProcessVideoPlayerProps) {
     }
 
     const offscreen = document.createElement('canvas');
-    offscreen.width = dimensions.width;
-    offscreen.height = dimensions.height;
+    offscreen.width = VIDEO_WIDTH;
+    offscreen.height = VIDEO_HEIGHT;
     const ctx = offscreen.getContext('2d');
     if (!ctx || typeof offscreen.captureStream !== 'function') {
       setExportError(t.exportUnsupported);
@@ -580,7 +575,7 @@ export function ProcessVideoPlayer({ lang }: ProcessVideoPlayerProps) {
         const step = (now: number) => {
           const elapsedSec = (now - startTime) / 1000;
           const clamped = Math.min(elapsedSec, TOTAL_DURATION_SEC);
-          renderFrame(ctx, dimensions.width, dimensions.height, clamped);
+          renderFrame(ctx, VIDEO_WIDTH, VIDEO_HEIGHT, clamped);
           setExportProgress(Math.min(99, Math.round((clamped / TOTAL_DURATION_SEC) * 100)));
 
           if (elapsedSec < TOTAL_DURATION_SEC) {
@@ -597,11 +592,10 @@ export function ProcessVideoPlayer({ lang }: ProcessVideoPlayerProps) {
       stream.getTracks().forEach((track) => track.stop());
 
       const ext = blob.type.includes('mp4') ? 'mp4' : 'webm';
-      const suffix = aspect === '16:9' ? '16x9' : '9x16-reels';
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `daam-house-process-${lang}-${suffix}.${ext}`;
+      link.download = `daam-house-process-${lang}.${ext}`;
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -618,50 +612,16 @@ export function ProcessVideoPlayer({ lang }: ProcessVideoPlayerProps) {
 
   return (
     <div className="mt-14 rounded-2xl border border-[#123C2D]/12 bg-white p-6 sm:p-8">
-      <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
-        <div className="max-w-2xl">
-          <p className="text-xs font-semibold tracking-[0.16em] text-[#56615B] uppercase">
-            {t.eyebrow}
-          </p>
-          <h3 className="font-display mt-2 text-3xl leading-tight font-semibold text-[#123C2D] sm:text-4xl">
-            {t.title}
-          </h3>
-          <p className="mt-2.5 text-sm leading-relaxed text-[#56615B] sm:text-base">
-            {t.subtitle}
-          </p>
-        </div>
-
-        {/* Aspect Ratio Switcher: Website 16:9 vs Instagram Reels / WhatsApp 9:16 */}
-        <div
-          role="group"
-          aria-label="Формат видео"
-          className="inline-flex w-full rounded-lg border border-[#123C2D]/15 bg-[#FAF7F2] p-1 sm:w-auto"
-        >
-          <button
-            type="button"
-            disabled={isExporting}
-            onClick={() => setAspect('16:9')}
-            className={`min-h-[44px] flex-1 rounded-md px-4 text-xs font-semibold whitespace-nowrap transition-colors sm:flex-initial sm:text-sm ${
-              aspect === '16:9'
-                ? 'bg-[#123C2D] text-[#FAF7F2]'
-                : 'text-[#1F2421] hover:text-[#123C2D]'
-            }`}
-          >
-            {t.formatWide}
-          </button>
-          <button
-            type="button"
-            disabled={isExporting}
-            onClick={() => setAspect('9:16')}
-            className={`min-h-[44px] flex-1 rounded-md px-4 text-xs font-semibold whitespace-nowrap transition-colors sm:flex-initial sm:text-sm ${
-              aspect === '9:16'
-                ? 'bg-[#123C2D] text-[#FAF7F2]'
-                : 'text-[#1F2421] hover:text-[#123C2D]'
-            }`}
-          >
-            {t.formatVertical}
-          </button>
-        </div>
+      <div className="max-w-2xl">
+        <p className="text-xs font-semibold tracking-[0.16em] text-[#56615B] uppercase">
+          {t.eyebrow}
+        </p>
+        <h3 className="font-display mt-2 text-3xl leading-tight font-semibold text-[#123C2D] sm:text-4xl">
+          {t.title}
+        </h3>
+        <p className="mt-2.5 text-sm leading-relaxed text-[#56615B] sm:text-base">
+          {t.subtitle}
+        </p>
       </div>
 
       <div className="mt-8 grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
@@ -670,14 +630,10 @@ export function ProcessVideoPlayer({ lang }: ProcessVideoPlayerProps) {
           <div className="flex justify-center overflow-hidden rounded-xl bg-[#0E241C]">
             <canvas
               ref={canvasRef}
-              width={dimensions.width}
-              height={dimensions.height}
+              width={VIDEO_WIDTH}
+              height={VIDEO_HEIGHT}
               onClick={() => setIsPlaying((p) => !p)}
-              className={`block cursor-pointer object-contain ${
-                aspect === '16:9'
-                  ? 'aspect-video w-full'
-                  : 'aspect-[9/16] max-h-[540px] w-auto max-w-full'
-              }`}
+              className="aspect-video block w-full cursor-pointer object-contain"
             />
           </div>
 

@@ -24,16 +24,24 @@ export interface Translations {
     eyebrow: string;
     title: string;
     subtitle: string;
+    filterAll: string;
     tabSalads: string;
-    tabPizza: string;
+    tabSets: string;
+    tabBakery: string;
     priceOnRequest: string;
+    priceOnRequestShort: string;
     ingredientsAndWeights: string;
+    ingredientsSummary: (count: number) => string;
+    techCardTag: string;
+    onOrderTag: string;
     addToOrder: string;
     addShort: string;
+    moreDetails: string;
     otherSaladsTitle: string;
     otherSaladsNote: string;
-    pizzaTitle: string;
-    pizzaNote: string;
+    bakeryTitle: string;
+    bakeryNote: string;
+    bakeryFormatSubtitle: string;
     detailsAria: (name: string) => string;
     decreaseQtyAria: (name: string) => string;
     increaseQtyAria: (name: string) => string;
@@ -42,6 +50,9 @@ export interface Translations {
     eyebrow: string;
     title: string;
     subtitle: string;
+    highlightsSummary: (count: number) => string;
+    preOrderShort: string;
+    addToOrderCta: string;
     requestCta: string;
   };
   howItWorks: {
@@ -54,8 +65,6 @@ export interface Translations {
     eyebrow: string;
     title: string;
     subtitle: string;
-    formatWide: string;
-    formatVertical: string;
     play: string;
     pause: string;
     restart: string;
@@ -105,6 +114,21 @@ export interface Translations {
     sendToWhatsappBtn: string;
     newLeadBtn: string;
   };
+  orderSummary: {
+    title: string;
+    clearBtn: string;
+    emptyTitle: string;
+    emptyDesc: string;
+    goToMenuBtn: string;
+    totalKnownLabel: string;
+    totalRequestVal: string;
+    partialNote: string;
+    unpricedOnlyNote: string;
+    dockPrefix: string;
+    dockAction: string;
+    dockOpenList: string;
+    countLabel: (count: number) => string;
+  };
   modal: {
     closeAria: string;
     chooseFormat: string;
@@ -143,6 +167,7 @@ export interface Translations {
     partialTotal: (sum: string) => string;
     fullTotal: (sum: string) => string;
     askCalculation: string;
+    clientNoteLabel: string;
     setInquiry: (code: string, name: string, guests: string) => string;
     leadWhatsappHeader: (id: string, name: string, phone: string, message: string) => string;
   };
@@ -167,27 +192,35 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       eyebrow: 'Онлайн-кухня в Бишкеке · Весь стол под ключ',
       title: 'Свежие салаты по 1 кг и готовый стол на заказ',
       subtitle:
-        'Готовим салаты, пиццу и праздничные наборы под ваш заказ в Бишкеке, чтобы вы накрыли стол для семьи, гостей или офиса без часов у плиты.',
+        'Готовим салаты, выпечку, самсы, бурсоки, чии фруктовые и праздничные наборы под ваш заказ в Бишкеке, чтобы вы накрыли стол для семьи, гостей или офиса без часов у плиты.',
       primaryCta: 'Выбрать блюда',
       secondaryCta: 'Оставить заявку',
-      facts: 'Салаты 1 кг, 0,5 кг и 0,3 кг · Праздничные наборы на 3–20 человек · Пицца только 30 см и 40 см',
+      facts: 'Салаты 1 кг, 0,5 кг и 0,3 кг · Праздничные наборы на 3–20 человек · Бурсоки, выпечка, самсы и чии фруктовые',
       imageAlt: 'Свежие салаты DAAM HOUSE в фирменной упаковке с доставкой по Бишкеку',
     },
     menu: {
-      eyebrow: 'Меню кухни',
-      title: 'Салаты по 1 кг и пицца',
+      eyebrow: 'Меню и стоимость',
+      title: 'Салаты, наборы, выпечка и самсы',
       subtitle:
-        'Указаны действующие цены на салаты фасовкой 1 кг. Стоимость фасовок 0,5 кг, 0,3 кг и пиццы уточняется при подтверждении заказа.',
+        'Указаны действующие цены на салаты фасовкой 1 кг. Стоимость 0,5 кг, 0,3 кг, праздничных наборов, бурсоков, выпечки, самс и чиев фруктовых уточняется при подтверждении заказа. Соусы, масло, соль и специи отправляются отдельно.',
+      filterAll: 'Все',
       tabSalads: 'Салаты',
-      tabPizza: 'Пицца',
+      tabSets: 'Праздничные наборы',
+      tabBakery: 'Выпечка, самсы и чии',
       priceOnRequest: 'Цена по запросу',
+      priceOnRequestShort: 'по запросу',
       ingredientsAndWeights: 'Состав и веса',
+      ingredientsSummary: (count) => `Состав — ${count} ингр.`,
+      techCardTag: 'По техкарте',
+      onOrderTag: 'На заказ',
       addToOrder: 'В заказ',
-      addShort: 'Добавить',
-      otherSaladsTitle: 'Другие салаты по техкартам',
-      otherSaladsNote: 'Доступны фасовки 1 кг, 0,5 кг и 0,3 кг · Цена по запросу',
-      pizzaTitle: 'Пицца — только 30 см и 40 см',
-      pizzaNote: 'Доступны только два размера: 30 см и 40 см · Стоимость уточняется при заказе',
+      addShort: 'В заказ',
+      moreDetails: 'Подробнее',
+      otherSaladsTitle: 'Салаты по техкартам',
+      otherSaladsNote: '1 кг, 0,5 кг и 0,3 кг · Стоимость уточняется при заказе',
+      bakeryTitle: 'Выпечка, самсы, бурсоки и чии фруктовые',
+      bakeryNote: 'Готовим под заказ к семейному и праздничному столу · Цена по запросу',
+      bakeryFormatSubtitle: 'Под заказ · цена уточняется при согласовании',
       detailsAria: (name) => `Подробнее о блюде ${name}`,
       decreaseQtyAria: (name) => `Уменьшить количество ${name}`,
       increaseQtyAria: (name) => `Увеличить количество ${name}`,
@@ -197,7 +230,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       title: 'Праздничные наборы',
       subtitle:
         'Подбираем салаты, закуски и горячее под количество гостей и формат вашего вечера. Итоговая стоимость рассчитывается индивидуально по составу.',
-      requestCta: 'Запросить расчёт',
+      highlightsSummary: (count) => `Что входит — ${count} пункта`,
+      preOrderShort: 'Предзаказ 24–48 ч',
+      addToOrderCta: 'В заказ',
+      requestCta: 'Уточнить в заявке',
     },
     howItWorks: {
       eyebrow: 'Три простых шага',
@@ -210,8 +246,6 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       title: 'От заказа до подачи гостям',
       subtitle:
         'Посмотрите, как мы собираем заказ: ингредиенты аккуратно разложены в прозрачных контейнерах, соусы, масло, соль и специи упакованы отдельно — вам остаётся только заправить, перемешать и подать к столу.',
-      formatWide: '16:9 · Сайт',
-      formatVertical: '9:16 · Reels / WhatsApp',
       play: 'Смотреть',
       pause: 'Пауза',
       restart: 'Сначала',
@@ -288,6 +322,30 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       sendToWhatsappBtn: 'Отправить в WhatsApp',
       newLeadBtn: 'Создать новую заявку',
     },
+    orderSummary: {
+      title: 'Ваш заказ и стоимость',
+      clearBtn: 'Очистить',
+      emptyTitle: 'Заказ пока пустой',
+      emptyDesc:
+        'Отметьте нужные салаты, наборы, выпечку, самсы или чии фруктовые в меню выше — они сразу появятся здесь с расчётом стоимости.',
+      goToMenuBtn: 'Перейти к меню',
+      totalKnownLabel: 'Итого по указанным ценам',
+      totalRequestVal: 'По запросу',
+      partialNote:
+        'В заказе есть позиции с ценой по запросу — итоговую сумму подтвердим при согласовании.',
+      unpricedOnlyNote:
+        'Стоимость выбранных позиций рассчитывается по составу и размеру при подтверждении заказа.',
+      dockPrefix: 'В заказе',
+      dockAction: 'Оформить заказ',
+      dockOpenList: 'Список',
+      countLabel: (count) => {
+        const mod10 = count % 10;
+        const mod100 = count % 100;
+        if (mod10 === 1 && mod100 !== 11) return `${count} позиция`;
+        if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${count} позиции`;
+        return `${count} позиций`;
+      },
+    },
     modal: {
       closeAria: 'Закрыть окно',
       chooseFormat: 'Выберите формат',
@@ -307,7 +365,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       countSubtitle: (count) => `Выбрано позиций: ${count}`,
       emptyTitle: 'Выберите блюда для стола',
       emptyDesc:
-        'Добавьте салаты по 1 кг, пиццу или праздничный набор — затем мы перенесём список прямо в форму заявки.',
+        'Добавьте салаты по 1 кг, выпечку, самсы, бурсоки, чии фруктовые или праздничный набор — затем мы перенесём список прямо в форму заявки.',
       goToMenuBtn: 'Перейти к меню',
       removeAria: (name) => `Удалить ${name}`,
       byCalculation: 'По расчёту',
@@ -329,6 +387,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         `\nПредварительно по позициям с ценой: ${sum} (+ позиции по расчёту).`,
       fullTotal: (sum) => `\nПредварительная сумма: ${sum}.`,
       askCalculation: '\nПрошу рассчитать стоимость выбранных позиций.',
+      clientNoteLabel: 'Комментарий клиента:',
       setInquiry: (code, name, guests) =>
         `Здравствуйте! Интересует ${code} «${name}» (${guests}).\nДата мероприятия и пожелания по составу: `,
       leadWhatsappHeader: (id, name, phone, message) =>
@@ -353,27 +412,35 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       eyebrow: 'Бишкектеги онлайн-ашкана · Бүт дасторкон даяр',
       title: '1 кг жаңы салаттар жана даяр дасторкон',
       subtitle:
-        'Үй-бүлөңүз, конокторуңуз же кеңсеңиз үчүн дасторконду убакыт коротпой жаюу максатында Бишкек боюнча салаттарды, пиццаны жана майрамдык топтомдорду буюртма менен даярдайбыз.',
+        'Үй-бүлөңүз, конокторуңуз же кеңсеңиз үчүн дасторконду убакыт коротпой жаюу максатында Бишкек боюнча салаттарды, бышырма, самсы, боорсок, чии фруктовые жана майрамдык топтомдорду буюртма менен даярдайбыз.',
       primaryCta: 'Тамактарды тандоо',
       secondaryCta: 'Өтүнмө калтыруу',
-      facts: 'Салаттар 1 кг, 0,5 кг жана 0,3 кг · 3–20 кишиге майрамдык топтомдор · Пицца болгону 30 см жана 40 см',
+      facts: 'Салаттар 1 кг, 0,5 кг жана 0,3 кг · 3–20 кишиге майрамдык топтомдор · Боорсок, бышырма, самсы жана чии фруктовые',
       imageAlt: 'DAAM HOUSE фирмалык таңгактагы жаңы салаттары, Бишкек',
     },
     menu: {
-      eyebrow: 'Ашкана менюсу',
-      title: '1 кг салаттар жана пицца',
+      eyebrow: 'Меню жана баалар',
+      title: 'Салаттар, топтомдор жана бышырма',
       subtitle:
-        '1 кг салаттардын учурдагы баалары көрсөтүлгөн. 0,5 кг, 0,3 кг салаттардын жана пиццанын баасы буюртманы тактоо учурунда айтылат.',
+        '1 кг салаттардын учурдагы баалары көрсөтүлгөн. 0,5 кг, 0,3 кг салаттардын, майрамдык топтомдордун, боорсоктун, бышырманын, самсынын жана чии фруктовые баасы буюртмада такталат. Соустар, май, туз жана татымалдар өзүнчө салынат.',
+      filterAll: 'Баары',
       tabSalads: 'Салаттар',
-      tabPizza: 'Пицца',
+      tabSets: 'Майрамдык топтомдор',
+      tabBakery: 'Бышырма, самсы жана чии',
       priceOnRequest: 'Баасы суроо боюнча',
+      priceOnRequestShort: 'суроо боюнча',
       ingredientsAndWeights: 'Курамы жана салмагы',
+      ingredientsSummary: (count) => `Курамы — ${count} азык`,
+      techCardTag: 'Техкарта боюнча',
+      onOrderTag: 'Буюртма менен',
       addToOrder: 'Буюртмага',
-      addShort: 'Кошуу',
-      otherSaladsTitle: 'Техкарта боюнча башка салаттар',
-      otherSaladsNote: '1 кг, 0,5 кг жана 0,3 кг өлчөмдө · Баасы суроо боюнча',
-      pizzaTitle: 'Пицца — болгону 30 см жана 40 см',
-      pizzaNote: 'Болгону эки өлчөм: 30 см жана 40 см · Баасы буюртмада такталат',
+      addShort: 'Буюртмага',
+      moreDetails: 'Кененирээк',
+      otherSaladsTitle: 'Техкарта боюнча салаттар',
+      otherSaladsNote: '1 кг, 0,5 кг жана 0,3 кг · Баасы буюртмада такталат',
+      bakeryTitle: 'Бышырма, самсы, боорсок жана чии фруктовые',
+      bakeryNote: 'Үй-бүлөлүк жана майрамдык дасторконго буюртма менен даярдалат · Баасы суроо боюнча',
+      bakeryFormatSubtitle: 'Буюртма боюнча · баасы макулдашууда такталат',
       detailsAria: (name) => `${name} тууралуу кененирээк`,
       decreaseQtyAria: (name) => `${name} санын азайтуу`,
       increaseQtyAria: (name) => `${name} санын көбөйтүү`,
@@ -383,7 +450,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       title: 'Майрамдык топтомдор',
       subtitle:
         'Коноктордун санына жана иш-чараңызга ылайык салаттарды, жеңил тамактарды жана ысык тамактарды тандап беребиз. Баасы курамына жараша жекече эсептелет.',
-      requestCta: 'Эсептетип билүү',
+      highlightsSummary: (count) => `Ичине кирет — ${count} бөлүк`,
+      preOrderShort: 'Алдын ала 24–48 саат',
+      addToOrderCta: 'Буюртмага',
+      requestCta: 'Өтүнмөдө тактоо',
     },
     howItWorks: {
       eyebrow: 'Үч жөнөкөй кадам',
@@ -396,8 +466,6 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       title: 'Буюртмадан дасторконго чейин',
       subtitle:
         'Буюртма кантип чогултуларын көрүңүз: бардык азыктар тунук контейнерлерге тыкан тизилет, соустар, май, туз жана татымалдар өзүнчө баштыкчаларда келет — сизге аралаштырып, конокторго коюу гана калат.',
-      formatWide: '16:9 · Сайт',
-      formatVertical: '9:16 · Reels / WhatsApp',
       play: 'Көрүү',
       pause: 'Тыныгуу',
       restart: 'Башынан',
@@ -474,6 +542,24 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       sendToWhatsappBtn: 'WhatsApp’ка жөнөтүү',
       newLeadBtn: 'Жаңы өтүнмө түзүү',
     },
+    orderSummary: {
+      title: 'Сиздин буюртмаңыз жана баасы',
+      clearBtn: 'Тазалоо',
+      emptyTitle: 'Буюртма азырынча бош',
+      emptyDesc:
+        'Жогорудагы менюдан керектүү салаттарды, топтомдорду, бышырманы, самсыны же чии фруктовые белгилеңиз — алар дароо баа эсеби менен ушул жерге түшөт.',
+      goToMenuBtn: 'Менюга өтүү',
+      totalKnownLabel: 'Баасы көрсөтүлгөндөр боюнча жалпы',
+      totalRequestVal: 'Суроо боюнча',
+      partialNote:
+        'Буюртмада баасы суроо боюнча позициялар бар — так сумманы макулдашууда ырастайбыз.',
+      unpricedOnlyNote:
+        'Тандалган позициялардын баасы курамына жана өлчөмүнө жараша буюртманы ырастаганда эсептелет.',
+      dockPrefix: 'Буюртмада',
+      dockAction: 'Тариздөө',
+      dockOpenList: 'Тизме',
+      countLabel: (count) => `${count} позиция`,
+    },
     modal: {
       closeAria: 'Терезени жабуу',
       chooseFormat: 'Өлчөмүн тандаңыз',
@@ -493,7 +579,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       countSubtitle: (count) => `Тандалган позициялар: ${count}`,
       emptyTitle: 'Дасторкон үчүн тамактарды тандаңыз',
       emptyDesc:
-        '1 кг салаттарды, пиццаны же майрамдык топтомду кошуңуз — андан кийин тизмени өтүнмө формасына же WhatsApp’ка өткөрүп беребиз.',
+        '1 кг салаттарды, бышырма, самсы, боорсок, чии фруктовые же майрамдык топтомду кошуңуз — андан кийин тизмени өтүнмө формасына же WhatsApp’ка өткөрүп беребиз.',
       goToMenuBtn: 'Менюга өтүү',
       removeAria: (name) => `${name} өчүрүү`,
       byCalculation: 'Эсептөө боюнча',
@@ -516,6 +602,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         `\nБаасы көрсөтүлгөн позициялар боюнча: ${sum} (+ кошумча эсептелүүчү позициялар).`,
       fullTotal: (sum) => `\nБолжолдуу сумма: ${sum}.`,
       askCalculation: '\nТандалган позициялардын баасын эсептеп берүүңүздү суранам.',
+      clientNoteLabel: 'Кардардын кошумчасы:',
       setInquiry: (code, name, guests) =>
         `Саламатсызбы! ${code} «${name}» (${guests}) тууралуу билгим келет.\nИш-чаранын күнү жана курамы боюнча каалоолор: `,
       leadWhatsappHeader: (id, name, phone, message) =>
