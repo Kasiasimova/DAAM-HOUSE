@@ -311,8 +311,8 @@ const BASE_SALADS: DishItem[] = [
       { label: '1 кг', weight: '1 кг', price: 1200 },
       { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
     ],
-    image: '/assets/aistudio/______2_b25d9c30.jpg',
-    cropMode: 'top_pair',
+    image: '/assets/daam/salat-shuba.jpg',
+    cropMode: 'full',
   },
   {
     id: 'salad-shampinony',
