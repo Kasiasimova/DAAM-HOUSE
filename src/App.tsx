@@ -351,7 +351,6 @@ export default function App() {
     const inCart = cart.find((c) => c.key === activeKey);
     const anyFormatInCart = cart.some((c) => c.id === dish.id);
     const dishName = dish.name[lang];
-    const dishIngredients = dish.ingredients[lang];
 
     return (
       <article
@@ -408,29 +407,10 @@ export default function App() {
             {dish.shortDescription[lang]}
           </p>
 
-          {/* Expandable Ingredients List (Munduz pattern) */}
-          {dishIngredients.length > 0 && (
-            <details className="group/details mt-3.5 rounded-xl border border-[#123C2D]/12 bg-white/80">
-              <summary className="flex min-h-[40px] cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2 text-xs font-semibold text-[#123C2D] select-none [&::-webkit-details-marker]:hidden">
-                <span>{t.menu.ingredientsSummary(dishIngredients.length)}</span>
-                <ChevronDown className="h-4 w-4 shrink-0 text-[#56615B] transition-transform duration-200 group-open/details:rotate-180" />
-              </summary>
-              <div className="border-t border-[#123C2D]/10 px-3.5 pt-2.5 pb-3">
-                <ul className="space-y-1 text-xs leading-relaxed text-[#56615B]">
-                  {dishIngredients.map((item) => (
-                    <li key={item} className="flex items-start gap-2">
-                      <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#C9A45C]" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-                {dish.note && (
-                  <p className="mt-2.5 rounded-lg bg-[#F3ECE0]/70 px-2.5 py-1.5 text-[11px] leading-relaxed text-[#123C2D]">
-                    {dish.note[lang]}
-                  </p>
-                )}
-              </div>
-            </details>
+          {dish.note && (
+            <p className="mt-2.5 rounded-lg bg-[#F3ECE0]/70 px-2.5 py-1.5 text-[11px] leading-relaxed text-[#123C2D]">
+              {dish.note[lang]}
+            </p>
           )}
 
           {/* Inline Variant / Size Selector (size-row) */}
