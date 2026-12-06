@@ -286,6 +286,7 @@ export const SHEET_BAKERY: DishItem[] = [
     { ru: 'Классический домашний боорсок к чаю и праздничному столу.', ky: 'Чайга жана майрамдык дасторконго салттуу үй боорсогу.' },
     [],
     ON_ORDER,
+    { image: '/assets/daam/bakery-boorsok.jpg' },
   ),
   item(
     'bakery',
@@ -294,6 +295,7 @@ export const SHEET_BAKERY: DishItem[] = [
     { ru: 'Мягкий боорсок на тыквенном тесте.', ky: 'Ашкабак кошулган камырдан жумшак боорсок.' },
     ['Тыква'],
     ON_ORDER,
+    { image: '/assets/daam/bakery-boorsok-tykva.jpg' },
   ),
   item(
     'bakery',
@@ -302,6 +304,7 @@ export const SHEET_BAKERY: DishItem[] = [
     { ru: 'Румяные самсы с сочной говядиной и луком.', ky: 'Ширелүү уй эти жана пияз кошулган самсы.' },
     ['Говядина и лук'],
     ON_ORDER,
+    { image: '/assets/daam/bakery-samsy-govyadina.jpg' },
   ),
   item(
     'bakery',
@@ -310,6 +313,7 @@ export const SHEET_BAKERY: DishItem[] = [
     { ru: 'Румяные самсы с сочной курицей.', ky: 'Ширелүү тоок эти кошулган самсы.' },
     ['Курица'],
     ON_ORDER,
+    { image: '/assets/daam/bakery-samsy-kurica.jpg' },
   ),
   item(
     'bakery',
@@ -318,6 +322,16 @@ export const SHEET_BAKERY: DishItem[] = [
     { ru: 'Маленькие самсы — удобно для фуршета и большой компании.', ky: 'Фуршетке жана чоң компанияга ыңгайлуу кичинекей самсылар.' },
     ['Курица'],
     [{ label: '1 кг · 35–40 шт', labelKy: '1 кг · 35–40 даана', weight: '1 кг', price: null, priceNote: PRICE_ON_REQUEST }],
+    { image: '/assets/daam/bakery-mini-samsy.jpg' },
+  ),
+  item(
+    'bakery',
+    'bakery-kattama',
+    { ru: 'Каттама', ky: 'Каттама' },
+    { ru: 'Слоёные лепёшки каттама к чаю и праздничному столу.', ky: 'Чайга жана майрамдык дасторконго катмарлуу каттама.' },
+    [],
+    ON_ORDER,
+    { image: '/assets/daam/bakery-kattama.jpg' },
   ),
 ];
 
