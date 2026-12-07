@@ -25,7 +25,6 @@ export function PaymentQrCard({ lang, className = '' }: { lang: Language; classN
             <li key={step}>{step}</li>
           ))}
         </ol>
-        <p className="text-xs text-[#56615B]">{t.recipient}</p>
       </div>
     </div>
   );

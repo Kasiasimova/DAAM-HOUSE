@@ -175,7 +175,6 @@ export interface Translations {
   payment: {
     title: string;
     steps: string[];
-    recipient: string;
     qrAlt: string;
     cartNote: string;
   };
@@ -430,7 +429,6 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         'Мы согласуем с вами состав, количество и итоговую сумму.',
         'Отсканируйте QR-код в приложении банка и оплатите согласованную сумму.',
       ],
-      recipient: 'Получатель: Касиет С. · Demir Bank',
       qrAlt: 'QR-код для оплаты заказа DAAM HOUSE через Demir Bank',
       cartNote: 'Оплата по QR-коду после согласования заказа с менеджером.',
     },
@@ -681,7 +679,6 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         'Курамын, санын жана жалпы суммасын сиз менен макулдашабыз.',
         'Банк тиркемесинде QR-кодду сканерлеп, макулдашылган сумманы төлөңүз.',
       ],
-      recipient: 'Алуучу: Касиет С. · Demir Bank',
       qrAlt: 'DAAM HOUSE буюртмасын Demir Bank аркылуу төлөө үчүн QR-код',
       cartNote: 'Буюртма менеджер менен макулдашылгандан кийин QR-код аркылуу төлөнөт.',
     },
