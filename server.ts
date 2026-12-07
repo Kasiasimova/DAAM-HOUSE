@@ -163,9 +163,9 @@ async function generateChatReplyWithRetry(
     delayMs: number;
     timeoutMs: number;
   }> = [
-    { model: 'gemini-3.1-flash-lite', useLowThinking: false, delayMs: 0, timeoutMs: 6500 },
-    { model: 'gemini-4-hydrogen', useLowThinking: true, delayMs: 150, timeoutMs: 11000 },
-    { model: 'gemini-3.1-flash-lite', useLowThinking: false, delayMs: 300, timeoutMs: 10000 },
+    { model: 'gemini-3.5-flash-lite', useLowThinking: false, delayMs: 0, timeoutMs: 8000 },
+    { model: 'gemini-3.1-flash-lite', useLowThinking: false, delayMs: 200, timeoutMs: 8000 },
+    { model: 'gemini-3.6-flash', useLowThinking: false, delayMs: 400, timeoutMs: 10000 },
   ];
 
   let lastError: unknown = null;
@@ -197,7 +197,8 @@ async function generateChatReplyWithRetry(
       const isTimeout =
         err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError');
       const status = isTimeout ? 504 : extractErrorStatus(err);
-      if (!isTransientStatus(status)) {
+      // 404 — модель недоступна для этого ключа: пробуем следующую модель.
+      if (!isTransientStatus(status) && status !== 404) {
         throw err;
       }
       console.warn(
