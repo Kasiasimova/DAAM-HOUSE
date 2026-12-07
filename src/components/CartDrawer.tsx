@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { ArrowRight, CreditCard, MessageCircle, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
+import { useEffect } from 'react';
+import { ArrowRight, MessageCircle, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { formatSom, getLocalizedFormatLabel, getLocalizedItemName } from '../data/menu';
 import { Language, TRANSLATIONS } from '../i18n/translations';
 import { CartItem } from '../types';
@@ -29,8 +29,6 @@ export function CartDrawer({
   onTransferToForm,
 }: CartDrawerProps) {
   const t = TRANSLATIONS[lang].cart;
-  const [paying, setPaying] = useState(false);
-  const [payError, setPayError] = useState<string | null>(null);
   const modalT = TRANSLATIONS[lang].modal;
 
   useEffect(() => {
@@ -51,29 +49,7 @@ export function CartDrawer({
   );
   const hasUnpricedItems = items.some((item) => item.unitPrice === null);
 
-  const handlePayCard = async () => {
-    setPaying(true);
-    setPayError(null);
-    try {
-      const res = await fetch('/api/checkout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          lang,
-          items: items.map((i) => ({ id: i.id, formatLabel: i.formatLabel, quantity: i.quantity })),
-        }),
-      });
-      const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
-      if (res.ok && data.url) {
-        window.location.href = data.url;
-        return;
-      }
-      setPayError(data.error ?? t.payCardOnlyPriced);
-    } catch {
-      setPayError(t.payCardOnlyPriced);
-    }
-    setPaying(false);
-  };
+
 
   const getLocalizedName = (item: CartItem) =>
     getLocalizedItemName(item.id, item.name, lang);
@@ -229,23 +205,9 @@ export function CartDrawer({
               </p>
             )}
 
-            <button
-              type="button"
-              onClick={handlePayCard}
-              disabled={paying || hasUnpricedItems}
-              className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-[#C9A45C] px-5 text-sm font-semibold text-[#123C2D] transition-colors hover:bg-[#B8934B] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <CreditCard className="h-4 w-4" />
-              <span>{paying ? t.payCardLoading : t.payCardBtn}</span>
-            </button>
             <p className="text-[11px] leading-relaxed text-[#56615B]">
-              {hasUnpricedItems ? t.payCardOnlyPriced : t.payCardTestNote}
+              {TRANSLATIONS[lang].payment.cartNote}
             </p>
-            {payError && (
-              <p role="alert" className="text-xs leading-relaxed text-[#A63D2F]">
-                {payError}
-              </p>
-            )}
 
             <button
               type="button"

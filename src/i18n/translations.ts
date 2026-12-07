@@ -172,6 +172,13 @@ export interface Translations {
     mobileBarCount: (count: number) => string;
     mobileBarAction: string;
   };
+  payment: {
+    title: string;
+    steps: string[];
+    recipient: string;
+    qrAlt: string;
+    cartNote: string;
+  };
   orderMessage: {
     greeting: string;
     priceOnRequest: string;
@@ -416,6 +423,17 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       mobileBarCount: (count) => `В заказе: ${count}`,
       mobileBarAction: 'Оформить',
     },
+    payment: {
+      title: 'Оплата по QR-коду',
+      steps: [
+        'Оформите заказ через сайт или WhatsApp.',
+        'Мы согласуем с вами состав, количество и итоговую сумму.',
+        'Отсканируйте QR-код в приложении банка и оплатите согласованную сумму.',
+      ],
+      recipient: 'Получатель: Касиет С. · Demir Bank',
+      qrAlt: 'QR-код для оплаты заказа DAAM HOUSE через Demir Bank',
+      cartNote: 'Оплата по QR-коду после согласования заказа с менеджером.',
+    },
     orderMessage: {
       greeting: 'Здравствуйте! Хочу оформить заказ:',
       priceOnRequest: 'цена по запросу',
@@ -655,6 +673,17 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       paymentCancel: 'Төлөм жокко чыгарылды. Себетти кайра чогултуп же буюртманы WhatsApp аркылуу жөнөтсөңүз болот.',
       mobileBarCount: (count) => `Буюртмада: ${count}`,
       mobileBarAction: 'Тариздөө',
+    },
+    payment: {
+      title: 'QR-код аркылуу төлөө',
+      steps: [
+        'Буюртманы сайт же WhatsApp аркылуу жөнөтүңүз.',
+        'Курамын, санын жана жалпы суммасын сиз менен макулдашабыз.',
+        'Банк тиркемесинде QR-кодду сканерлеп, макулдашылган сумманы төлөңүз.',
+      ],
+      recipient: 'Алуучу: Касиет С. · Demir Bank',
+      qrAlt: 'DAAM HOUSE буюртмасын Demir Bank аркылуу төлөө үчүн QR-код',
+      cartNote: 'Буюртма менеджер менен макулдашылгандан кийин QR-код аркылуу төлөнөт.',
     },
     orderMessage: {
       greeting: 'Саламатсызбы! Буюртма бергим келет:',

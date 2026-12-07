@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { CartDrawer } from './components/CartDrawer';
+import { PaymentQrCard } from './components/PaymentQrCard';
 import { ChatBotsWidget } from './components/ChatBotsWidget';
 import { DishDetailModal } from './components/DishDetailModal';
 import { ProcessVideoPlayer } from './components/ProcessVideoPlayer';
@@ -1063,6 +1064,8 @@ export default function App() {
                   </div>
                 </dl>
 
+                <PaymentQrCard lang={lang} />
+
                 {/* Официальный QR WhatsApp Business */}
                 <div className="flex flex-col items-start gap-5 rounded-2xl border border-[#123C2D]/12 bg-white p-5 sm:flex-row sm:items-center">
                   <div className="h-36 w-36 shrink-0 overflow-hidden rounded-xl border border-[#123C2D]/10 bg-[#121716] p-1">
@@ -1306,6 +1309,8 @@ export default function App() {
                           {t.form.newLeadBtn}
                         </button>
                       </div>
+
+                      <PaymentQrCard lang={lang} className="mt-5" />
                     </div>
                   ) : (
                     <form onSubmit={handleLeadSubmit} noValidate className="mt-6 space-y-5">
