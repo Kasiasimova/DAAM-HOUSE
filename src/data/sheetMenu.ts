@@ -121,12 +121,12 @@ const KY: Record<string, string> = {
 
 const ing = (ru: string[]) => ({ ru, ky: ru.map((x) => KY[x] ?? x) });
 
-const SALAD_FORMATS = (prices?: [number, number, number]): FormatOption[] => [
+const SALAD_FORMATS = (prices?: [number, number]): FormatOption[] => [
   { label: '1 кг', weight: '1 кг', price: prices?.[0] ?? null, priceNote: prices ? undefined : PRICE_ON_REQUEST },
   { label: '0,5 кг', weight: '0,5 кг', price: prices?.[1] ?? null, priceNote: prices ? undefined : PRICE_ON_REQUEST },
 ];
 
-const PIECE_FORMATS = (pcs: [string, string, string], prices?: [number, number, number]): FormatOption[] => [
+const PIECE_FORMATS = (pcs: [string, string, string], prices?: [number, number]): FormatOption[] => [
   { label: `1 кг · ${pcs[0]}`, labelKy: `1 кг · ${pcs[0].replace('шт', 'даана')}`, weight: '1 кг', price: prices?.[0] ?? null, priceNote: prices ? undefined : PRICE_ON_REQUEST },
   { label: `0,5 кг · ${pcs[1]}`, labelKy: `0,5 кг · ${pcs[1].replace('шт', 'даана')}`, weight: '0,5 кг', price: prices?.[1] ?? null, priceNote: prices ? undefined : PRICE_ON_REQUEST },
 ];
@@ -172,7 +172,7 @@ export const SHEET_SALADS: DishItem[] = [
       ky: 'Бөдөнө жумурткасы, черри, тоголок моцарелла, руккола, маслина жана кедр жаңгагы, лимон кошулган зайтун майы менен.',
     },
     ['Перепелиные яйца', 'Помидоры черри', 'Моцарелла шариками', 'Руккола', 'Кедровые орехи', 'Маслины', 'Оливковое масло', 'Лимонный сок'],
-    SALAD_FORMATS(),
+    SALAD_FORMATS([1500, 750]),
     { image: '/assets/daam/salat-milye-kroshki.jpg' },
   ),
 ];
@@ -188,7 +188,7 @@ export const SNACK_ITEMS: DishItem[] = [
       ky: 'Помидор, сарымсак жана көк чөп кошулган кабачок рулеттери.',
     },
     ['Кабачки', 'Помидоры', 'Чеснок', 'Укроп и листья салата'],
-    PIECE_FORMATS(['30 шт', '15 шт', '6 шт']),
+    PIECE_FORMATS(['30 шт', '15 шт', '6 шт'], [1200, 600]),
     { image: '/assets/daam/snack-kabachkovye-rulety.jpg' },
   ),
   item(
@@ -200,7 +200,7 @@ export const SNACK_ITEMS: DishItem[] = [
       ky: 'Тоок эти, жумуртка жана сырдан жасалган, сабиз менен капталган мандарин сымал тоголоктор.',
     },
     ['Куриное филе', 'Яйцо', 'Твёрдый сыр', 'Морковь', 'Майонез', 'Чёрный перец'],
-    PIECE_FORMATS(['30 шт', '15 шт', '6 шт']),
+    PIECE_FORMATS(['30 шт', '15 шт', '6 шт'], [1200, 600]),
     { image: '/assets/daam/snack-mandarinka.jpg' },
   ),
   item(
@@ -212,7 +212,7 @@ export const SNACK_ITEMS: DishItem[] = [
       ky: 'Жумуртка жана эритилген сыр кошулган жашылча рулеттери, салат жалбырагында.',
     },
     ['Картофель', 'Морковь', 'Яйцо', 'Плавленый сыр', 'Зелёный горошек', 'Листья салата', 'Апельсин'],
-    ON_ORDER,
+    [{ label: '1 кг', weight: '1 кг', price: 1200 }],
     { image: '/assets/daam/snack-rulety-apelsin.jpg' },
   ),
   item(
@@ -224,7 +224,7 @@ export const SNACK_ITEMS: DishItem[] = [
       ky: 'Шпинат, сабиз жана кызылча кошулган камырдан жасалган түстүү рулеттер: быштак сыры, сёмга жана сельдь менен.',
     },
     ['Шпинат', 'Творожный сыр', 'Яйцо', 'Мука', 'Сёмга', 'Морковь', 'Свёкла', 'Сельдь'],
-    ON_ORDER,
+    [{ label: '1 кг', weight: '1 кг', price: 1200 }],
     { image: '/assets/daam/snack-cvetnye-rulety.jpg' },
   ),
   item(
@@ -236,7 +236,7 @@ export const SNACK_ITEMS: DishItem[] = [
       ky: 'Майрамдык торт түрүндөгү «шуба»: сельдь, жашылчалар, жумуртка жана кызыл пияз.',
     },
     ['Сельдь', 'Картофель', 'Морковь', 'Свёкла', 'Яйцо', 'Красный лук', 'Майонез'],
-    SALAD_FORMATS([1500, 800, 370]),
+    SALAD_FORMATS([1500, 750]),
     { image: '/assets/daam/snack-tort-pod-shuboy.jpg' },
   ),
   item(
@@ -248,7 +248,7 @@ export const SNACK_ITEMS: DishItem[] = [
       ky: 'Тоок эти, жумуртка, жаңы бадыраң жана сыр кошулган жеңил катмарлуу торт-салат.',
     },
     ['Куриное филе', 'Яйцо', 'Картофель', 'Свежий огурец', 'Репчатый лук', 'Твёрдый сыр', 'Майонез'],
-    SALAD_FORMATS(),
+    SALAD_FORMATS([1500, 750]),
     { image: '/assets/daam/snack-tort-nezhnost.jpg' },
   ),
 ];
