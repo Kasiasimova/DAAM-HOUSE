@@ -10,6 +10,7 @@ export const CATEGORY_LABELS: Record<MenuSectionTab, LocalizedText> = {
   snacks: { ru: 'Закуски и рулеты', ky: 'Закускалар жана рулеттер' },
   hot: { ru: 'Горячее', ky: 'Ысык тамактар' },
   bakery: { ru: 'Выпечка', ky: 'Бышырмалар' },
+  boards: { ru: 'Сеты', ky: 'Сеттер' },
   pizza: { ru: 'Пицца', ky: 'Пицца' },
   drinks: { ru: 'Замороженные фруктовые чаи', ky: 'Тоңдурулган жемиш чайлары' },
 };
@@ -105,6 +106,7 @@ const KY: Record<string, string> = {
   'Куриные крылышки': 'Тоок канаттары',
   'Говядина и лук': 'Уй эти жана пияз',
   'Тыква': 'Ашкабак',
+  'Сыр': 'Сыр',
   'Курица': 'Тоок эти',
   'Малина': 'Малина',
   'Облепиха': 'Чычырканак',
@@ -117,18 +119,36 @@ const KY: Record<string, string> = {
   'Клюква': 'Клюква',
   'Сухофрукты': 'Кургатылган жемиштер',
   'Каркаде': 'Каркаде',
+  'Сыр моцарелла': 'Моцарелла сыры',
+  'Сыр пармезан': 'Пармезан сыры',
+  'Сыр гауда': 'Гауда сыры',
+  'Сыр дорблю': 'Дорблю сыры',
+  'Сыр чечил': 'Чечил сыры',
+  'Грецкие орехи': 'Грек жаңгагы',
+  'Виноград': 'Жүзүм',
+  'Оливки': 'Зайтун',
+  'Крекеры или хлебные палочки': 'Крекер же нан таякчалары',
+  'Мандарины': 'Мандарин',
+  'Апельсины': 'Апельсин',
+  'Яблоки': 'Алма',
+  'Груши': 'Алмурут',
+  'Киви': 'Киви',
+  'Бананы': 'Банан',
+  'Грейпфрут': 'Грейпфрут',
 };
 
 const ing = (ru: string[]) => ({ ru, ky: ru.map((x) => KY[x] ?? x) });
 
-const SALAD_FORMATS = (prices?: [number, number]): FormatOption[] => [
-  { label: '1 кг', weight: '1 кг', price: prices?.[0] ?? null, priceNote: prices ? undefined : PRICE_ON_REQUEST },
-  { label: '0,5 кг', weight: '0,5 кг', price: prices?.[1] ?? null, priceNote: prices ? undefined : PRICE_ON_REQUEST },
+const note = (price: number | null | undefined) => (price == null ? PRICE_ON_REQUEST : undefined);
+
+const SALAD_FORMATS = (prices?: [number | null, number | null]): FormatOption[] => [
+  { label: '1 кг', weight: '1 кг', price: prices?.[0] ?? null, priceNote: note(prices?.[0]) },
+  { label: '0,5 кг', weight: '0,5 кг', price: prices?.[1] ?? null, priceNote: note(prices?.[1]) },
 ];
 
-const PIECE_FORMATS = (pcs: [string, string, string], prices?: [number, number]): FormatOption[] => [
-  { label: `1 кг · ${pcs[0]}`, labelKy: `1 кг · ${pcs[0].replace('шт', 'даана')}`, weight: '1 кг', price: prices?.[0] ?? null, priceNote: prices ? undefined : PRICE_ON_REQUEST },
-  { label: `0,5 кг · ${pcs[1]}`, labelKy: `0,5 кг · ${pcs[1].replace('шт', 'даана')}`, weight: '0,5 кг', price: prices?.[1] ?? null, priceNote: prices ? undefined : PRICE_ON_REQUEST },
+const PIECE_FORMATS = (pcs: [string, string, string], prices?: [number | null, number | null]): FormatOption[] => [
+  { label: `1 кг · ${pcs[0]}`, labelKy: `1 кг · ${pcs[0].replace('шт', 'даана')}`, weight: '1 кг', price: prices?.[0] ?? null, priceNote: note(prices?.[0]) },
+  { label: `0,5 кг · ${pcs[1]}`, labelKy: `0,5 кг · ${pcs[1].replace('шт', 'даана')}`, weight: '0,5 кг', price: prices?.[1] ?? null, priceNote: note(prices?.[1]) },
 ];
 
 const ON_ORDER: FormatOption[] = [
@@ -172,7 +192,7 @@ export const SHEET_SALADS: DishItem[] = [
       ky: 'Бөдөнө жумурткасы, черри, тоголок моцарелла, руккола, маслина жана кедр жаңгагы, лимон кошулган зайтун майы менен.',
     },
     ['Перепелиные яйца', 'Помидоры черри', 'Моцарелла шариками', 'Руккола', 'Кедровые орехи', 'Маслины', 'Оливковое масло', 'Лимонный сок'],
-    SALAD_FORMATS([1500, 750]),
+    SALAD_FORMATS([1450, 750]),
     { image: '/assets/daam/salat-milye-kroshki.jpg' },
   ),
 ];
@@ -188,7 +208,7 @@ export const SNACK_ITEMS: DishItem[] = [
       ky: 'Помидор, сарымсак жана көк чөп кошулган кабачок рулеттери.',
     },
     ['Кабачки', 'Помидоры', 'Чеснок', 'Укроп и листья салата'],
-    PIECE_FORMATS(['30 шт', '15 шт', '6 шт'], [1200, 600]),
+    PIECE_FORMATS(['30 шт', '15 шт', '6 шт'], [1500, null]),
     { image: '/assets/daam/snack-kabachkovye-rulety.jpg' },
   ),
   item(
@@ -200,7 +220,7 @@ export const SNACK_ITEMS: DishItem[] = [
       ky: 'Тоок эти, жумуртка жана сырдан жасалган, сабиз менен капталган мандарин сымал тоголоктор.',
     },
     ['Куриное филе', 'Яйцо', 'Твёрдый сыр', 'Морковь', 'Майонез', 'Чёрный перец'],
-    PIECE_FORMATS(['30 шт', '15 шт', '6 шт'], [1200, 600]),
+    PIECE_FORMATS(['30 шт', '15 шт', '6 шт'], [1500, null]),
     { image: '/assets/daam/snack-mandarinka.jpg' },
   ),
   item(
@@ -212,7 +232,7 @@ export const SNACK_ITEMS: DishItem[] = [
       ky: 'Жумуртка жана эритилген сыр кошулган жашылча рулеттери, салат жалбырагында.',
     },
     ['Картофель', 'Морковь', 'Яйцо', 'Плавленый сыр', 'Зелёный горошек', 'Листья салата', 'Апельсин'],
-    [{ label: '1 кг', weight: '1 кг', price: 1200 }],
+    [{ label: '1 кг', weight: '1 кг', price: 1500 }],
     { image: '/assets/daam/snack-rulety-apelsin.jpg' },
   ),
   item(
@@ -224,7 +244,7 @@ export const SNACK_ITEMS: DishItem[] = [
       ky: 'Шпинат, сабиз жана кызылча кошулган камырдан жасалган түстүү рулеттер: быштак сыры, сёмга жана сельдь менен.',
     },
     ['Шпинат', 'Творожный сыр', 'Яйцо', 'Мука', 'Сёмга', 'Морковь', 'Свёкла', 'Сельдь'],
-    [{ label: '1 кг', weight: '1 кг', price: 1200 }],
+    [{ label: '1 кг', weight: '1 кг', price: 1500 }],
     { image: '/assets/daam/snack-cvetnye-rulety.jpg' },
   ),
   item(
@@ -261,7 +281,7 @@ export const HOT_ITEMS: DishItem[] = [
     { ru: 'Запечённая куриная голень', ky: 'Бышырылган тоок шыйрагы' },
     { ru: 'Сочные голени, запечённые в духовке.', ky: 'Мешке бышырылган ширелүү тоок шыйрактары.' },
     ['Куриная голень'],
-    PIECE_FORMATS(['12 шт', '6 шт', '3 шт']),
+    PIECE_FORMATS(['12 шт', '6 шт', '3 шт'], [1500, null]),
     { image: '/assets/daam/hot-golen.jpg' },
   ),
   item(
@@ -270,7 +290,7 @@ export const HOT_ITEMS: DishItem[] = [
     { ru: 'Запечённые куриные крылышки', ky: 'Бышырылган тоок канаттары' },
     { ru: 'Крылышки, запечённые до румяной корочки.', ky: 'Кызарганча бышырылган тоок канаттары.' },
     ['Куриные крылышки'],
-    SALAD_FORMATS(),
+    SALAD_FORMATS([1000, null]),
     { image: '/assets/daam/hot-krylyshki.jpg' },
   ),
 ];
@@ -283,7 +303,7 @@ export const SHEET_BAKERY: DishItem[] = [
     { ru: 'Обычный боорсок', ky: 'Жөнөкөй боорсок' },
     { ru: 'Классический домашний боорсок к чаю и праздничному столу.', ky: 'Чайга жана майрамдык дасторконго салттуу үй боорсогу.' },
     [],
-    ON_ORDER,
+    [{ label: '1 кг', weight: '1 кг', price: 300 }],
     { image: '/assets/daam/bakery-boorsok.jpg' },
   ),
   item(
@@ -292,26 +312,22 @@ export const SHEET_BAKERY: DishItem[] = [
     { ru: 'Боорсок с тыквой', ky: 'Ашкабак кошулган боорсок' },
     { ru: 'Мягкий боорсок на тыквенном тесте.', ky: 'Ашкабак кошулган камырдан жумшак боорсок.' },
     ['Тыква'],
-    ON_ORDER,
+    [{ label: '1 кг', weight: '1 кг', price: 350 }],
     { image: '/assets/daam/bakery-boorsok-tykva.jpg' },
   ),
   item(
     'bakery',
-    'bakery-samsy-govyadina',
-    { ru: 'Самсы с говядиной', ky: 'Уй эти кошулган самсы' },
-    { ru: 'Румяные самсы с сочной говядиной и луком.', ky: 'Ширелүү уй эти жана пияз кошулган самсы.' },
-    ['Говядина и лук'],
-    ON_ORDER,
+    'bakery-samsa',
+    { ru: 'Слоёная самса', ky: 'Катмарлуу самса' },
+    { ru: 'Хрустящее слоёное тесто, печём в день доставки. Цена за штуку, начинку выбирайте любую.', ky: 'Кытырак катмарлуу камыр, жеткирүү күнү бышырабыз. Баасы бир даана үчүн, ичин каалаганыңызды тандаңыз.' },
+    ['Говядина и лук', 'Курица', 'Сыр', 'Тыква'],
+    [
+      { label: 'Мясная', labelKy: 'Эттүү', price: 100 },
+      { label: 'Куриная', labelKy: 'Тоок эттүү', price: 80 },
+      { label: 'Сырная', labelKy: 'Сырдуу', price: 100 },
+      { label: 'С тыквой', labelKy: 'Ашкабактуу', price: 80 },
+    ],
     { image: '/assets/daam/bakery-samsy-govyadina.jpg' },
-  ),
-  item(
-    'bakery',
-    'bakery-samsy-kurica',
-    { ru: 'Самсы с курицей', ky: 'Тоок эти кошулган самсы' },
-    { ru: 'Румяные самсы с сочной курицей.', ky: 'Ширелүү тоок эти кошулган самсы.' },
-    ['Курица'],
-    ON_ORDER,
-    { image: '/assets/daam/bakery-samsy-kurica.jpg' },
   ),
   item(
     'bakery',
@@ -328,7 +344,7 @@ export const SHEET_BAKERY: DishItem[] = [
     { ru: 'Каттама', ky: 'Каттама' },
     { ru: 'Слоёные лепёшки каттама к чаю и праздничному столу.', ky: 'Чайга жана майрамдык дасторконго катмарлуу каттама.' },
     [],
-    ON_ORDER,
+    [{ label: '1 шт', labelKy: '1 даана', price: 180 }],
     { image: '/assets/daam/bakery-kattama.jpg' },
   ),
 ];
@@ -376,7 +392,7 @@ const tea = (id: string, ru: string, ky: string, ingredients: string[]) =>
     { ru, ky },
     { ru: ingredients.join(', ') + '.', ky: ing(ingredients).ky.join(', ') + '.' },
     ingredients,
-    ON_ORDER,
+    [{ label: '1 шт', labelKy: '1 даана', price: 50 }],
     { image: `/assets/daam/tea-${id}.jpg` },
   );
 
@@ -392,3 +408,33 @@ export const DRINK_ITEMS: DishItem[] = [
 ];
 
 export const PIZZA_ITEMS: DishItem[] = [];
+
+// ── Сеты ──
+export const BOARD_ITEMS: DishItem[] = [
+  item(
+    'boards',
+    'board-syrnyi',
+    { ru: 'Сырный сет', ky: 'Сыр сети' },
+    { ru: 'Шесть видов сыра с мёдом, орехами, виноградом и крекерами — красивая подача к праздничному столу.', ky: 'Бал, жаңгак, жүзүм жана крекер менен алты түрдүү сыр — майрамдык дасторконго кооз берилиш.' },
+    ['Сыр моцарелла', 'Сыр пармезан', 'Сыр гауда', 'Сыр дорблю', 'Сыр фета', 'Сыр чечил', 'Мёд', 'Грецкие орехи', 'Виноград', 'Оливки', 'Крекеры или хлебные палочки'],
+    [
+      { label: 'S', price: 1500 },
+      { label: 'M', price: 2500 },
+      { label: 'L', price: 4500 },
+    ],
+    { image: '/assets/daam/set-syrnyi.jpg', cropMode: 'full' },
+  ),
+  item(
+    'boards',
+    'board-frukty-ng',
+    { ru: 'Фрукты на новогодний стол', ky: 'Жаңы жылдык дасторконго жемиштер' },
+    { ru: 'Десять видов фруктов целиком в корзине. Нарезать и разложить можно как вам удобно.', ky: 'Себеттеги он түрдүү бүтүн жемиш. Каалагандай кесип, тизип койсоңуз болот.' },
+    ['Мандарины', 'Апельсины', 'Яблоки', 'Груши', 'Виноград', 'Киви', 'Бананы', 'Ананас', 'Грейпфрут', 'Лимон'],
+    [
+      { label: 'S — по 0,5 кг', labelKy: 'S — 0,5 кгдан', price: 1500 },
+      { label: 'M — по 1 кг', labelKy: 'M — 1 кгдан', price: 2500 },
+      { label: 'L — по 3 кг', labelKy: 'L — 3 кгдан', price: 10000 },
+    ],
+    { image: '/assets/daam/set-frukty.jpg', cropMode: 'full' },
+  ),
+];

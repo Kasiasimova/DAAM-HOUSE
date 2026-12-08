@@ -45,8 +45,8 @@ export interface Translations {
     detailsAria: (name: string) => string;
     decreaseQtyAria: (name: string) => string;
     increaseQtyAria: (name: string) => string;
-    groupTitles: Record<'salads' | 'snacks' | 'hot' | 'bakery' | 'pizza' | 'drinks', string>;
-    groupNotes: Record<'salads' | 'snacks' | 'hot' | 'bakery' | 'pizza' | 'drinks', string>;
+    groupTitles: Record<'salads' | 'snacks' | 'hot' | 'bakery' | 'boards' | 'pizza' | 'drinks', string>;
+    groupNotes: Record<'salads' | 'snacks' | 'hot' | 'bakery' | 'boards' | 'pizza' | 'drinks', string>;
     photoSoon: string;
     servingAlt: string;
     servingCaption: string;
@@ -246,6 +246,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         snacks: 'Закуски и рулеты',
         hot: 'Горячее',
         bakery: 'Выпечка',
+        boards: 'Сеты',
         pizza: 'Пицца',
         drinks: 'Замороженные фруктовые чаи',
       },
@@ -253,9 +254,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         salads: '1 кг, 0,5 кг · в прозрачном контейнере, соус отдельно',
         snacks: 'Рулетики, торты-салаты и закуски к праздничному столу',
         hot: 'Запекаем в день доставки',
-        bakery: 'Печём под заказ · цена по запросу',
+        bakery: 'Печём под заказ',
+        boards: 'Сырные и фруктовые сеты · размеры S / M / L',
         pizza: '30 см и 40 см · цена по запросу',
-        drinks: 'Готовим под заказ · цена по запросу',
+        drinks: 'Готовим под заказ · цена за 1 шт',
       },
       photoSoon: 'Фото скоро',
       servingAlt: 'Подача салатов DAAM HOUSE по 1 кг',
@@ -501,6 +503,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         snacks: 'Закускалар жана рулеттер',
         hot: 'Ысык тамактар',
         bakery: 'Бышырмалар',
+        boards: 'Сеттер',
         pizza: 'Пицца',
         drinks: 'Тоңдурулган жемиш чайлары',
       },
@@ -508,9 +511,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         salads: '1 кг, 0,5 кг · тунук контейнерде, соусу өзүнчө',
         snacks: 'Майрамдык дасторконго рулеттер, торт-салаттар жана закускалар',
         hot: 'Жеткирүү күнү бышырабыз',
-        bakery: 'Буюртма менен бышырабыз · баасы суроо боюнча',
+        bakery: 'Буюртма менен бышырабыз',
+        boards: 'Сыр жана жемиш сеттери · S / M / L өлчөмдөрү',
         pizza: '30 см жана 40 см · баасы суроо боюнча',
-        drinks: 'Буюртма менен даярдайбыз · баасы суроо боюнча',
+        drinks: 'Буюртма менен даярдайбыз · баасы 1 даана үчүн',
       },
       photoSoon: 'Сүрөт жакында',
       servingAlt: 'DAAM HOUSE 1 кг салаттарынын берилиши',
