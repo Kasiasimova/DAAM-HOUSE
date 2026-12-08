@@ -331,7 +331,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       phoneLabel: 'Телефон и WhatsApp',
       instagramLabel: 'Instagram',
       hoursLabel: 'График приёма заказов',
-      hoursValue: 'с 09:00 до 18:00 · Праздничные наборы — предзаказ за 24–48 ч',
+      hoursValue: 'с 09:00 до 20:00 · Заказ минимум за 1 сутки, лучше за 2 дня',
       whatsappTitle: 'WhatsApp Business',
       whatsappDesc:
         'Отсканируйте QR-код камерой телефона или откройте чат напрямую по кнопке.',
@@ -588,7 +588,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       phoneLabel: 'Телефон жана WhatsApp',
       instagramLabel: 'Instagram',
       hoursLabel: 'Буюртма кабыл алуу убактысы',
-      hoursValue: '09:00дөн 18:00гө чейин · Майрамдык топтомдор — 24–48 саат мурун',
+      hoursValue: '09:00дөн 20:00гө чейин · Буюртма эң аз 1 сутка мурун, 2 күн мурун жакшы',
       whatsappTitle: 'WhatsApp Business',
       whatsappDesc:
         'Телефонуңуздун камерасы менен QR-кодду сканерлеңиз же баскыч аркылуу чатка дароо өтүңүз.',

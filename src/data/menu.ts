@@ -82,7 +82,7 @@ export const CONTACT_INFO = {
   whatsappUrl: 'https://wa.me/996776633233',
   instagramHandle: '@daam.housekg',
   instagramUrl: 'https://www.instagram.com/daam.housekg/',
-  workingHours: { ru: 'с 09:00 до 18:00', ky: '09:00дөн 18:00гө чейин' },
+  workingHours: { ru: 'с 09:00 до 20:00', ky: '09:00дөн 20:00гө чейин' },
 } as const;
 
 export function buildWhatsAppUrl(text?: string): string {
