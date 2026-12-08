@@ -1517,12 +1517,11 @@ export default function App() {
         open={cartOpen}
         items={cart}
         lang={lang}
-        whatsappHref={buildWhatsAppUrl(buildOrderMessage(cart, lang))}
+        orderText={buildOrderMessage(cart, lang)}
         onClose={() => setCartOpen(false)}
         onUpdateQty={updateCartQty}
         onRemove={removeCartItem}
         onClear={() => setCart([])}
-        onTransferToForm={handleTransferCartToForm}
       />
 
       {/* DAAM HOUSE Chat Bots Widget */}
