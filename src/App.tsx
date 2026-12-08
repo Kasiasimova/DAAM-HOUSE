@@ -23,6 +23,7 @@ import { ProcessVideoPlayer } from './components/ProcessVideoPlayer';
 import { ResilientImage } from './components/ResilientImage';
 import {
   BAKERY_ITEMS,
+  BOARD_ITEMS,
   SNACK_ITEMS,
   HOT_ITEMS,
   PIZZA_ITEMS,
@@ -360,6 +361,7 @@ export default function App() {
     { id: 'snacks', items: SNACK_ITEMS, note: t.menu.groupNotes.snacks },
     { id: 'hot', items: HOT_ITEMS, note: t.menu.groupNotes.hot },
     { id: 'bakery', items: BAKERY_ITEMS, note: t.menu.groupNotes.bakery },
+    { id: 'boards', items: BOARD_ITEMS, note: t.menu.groupNotes.boards },
     { id: 'pizza', items: PIZZA_ITEMS, note: t.menu.groupNotes.pizza },
     { id: 'drinks', items: DRINK_ITEMS, note: t.menu.groupNotes.drinks },
   ];
@@ -440,7 +442,7 @@ export default function App() {
           <div
             role="group"
             aria-label={t.modal.chooseFormat}
-            className="mt-3.5 flex flex-wrap gap-1.5"
+            className={`mt-4 grid gap-2 ${dish.formats.length === 2 || dish.formats.length === 4 ? 'grid-cols-2' : dish.formats.length === 1 ? 'grid-cols-1' : 'grid-cols-3'}`}
           >
             {dish.formats.map((format) => {
               const isSelected = format.label === activeFormat.label;
@@ -459,19 +461,18 @@ export default function App() {
                       [dish.id]: format.label,
                     }))
                   }
-                  className={`inline-flex min-h-[38px] items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium tabular-nums transition-colors ${
+                  className={`flex min-h-[56px] flex-col items-center justify-center rounded-xl border px-2 py-2 text-center text-sm font-medium tabular-nums transition-colors ${
                     isSelected
                       ? 'border-[#123C2D] bg-[#123C2D] text-[#FAF7F2]'
                       : 'border-[#123C2D]/18 bg-white text-[#1F2421] hover:border-[#123C2D]'
                   }`}
                 >
-                  <span>{formatLabel}</span>
+                  <span className="leading-tight">{formatLabel}</span>
                   <span
-                    className={
-                      isSelected ? 'text-[#FAF7F2]/80' : 'text-[#56615B]'
-                    }
+                    className={`mt-0.5 text-xs font-semibold ${
+                      isSelected ? 'text-[#C9A45C]' : 'text-[#123C2D]'
+                    }`}
                   >
-                    ·{' '}
                     {format.price !== null
                       ? formatSom(format.price)
                       : t.menu.priceOnRequestShort}
@@ -1516,12 +1517,11 @@ export default function App() {
         open={cartOpen}
         items={cart}
         lang={lang}
-        whatsappHref={buildWhatsAppUrl(buildOrderMessage(cart, lang))}
+        orderText={buildOrderMessage(cart, lang)}
         onClose={() => setCartOpen(false)}
         onUpdateQty={updateCartQty}
         onRemove={removeCartItem}
         onClear={() => setCart([])}
-        onTransferToForm={handleTransferCartToForm}
       />
 
       {/* DAAM HOUSE Chat Bots Widget */}

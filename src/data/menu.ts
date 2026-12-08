@@ -7,9 +7,10 @@ import {
   SHEET_BAKERY,
   PIZZA_ITEMS,
   DRINK_ITEMS,
+  BOARD_ITEMS,
 } from './sheetMenu.js';
 
-export type MenuSectionTab = 'salads' | 'snacks' | 'hot' | 'bakery' | 'pizza' | 'drinks';
+export type MenuSectionTab = 'salads' | 'snacks' | 'hot' | 'bakery' | 'boards' | 'pizza' | 'drinks';
 export type MenuFilterCategory = 'all' | 'sets' | MenuSectionTab;
 
 export interface LocalizedText {
@@ -81,7 +82,7 @@ export const CONTACT_INFO = {
   whatsappUrl: 'https://wa.me/996776633233',
   instagramHandle: '@daam.housekg',
   instagramUrl: 'https://www.instagram.com/daam.housekg/',
-  workingHours: { ru: 'с 09:00 до 18:00', ky: '09:00дөн 18:00гө чейин' },
+  workingHours: { ru: 'с 09:00 до 20:00', ky: '09:00дөн 20:00гө чейин' },
 } as const;
 
 export function buildWhatsAppUrl(text?: string): string {
@@ -135,8 +136,8 @@ const BASE_SALADS: DishItem[] = [
       ],
     },
     formats: [
-      { label: '1 кг', weight: '1 кг', price: 1500 },
-      { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
+      { label: '1 кг', weight: '1 кг', price: 1450 },
+      { label: '0,5 кг', weight: '0,5 кг', price: 750 },
     ],
     image: '/assets/daam/salat-dollar.jpg',
     cropMode: 'full',
@@ -155,8 +156,8 @@ const BASE_SALADS: DishItem[] = [
       ky: ['Эт', 'Фунчоза', 'Брокколи', 'Болгар калемпири', 'Жаңы бадыраң', 'Сабиз', 'Сарымсак'],
     },
     formats: [
-      { label: '1 кг', weight: '1 кг', price: 1500 },
-      { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
+      { label: '1 кг', weight: '1 кг', price: 1450 },
+      { label: '0,5 кг', weight: '0,5 кг', price: 750 },
     ],
     image: '/assets/daam/salat-funchoza.jpg',
     cropMode: 'full',
@@ -193,8 +194,8 @@ const BASE_SALADS: DishItem[] = [
       ],
     },
     formats: [
-      { label: '1 кг', weight: '1 кг', price: 1500 },
-      { label: '0,5 кг', weight: '0,5 кг', price: 800 },
+      { label: '1 кг', weight: '1 кг', price: 1450 },
+      { label: '0,5 кг', weight: '0,5 кг', price: 750 },
     ],
     image: '/assets/daam/salat-vinegret.jpg',
     cropMode: 'full',
@@ -229,8 +230,8 @@ const BASE_SALADS: DishItem[] = [
       ],
     },
     formats: [
-      { label: '1 кг', weight: '1 кг', price: 1200 },
-      { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
+      { label: '1 кг', weight: '1 кг', price: 1450 },
+      { label: '0,5 кг', weight: '0,5 кг', price: 750 },
     ],
     image: '/assets/daam/salat-baklazhany.jpg',
     cropMode: 'full',
@@ -263,8 +264,8 @@ const BASE_SALADS: DishItem[] = [
       ],
     },
     formats: [
-      { label: '1 кг', weight: '1 кг', price: 1200 },
-      { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
+      { label: '1 кг', weight: '1 кг', price: 1450 },
+      { label: '0,5 кг', weight: '0,5 кг', price: 750 },
     ],
     image: '/assets/daam/salat-grecheskiy.jpg',
     cropMode: 'full',
@@ -283,8 +284,8 @@ const BASE_SALADS: DishItem[] = [
       ky: ['Ышталган колбаса', 'Черри помидору', 'Жумуртка', 'Сыр', 'Салат жалбырактары жана көк чөп'],
     },
     formats: [
-      { label: '1 кг', weight: '1 кг', price: 1200 },
-      { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
+      { label: '1 кг', weight: '1 кг', price: 1450 },
+      { label: '0,5 кг', weight: '0,5 кг', price: 750 },
     ],
     image: '/assets/daam/salat-ohotnichiy.jpg',
     cropMode: 'full',
@@ -303,8 +304,8 @@ const BASE_SALADS: DishItem[] = [
       ky: ['Сельдь балыгы', 'Бышкан кызылча', 'Картошка жана сабиз', 'Пияз', 'Майонез', 'Анар ширесинен желе'],
     },
     formats: [
-      { label: '1 кг', weight: '1 кг', price: 1200 },
-      { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
+      { label: '1 кг', weight: '1 кг', price: 1450 },
+      { label: '0,5 кг', weight: '0,5 кг', price: 750 },
     ],
     image: '/assets/daam/salat-shuba.jpg',
     cropMode: 'full',
@@ -323,8 +324,8 @@ const BASE_SALADS: DishItem[] = [
       ky: ['Маринаддалган шампиньон', 'Жаңы бадыраң', 'Болгар калемпири', 'Салат жалбырагы', 'Кызыл пияз'],
     },
     formats: [
-      { label: '1 кг', weight: '1 кг', price: 1200 },
-      { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_ORDER_NOTE },
+      { label: '1 кг', weight: '1 кг', price: 1450 },
+      { label: '0,5 кг', weight: '0,5 кг', price: 750 },
     ],
     image: '/assets/daam/salat-shampinony.jpg',
     cropMode: 'full',
@@ -359,7 +360,7 @@ const BASE_SALADS: DishItem[] = [
       ],
     },
     formats: [
-      { label: '1 кг', weight: '1 кг', price: 1500 },
+      { label: '1 кг', weight: '1 кг', price: 1450 },
       { label: '0,5 кг', weight: '0,5 кг', price: 750 },
     ],
     note: {
@@ -383,7 +384,7 @@ const BASE_SALADS: DishItem[] = [
       ky: ['Картошка', 'Сабиз', 'Жумуртка', 'Жашыл буурчак', 'Туздалган бадыраң', 'Колбаса', 'Майонез'],
     },
     formats: [
-      { label: '1 кг', weight: '1 кг', price: 1500 },
+      { label: '1 кг', weight: '1 кг', price: 1450 },
       { label: '0,5 кг', weight: '0,5 кг', price: 750 },
     ],
     image: '/assets/daam/salat-olivie.jpg',
@@ -403,8 +404,8 @@ const BASE_SALADS: DishItem[] = [
       ky: ['Руккола', 'Кызылча', 'Апельсин', 'Фета сыры', 'Кунжут', 'Майлуу соус'],
     },
     formats: [
-      { label: '1 кг', weight: '1 кг', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
-      { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
+      { label: '1 кг', weight: '1 кг', price: 1450 },
+      { label: '0,5 кг', weight: '0,5 кг', price: 750 },
     ],
     image: '/assets/daam/salat-apelsinka.jpg',
     cropMode: 'full',
@@ -423,8 +424,8 @@ const BASE_SALADS: DishItem[] = [
       ky: ['Руккола', 'Черри помидору', 'Моцарелла сыры', 'Зайтун майы', 'Анар соусу'],
     },
     formats: [
-      { label: '1 кг', weight: '1 кг', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
-      { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
+      { label: '1 кг', weight: '1 кг', price: 1450 },
+      { label: '0,5 кг', weight: '0,5 кг', price: 750 },
     ],
     image: '/assets/daam/salat-rukkola.jpg',
     cropMode: 'full',
@@ -443,8 +444,8 @@ const BASE_SALADS: DishItem[] = [
       ky: ['Шпинат', 'Тунец балыгы', 'Жумуртка', 'Жүгөрү', 'Помидор', 'Фета сыры', 'Ашкабак уругу', 'Зайтун соусу'],
     },
     formats: [
-      { label: '1 кг', weight: '1 кг', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
-      { label: '0,5 кг', weight: '0,5 кг', price: null, priceNote: PRICE_ON_REQUEST_NOTE },
+      { label: '1 кг', weight: '1 кг', price: 1450 },
+      { label: '0,5 кг', weight: '0,5 кг', price: 750 },
     ],
     image: '/assets/daam/salat-shpinat-tunets.jpg',
     cropMode: 'full',
@@ -477,13 +478,14 @@ export const SALADS: DishItem[] = [...BASE_SALADS, ...SHEET_SALADS];
 // «Выпечка» (общая карточка) скрыта по просьбе владельца.
 export const BAKERY_ITEMS: DishItem[] = [...SHEET_BAKERY];
 export const HIDDEN_BAKERY = BASE_BAKERY;
-export { SNACK_ITEMS, HOT_ITEMS, PIZZA_ITEMS, DRINK_ITEMS };
+export { SNACK_ITEMS, HOT_ITEMS, PIZZA_ITEMS, DRINK_ITEMS, BOARD_ITEMS };
 
 export const ALL_DISHES: DishItem[] = [
   ...SALADS,
   ...SNACK_ITEMS,
   ...HOT_ITEMS,
   ...BAKERY_ITEMS,
+  ...BOARD_ITEMS,
   ...PIZZA_ITEMS,
   ...DRINK_ITEMS,
 ];

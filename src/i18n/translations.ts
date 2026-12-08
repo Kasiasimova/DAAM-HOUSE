@@ -45,8 +45,8 @@ export interface Translations {
     detailsAria: (name: string) => string;
     decreaseQtyAria: (name: string) => string;
     increaseQtyAria: (name: string) => string;
-    groupTitles: Record<'salads' | 'snacks' | 'hot' | 'bakery' | 'pizza' | 'drinks', string>;
-    groupNotes: Record<'salads' | 'snacks' | 'hot' | 'bakery' | 'pizza' | 'drinks', string>;
+    groupTitles: Record<'salads' | 'snacks' | 'hot' | 'bakery' | 'boards' | 'pizza' | 'drinks', string>;
+    groupNotes: Record<'salads' | 'snacks' | 'hot' | 'bakery' | 'boards' | 'pizza' | 'drinks', string>;
     photoSoon: string;
     servingAlt: string;
     servingCaption: string;
@@ -246,6 +246,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         snacks: 'Закуски и рулеты',
         hot: 'Горячее',
         bakery: 'Выпечка',
+        boards: 'Сеты',
         pizza: 'Пицца',
         drinks: 'Замороженные фруктовые чаи',
       },
@@ -253,9 +254,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         salads: '1 кг, 0,5 кг · в прозрачном контейнере, соус отдельно',
         snacks: 'Рулетики, торты-салаты и закуски к праздничному столу',
         hot: 'Запекаем в день доставки',
-        bakery: 'Печём под заказ · цена по запросу',
+        bakery: 'Печём под заказ',
+        boards: 'Сырные и фруктовые сеты · размеры S / M / L',
         pizza: '30 см и 40 см · цена по запросу',
-        drinks: 'Готовим под заказ · цена по запросу',
+        drinks: 'Готовим под заказ · чай 50 сом за 1 шт',
       },
       photoSoon: 'Фото скоро',
       servingAlt: 'Подача салатов DAAM HOUSE по 1 кг',
@@ -329,7 +331,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       phoneLabel: 'Телефон и WhatsApp',
       instagramLabel: 'Instagram',
       hoursLabel: 'График приёма заказов',
-      hoursValue: 'с 09:00 до 18:00 · Праздничные наборы — предзаказ за 24–48 ч',
+      hoursValue: 'с 09:00 до 20:00 · Заказ минимум за 1 сутки, лучше за 2 дня',
       whatsappTitle: 'WhatsApp Business',
       whatsappDesc:
         'Отсканируйте QR-код камерой телефона или откройте чат напрямую по кнопке.',
@@ -401,7 +403,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       countSubtitle: (count) => `Выбрано позиций: ${count}`,
       emptyTitle: 'Выберите блюда для стола',
       emptyDesc:
-        'Добавьте салаты по 1 кг, выпечку, самсы, бурсоки, фруктовые чаи или праздничный набор — затем мы перенесём список прямо в форму заявки.',
+        'Добавьте салаты по 1 кг, выпечку, самсы, бурсоки, фруктовые чаи или праздничный набор, затем укажите дату, время и отправьте заказ в WhatsApp.',
       goToMenuBtn: 'Перейти к меню',
       removeAria: (name) => `Удалить ${name}`,
       byCalculation: 'По расчёту',
@@ -425,9 +427,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     payment: {
       title: 'Оплата по QR-коду',
       steps: [
-        'Оформите заказ через сайт или WhatsApp.',
+        'Соберите заказ на сайте, укажите дату и время и отправьте его в WhatsApp.',
         'Мы согласуем с вами состав, количество и итоговую сумму.',
-        'Отсканируйте QR-код в приложении банка и оплатите согласованную сумму.',
+        'Отсканируйте QR-код в приложении банка, оплатите согласованную сумму и пришлите чек в WhatsApp.',
       ],
       qrAlt: 'QR-код для оплаты заказа DAAM HOUSE через Demir Bank',
       cartNote: 'Оплата по QR-коду после согласования заказа с менеджером.',
@@ -501,6 +503,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         snacks: 'Закускалар жана рулеттер',
         hot: 'Ысык тамактар',
         bakery: 'Бышырмалар',
+        boards: 'Сеттер',
         pizza: 'Пицца',
         drinks: 'Тоңдурулган жемиш чайлары',
       },
@@ -508,9 +511,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         salads: '1 кг, 0,5 кг · тунук контейнерде, соусу өзүнчө',
         snacks: 'Майрамдык дасторконго рулеттер, торт-салаттар жана закускалар',
         hot: 'Жеткирүү күнү бышырабыз',
-        bakery: 'Буюртма менен бышырабыз · баасы суроо боюнча',
+        bakery: 'Буюртма менен бышырабыз',
+        boards: 'Сыр жана жемиш сеттери · S / M / L өлчөмдөрү',
         pizza: '30 см жана 40 см · баасы суроо боюнча',
-        drinks: 'Буюртма менен даярдайбыз · баасы суроо боюнча',
+        drinks: 'Буюртма менен даярдайбыз · чай 1 даана 50 сом',
       },
       photoSoon: 'Сүрөт жакында',
       servingAlt: 'DAAM HOUSE 1 кг салаттарынын берилиши',
@@ -584,7 +588,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       phoneLabel: 'Телефон жана WhatsApp',
       instagramLabel: 'Instagram',
       hoursLabel: 'Буюртма кабыл алуу убактысы',
-      hoursValue: '09:00дөн 18:00гө чейин · Майрамдык топтомдор — 24–48 саат мурун',
+      hoursValue: '09:00дөн 20:00гө чейин · Буюртма эң аз 1 сутка мурун, 2 күн мурун жакшы',
       whatsappTitle: 'WhatsApp Business',
       whatsappDesc:
         'Телефонуңуздун камерасы менен QR-кодду сканерлеңиз же баскыч аркылуу чатка дароо өтүңүз.',
@@ -650,7 +654,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       countSubtitle: (count) => `Тандалган позициялар: ${count}`,
       emptyTitle: 'Дасторкон үчүн тамактарды тандаңыз',
       emptyDesc:
-        '1 кг салаттарды, бышырма, самсы, боорсок, фруктовые чаи же майрамдык топтомду кошуңуз — андан кийин тизмени өтүнмө формасына же WhatsApp’ка өткөрүп беребиз.',
+        '1 кг салаттарды, бышырма, самсы, боорсок, жемиш чайларын же майрамдык топтомду кошуңуз, андан кийин күнүн, убактысын көрсөтүп, буюртманы WhatsApp’ка жөнөтүңүз.',
       goToMenuBtn: 'Менюга өтүү',
       removeAria: (name) => `${name} өчүрүү`,
       byCalculation: 'Эсептөө боюнча',
