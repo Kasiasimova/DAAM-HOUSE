@@ -384,7 +384,7 @@ export default function App() {
         finalMessage = `${cartSummary}\n\n${t.orderMessage.clientNoteLabel} ${trimmedMessage}`;
       }
     }
-    finalMessage = `${finalMessage}\n\n${formatOrderDetails(orderDetails, lang).join('\n')}`;
+    finalMessage = `${finalMessage}\n\n${formatOrderDetails(orderDetails, lang).join('\n')}${cart.length > 0 && cart.every((i) => i.unitPrice !== null) ? `\n\n${t.done.paidLine}` : ''}`;
 
     setFormError(null);
     const submission: LeadSubmission = {
@@ -402,11 +402,7 @@ export default function App() {
     setSubmittedLead(submission);
     markOrderSent();
 
-    // Пробуем сразу открыть WhatsApp с готовым заказом. Если браузер не дал — на экране есть кнопка.
-    const win = window.open(buildLeadWhatsAppUrl(submission), '_blank');
-    if (win) win.opener = null;
-
-    // Показываем шаги «WhatsApp → QR-код → чек» сразу на месте формы.
+    // Показываем шаги «оплата по QR → заказ и чек в WhatsApp» сразу на месте формы.
     setTimeout(() => {
       document.getElementById('order-done')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 50);
@@ -1250,22 +1246,8 @@ export default function App() {
                         )}
                       </div>
 
-                      <div className="rounded-xl border border-[#123C2D]/15 bg-[#FAF7F2] p-5">
-                        <p className="text-sm font-semibold text-[#123C2D]">{t.done.step1Title}</p>
-                        <p className="mt-1 text-sm text-[#56615B]">{t.done.step1Text}</p>
-                        <a
-                          href={buildLeadWhatsAppUrl(submittedLead)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="mt-3 flex min-h-[50px] items-center justify-center gap-2 rounded-lg bg-[#1F8A4C] px-5 text-base font-semibold text-white transition-colors hover:bg-[#18703D]"
-                        >
-                          <MessageCircle className="h-5 w-5" />
-                          <span>{t.done.step1Btn}</span>
-                        </a>
-                      </div>
-
                       <div className="rounded-xl border border-[#123C2D]/15 bg-white p-5">
-                        <p className="text-sm font-semibold text-[#123C2D]">{t.done.step2Title}</p>
+                        <p className="text-sm font-semibold text-[#123C2D]">{t.done.payTitle}</p>
                         <div className="mt-3 flex flex-col items-center gap-4 sm:flex-row sm:items-start">
                           <img
                             src="/assets/daam/qr-demir-bank.png"
@@ -1280,17 +1262,17 @@ export default function App() {
                         </div>
                       </div>
 
-                      <div className="rounded-xl border border-[#C9A45C]/50 bg-[#FBF5E8] p-5">
-                        <p className="text-sm font-semibold text-[#123C2D]">{t.done.step3Title}</p>
-                        <p className="mt-1 text-sm text-[#56615B]">{t.done.step3Text}</p>
+                      <div className="rounded-xl border border-[#123C2D]/15 bg-[#FAF7F2] p-5">
+                        <p className="text-sm font-semibold text-[#123C2D]">{t.done.sendTitle}</p>
+                        <p className="mt-1 text-sm text-[#56615B]">{t.done.sendText}</p>
                         <a
-                          href={CONTACT_INFO.whatsappUrl}
+                          href={buildLeadWhatsAppUrl(submittedLead)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="mt-3 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-[#123C2D]/25 bg-white px-4 text-sm font-semibold text-[#123C2D] hover:bg-[#F3ECE0]"
+                          className="mt-3 flex min-h-[50px] items-center justify-center gap-2 rounded-lg bg-[#1F8A4C] px-5 text-base font-semibold text-white transition-colors hover:bg-[#18703D]"
                         >
-                          <MessageCircle className="h-4 w-4" />
-                          <span>{t.done.step3Btn}</span>
+                          <MessageCircle className="h-5 w-5" />
+                          <span>{t.done.sendBtn}</span>
                         </a>
                       </div>
 
