@@ -23,7 +23,7 @@ interface CartDrawerProps {
   onNameChange: (v: string) => void;
   onPhoneChange: (v: string) => void;
   onDetailsChange: (v: OrderDetails) => void;
-  onSent: () => void;
+  onSubmitOrder: (comment: string) => void;
   onClose: () => void;
   onUpdateQty: (key: string, delta: number) => void;
   onRemove: (key: string) => void;
@@ -68,7 +68,7 @@ export function CartDrawer({
   onNameChange,
   onPhoneChange,
   onDetailsChange,
-  onSent,
+  onSubmitOrder,
   onClose,
   onUpdateQty,
   onRemove,
@@ -83,27 +83,13 @@ export function CartDrawer({
   const missing = getMissingFields(details, lang, { name, phone });
   const isComplete = missing.length === 0;
 
-  const buildFullMessage = () => {
-    const lines = [
-      `${c.msgClient}: ${name.trim()}`,
-      `${c.msgPhone}: ${phone.trim()}`,
-      ...formatOrderDetails(details, lang),
-      ...(comment.trim() ? [`${c.msgComment}: ${comment.trim()}`] : []),
-    ];
-    return `${orderText}\n\n${lines.join('\n')}\n\n${c.msgPay}`;
-  };
-
   const handleSend = () => {
     if (!isComplete) {
       setShowError(true);
       document.getElementById('cart-checkout')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
     }
-    const url = buildWhatsAppUrl(buildFullMessage());
-    const win = window.open(url, '_blank');
-    if (win) win.opener = null;
-    else window.location.href = url;
-    onSent();
+    onSubmitOrder(comment);
   };
 
   const inputCls =

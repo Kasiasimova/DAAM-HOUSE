@@ -192,6 +192,21 @@ export interface Translations {
     setInquiry: (code: string, name: string, guests: string) => string;
     leadWhatsappHeader: (id: string, name: string, phone: string, message: string) => string;
   };
+  done: {
+    title: (id: string) => string;
+    amountLabel: string;
+    unpricedNote: string;
+    step1Title: string;
+    step1Text: string;
+    step1Btn: string;
+    step2Title: string;
+    step2Text: (sum: string) => string;
+    step2TextNoSum: string;
+    step3Title: string;
+    step3Text: string;
+    step3Btn: string;
+    detailsTitle: string;
+  };
   footer: {
     tagline: string;
   };
@@ -456,6 +471,21 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       leadWhatsappHeader: (id, name, phone, message) =>
         `Заявка ${id}\nИмя: ${name}\nТелефон: ${phone}\n\n${message}`,
     },
+    done: {
+      title: (id) => `Заказ ${id} оформлен`,
+      amountLabel: 'Сумма к оплате:',
+      unpricedNote: 'В заказе есть позиции с ценой по запросу — итог подтвердим в WhatsApp.',
+      step1Title: 'Шаг 1. Отправьте заказ нам в WhatsApp',
+      step1Text: 'Нажмите кнопку — откроется WhatsApp с готовым заказом. Там нажмите «Отправить».',
+      step1Btn: 'Отправить заказ в WhatsApp',
+      step2Title: 'Шаг 2. Оплатите по QR-коду',
+      step2Text: (sum) => `Отсканируйте QR-код в приложении банка и оплатите ${sum}. Если вы с телефона — сделайте скриншот QR-кода и загрузите его в приложение банка.`,
+      step2TextNoSum: 'Сумму подтвердим в WhatsApp, после этого отсканируйте QR-код в приложении банка и оплатите.',
+      step3Title: 'Шаг 3. Пришлите чек',
+      step3Text: 'После оплаты отправьте чек в тот же чат WhatsApp, где ваш заказ.',
+      step3Btn: 'Открыть чат WhatsApp',
+      detailsTitle: 'Посмотреть мой заказ',
+    },
     footer: {
       tagline: 'Весь стол под ключ · Бишкек',
     },
@@ -712,6 +742,21 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         `Саламатсызбы! ${code} «${name}» (${guests}) тууралуу билгим келет.\nИш-чаранын күнү жана курамы боюнча каалоолор: `,
       leadWhatsappHeader: (id, name, phone, message) =>
         `Өтүнмө ${id}\nАты: ${name}\nТелефон: ${phone}\n\n${message}`,
+    },
+    done: {
+      title: (id) => `${id} буюртмасы даярдалды`,
+      amountLabel: 'Төлөнүүчү сумма:',
+      unpricedNote: 'Буюртмада баасы суроо боюнча позициялар бар — жалпы сумманы WhatsApp’та ырастайбыз.',
+      step1Title: '1-кадам. Буюртманы WhatsApp’ка жөнөтүңүз',
+      step1Text: 'Баскычты басыңыз — даяр буюртма менен WhatsApp ачылат. Ал жерден «Жөнөтүү» басыңыз.',
+      step1Btn: 'Буюртманы WhatsApp’ка жөнөтүү',
+      step2Title: '2-кадам. QR-код аркылуу төлөңүз',
+      step2Text: (sum) => `Банк тиркемесинде QR-кодду сканерлеп, ${sum} төлөңүз. Телефондон болсоңуз — QR-коддун скриншотун алып, банк тиркемесине жүктөңүз.`,
+      step2TextNoSum: 'Сумманы WhatsApp’та ырастайбыз, андан кийин банк тиркемесинде QR-кодду сканерлеп төлөңүз.',
+      step3Title: '3-кадам. Чекти жөнөтүңүз',
+      step3Text: 'Төлөгөндөн кийин чекти буюртмаңыз турган WhatsApp чатка жөнөтүңүз.',
+      step3Btn: 'WhatsApp чатты ачуу',
+      detailsTitle: 'Менин буюртмамды көрүү',
     },
     footer: {
       tagline: 'Бүт дасторкон даяр · Бишкек',

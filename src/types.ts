@@ -19,4 +19,6 @@ export interface LeadSubmission {
   phone: string;
   message: string;
   createdAt: string;
+  total?: number;
+  hasUnpriced?: boolean;
 }
