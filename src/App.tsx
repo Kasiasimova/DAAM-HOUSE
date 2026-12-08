@@ -12,6 +12,7 @@ import {
   Minus,
   Phone,
   Plus,
+  QrCode,
   ShoppingBag,
   Trash2,
   X,
@@ -136,6 +137,22 @@ export default function App() {
   const [orderDetails, setOrderDetails] = useState<OrderDetails>(EMPTY_ORDER_DETAILS);
   const [formError, setFormError] = useState<string | null>(null);
   const [submittedLead, setSubmittedLead] = useState<LeadSubmission | null>(null);
+  // QR-код оплаты показываем только после того, как заказ ушёл в WhatsApp.
+  const [orderSent, setOrderSent] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('daam-order-sent') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const markOrderSent = () => {
+    setOrderSent(true);
+    try {
+      localStorage.setItem('daam-order-sent', '1');
+    } catch {
+      /* ignore */
+    }
+  };
 
   const nameInputRef = useRef<HTMLInputElement | null>(null);
   const contactsSectionRef = useRef<HTMLElement | null>(null);
@@ -367,6 +384,15 @@ export default function App() {
       }),
     };
     setSubmittedLead(submission);
+
+    // Сразу открываем WhatsApp с готовым заказом — клиенту остаётся только нажать «Отправить».
+    const waUrl = buildWhatsAppUrl(
+      t.orderMessage.leadWhatsappHeader(submission.id, submission.name, submission.phone, submission.message),
+    );
+    const win = window.open(waUrl, '_blank');
+    if (win) win.opener = null;
+    else window.location.href = waUrl;
+    markOrderSent();
   };
 
   const menuGroups: { id: MenuSectionTab; items: DishItem[]; note: string }[] = [
@@ -1345,7 +1371,17 @@ export default function App() {
 
             {/* 2. Оплата: QR-код, WhatsApp и напоминание про чек */}
             <div className="mx-auto mt-10 max-w-3xl space-y-5">
-              <PaymentQrCard lang={lang} />
+              {orderSent ? (
+                <PaymentQrCard lang={lang} />
+              ) : (
+                <div className="flex items-start gap-3 rounded-2xl border border-dashed border-[#123C2D]/25 bg-white p-5">
+                  <QrCode className="mt-0.5 h-5 w-5 shrink-0 text-[#123C2D]" strokeWidth={1.8} />
+                  <div>
+                    <p className="text-sm font-semibold text-[#123C2D]">{t.payment.title}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-[#56615B]">{t.payment.lockedText}</p>
+                  </div>
+                </div>
+              )}
               <div className="flex items-start gap-3 rounded-2xl border border-[#C9A45C]/50 bg-[#FBF5E8] p-5">
                 <Bell className="mt-0.5 h-5 w-5 shrink-0 text-[#8A6A2B]" strokeWidth={1.8} />
                 <div>
@@ -1558,6 +1594,7 @@ export default function App() {
         onNameChange={setClientName}
         onPhoneChange={setClientPhone}
         onDetailsChange={setOrderDetails}
+        onSent={markOrderSent}
         onClose={() => setCartOpen(false)}
         onUpdateQty={updateCartQty}
         onRemove={removeCartItem}

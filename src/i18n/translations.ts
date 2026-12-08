@@ -179,6 +179,7 @@ export interface Translations {
     qrAlt: string;
     cartNote: string;
     reminderTitle: string;
+    lockedText: string;
     reminderText: string;
   };
   orderMessage: {
@@ -354,14 +355,14 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       messagePlaceholder:
         'Пожелания к заказу, количество гостей, ориентир для курьера',
       insertCartBtn: 'Вставить блюда из корзины',
-      submitBtn: 'Отправить заявку',
+      submitBtn: 'Отправить заказ в WhatsApp',
       helperNote:
-        'После заполнения нажмите «Отправить в WhatsApp» — заявка придёт к нам уже готовым сообщением.',
+        'После нажатия откроется WhatsApp с готовым заказом — просто нажмите «Отправить» в чате.',
       errorRequired: 'Пожалуйста, укажите имя и номер телефона для связи.',
       defaultMessage: 'Запрос на обратную связь и подбор меню.',
-      submittedTitle: (id) => `Заявка сформирована (${id})`,
+      submittedTitle: (id) => `Заказ ${id} открыт в WhatsApp — нажмите там «Отправить»`,
       submittedTime: (time) => `Время отправки: ${time}`,
-      sendToWhatsappBtn: 'Отправить в WhatsApp',
+      sendToWhatsappBtn: 'WhatsApp не открылся? Нажмите здесь',
       newLeadBtn: 'Создать новую заявку',
     },
     orderSummary: {
@@ -437,6 +438,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       ],
       qrAlt: 'QR-код для оплаты заказа DAAM HOUSE через Demir Bank',
       cartNote: 'Оплата по QR-коду после согласования заказа с менеджером.',
+      lockedText: 'QR-код для оплаты появится здесь после того, как вы отправите заказ в WhatsApp. Так мы точно увидим, что вы заказали.',
       reminderTitle: 'Не забудьте отправить чек',
       reminderText:
         'После оплаты обязательно пришлите чек в WhatsApp, в тот же чат, где ваш заказ. Так мы сразу увидим оплату и передадим заказ в работу.',
@@ -615,14 +617,14 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       messagePlaceholder:
         'Буюртма боюнча каалоолор, коноктордун саны, курьер үчүн белги',
       insertCartBtn: 'Себеттеги тамактарды кошуу',
-      submitBtn: 'Өтүнмө жөнөтүү',
+      submitBtn: 'Буюртманы WhatsApp’ка жөнөтүү',
       helperNote:
-        'Толтургандан кийин даяр өтүнмөнү биздин WhatsApp чатка дароо жөнөтө аласыз.',
+        'Баскычты баскандан кийин даяр буюртма менен WhatsApp ачылат — чатта «Жөнөтүү» баскычын басыңыз.',
       errorRequired: 'Байланыш үчүн атыңызды жана телефон номериңизди жазыңыз.',
       defaultMessage: 'Кайра байланыш жана меню тандоо боюнча суроо.',
-      submittedTitle: (id) => `Өтүнмө даярдалды (${id})`,
+      submittedTitle: (id) => `${id} буюртмасы WhatsApp’та ачылды — ал жерден «Жөнөтүү» басыңыз`,
       submittedTime: (time) => `Убактысы: ${time}`,
-      sendToWhatsappBtn: 'WhatsApp’ка жөнөтүү',
+      sendToWhatsappBtn: 'WhatsApp ачылбадыбы? Бул жерди басыңыз',
       newLeadBtn: 'Жаңы өтүнмө түзүү',
     },
     orderSummary: {
@@ -693,6 +695,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       ],
       qrAlt: 'DAAM HOUSE буюртмасын Demir Bank аркылуу төлөө үчүн QR-код',
       cartNote: 'Буюртма менеджер менен макулдашылгандан кийин QR-код аркылуу төлөнөт.',
+      lockedText: 'Төлөм үчүн QR-код буюртманы WhatsApp’ка жөнөткөндөн кийин ушул жерде чыгат. Ошентип эмне буюртма бергениңизди так көрөбүз.',
       reminderTitle: 'Чекти жөнөтүүнү унутпаңыз',
       reminderText:
         'Төлөгөндөн кийин чекти сөзсүз WhatsApp’ка, буюртмаңыз турган чатка жөнөтүңүз. Ошентип төлөмдү дароо көрүп, буюртманы ишке беребиз.',

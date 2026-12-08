@@ -23,6 +23,7 @@ interface CartDrawerProps {
   onNameChange: (v: string) => void;
   onPhoneChange: (v: string) => void;
   onDetailsChange: (v: OrderDetails) => void;
+  onSent: () => void;
   onClose: () => void;
   onUpdateQty: (key: string, delta: number) => void;
   onRemove: (key: string) => void;
@@ -67,6 +68,7 @@ export function CartDrawer({
   onNameChange,
   onPhoneChange,
   onDetailsChange,
+  onSent,
   onClose,
   onUpdateQty,
   onRemove,
@@ -97,7 +99,11 @@ export function CartDrawer({
       document.getElementById('cart-checkout')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
     }
-    window.open(buildWhatsAppUrl(buildFullMessage()), '_blank', 'noopener,noreferrer');
+    const url = buildWhatsAppUrl(buildFullMessage());
+    const win = window.open(url, '_blank');
+    if (win) win.opener = null;
+    else window.location.href = url;
+    onSent();
   };
 
   const inputCls =
