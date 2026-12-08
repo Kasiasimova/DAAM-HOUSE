@@ -346,9 +346,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       namePlaceholder: 'Как к вам обращаться',
       phoneLabel: 'Телефон',
       phonePlaceholder: '+996 (___) __-__-__',
-      messageLabel: 'Сообщение',
+      messageLabel: 'Комментарий (необязательно)',
       messagePlaceholder:
-        'Какие блюда или праздничный набор вас интересуют, на какую дату и сколько гостей?',
+        'Пожелания к заказу, количество гостей, ориентир для курьера',
       insertCartBtn: 'Вставить блюда из корзины',
       submitBtn: 'Отправить заявку',
       helperNote:
@@ -603,9 +603,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       namePlaceholder: 'Сизге кантип кайрылалы',
       phoneLabel: 'Телефонуңуз',
       phonePlaceholder: '+996 (___) __-__-__',
-      messageLabel: 'Билдирүү',
+      messageLabel: 'Кошумча (милдеттүү эмес)',
       messagePlaceholder:
-        'Кайсы тамактар же майрамдык топтом керек, кайсы күнгө жана канча конокко?',
+        'Буюртма боюнча каалоолор, коноктордун саны, курьер үчүн белги',
       insertCartBtn: 'Себеттеги тамактарды кошуу',
       submitBtn: 'Өтүнмө жөнөтүү',
       helperNote:

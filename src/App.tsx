@@ -16,6 +16,14 @@ import {
   X,
 } from 'lucide-react';
 import { CartDrawer } from './components/CartDrawer';
+import {
+  EMPTY_ORDER_DETAILS,
+  ORDER_DETAILS_TEXT,
+  OrderDetails,
+  OrderDetailsFields,
+  formatOrderDetails,
+  getMissingFields,
+} from './components/OrderDetails';
 import { PaymentQrCard } from './components/PaymentQrCard';
 import { ChatBotsWidget } from './components/ChatBotsWidget';
 import { DishDetailModal } from './components/DishDetailModal';
@@ -124,6 +132,7 @@ export default function App() {
   const [clientName, setClientName] = useState('');
   const [clientPhone, setClientPhone] = useState('');
   const [clientMessage, setClientMessage] = useState('');
+  const [orderDetails, setOrderDetails] = useState<OrderDetails>(EMPTY_ORDER_DETAILS);
   const [formError, setFormError] = useState<string | null>(null);
   const [submittedLead, setSubmittedLead] = useState<LeadSubmission | null>(null);
 
@@ -327,8 +336,9 @@ export default function App() {
     const trimmedPhone = clientPhone.trim();
     const trimmedMessage = clientMessage.trim();
 
-    if (!trimmedName || !trimmedPhone) {
-      setFormError(t.form.errorRequired);
+    const missing = getMissingFields(orderDetails, lang, { name: trimmedName, phone: trimmedPhone });
+    if (missing.length > 0) {
+      setFormError(`${ORDER_DETAILS_TEXT[lang].missing} ${missing.join(', ')}.`);
       return;
     }
 
@@ -341,6 +351,8 @@ export default function App() {
         finalMessage = `${cartSummary}\n\n${t.orderMessage.clientNoteLabel} ${trimmedMessage}`;
       }
     }
+
+    finalMessage = `${finalMessage}\n\n${formatOrderDetails(orderDetails, lang).join('\n')}`;
 
     setFormError(null);
     const submission: LeadSubmission = {
@@ -1356,6 +1368,14 @@ export default function App() {
                         />
                       </div>
 
+                      <OrderDetailsFields
+                        value={orderDetails}
+                        onChange={setOrderDetails}
+                        lang={lang}
+                        labelClassName="block text-sm font-semibold text-[#123C2D]"
+                        inputClassName="mt-2 block min-h-[48px] w-full rounded-lg border border-[#123C2D]/20 bg-[#FAF7F2] px-4 text-base text-[#1F2421] placeholder:text-[#56615B]/70 focus:border-[#123C2D] focus:bg-white focus:outline-none"
+                      />
+
                       <div>
                         <div className="flex items-center justify-between gap-2">
                           <label
@@ -1518,6 +1538,12 @@ export default function App() {
         items={cart}
         lang={lang}
         orderText={buildOrderMessage(cart, lang)}
+        name={clientName}
+        phone={clientPhone}
+        details={orderDetails}
+        onNameChange={setClientName}
+        onPhoneChange={setClientPhone}
+        onDetailsChange={setOrderDetails}
         onClose={() => setCartOpen(false)}
         onUpdateQty={updateCartQty}
         onRemove={removeCartItem}

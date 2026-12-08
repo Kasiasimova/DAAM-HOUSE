@@ -4,12 +4,25 @@ import { buildWhatsAppUrl, formatSom, getLocalizedFormatLabel, getLocalizedItemN
 import { Language, TRANSLATIONS } from '../i18n/translations';
 import { CartItem } from '../types';
 import { ResilientImage } from './ResilientImage';
+import {
+  OrderDetails,
+  OrderDetailsFields,
+  ORDER_DETAILS_TEXT,
+  formatOrderDetails,
+  getMissingFields,
+} from './OrderDetails';
 
 interface CartDrawerProps {
   open: boolean;
   items: CartItem[];
   lang: Language;
   orderText: string;
+  name: string;
+  phone: string;
+  details: OrderDetails;
+  onNameChange: (v: string) => void;
+  onPhoneChange: (v: string) => void;
+  onDetailsChange: (v: OrderDetails) => void;
   onClose: () => void;
   onUpdateQty: (key: string, delta: number) => void;
   onRemove: (key: string) => void;
@@ -19,71 +32,41 @@ interface CartDrawerProps {
 const CHECKOUT_TEXT = {
   ru: {
     title: 'Данные для заказа',
-    hint: 'Заказы принимаем заранее: минимум за 1 сутки, а лучше за 2 дня. Выберите в календаре удобную дату и время с 09:00 до 20:00.',
     name: 'Ваше имя',
     phone: 'Телефон',
-    date: 'Дата',
-    time: 'Время',
-    timePlaceholder: 'Выберите',
-    method: 'Как получить',
-    delivery: 'Доставка',
-    pickup: 'Самовывоз',
-    address: 'Адрес доставки',
     comment: 'Комментарий (необязательно)',
-    required: 'Заполните имя, телефон, дату, время и адрес доставки.',
     afterSend:
       'После отправки мы подтвердим заказ в WhatsApp. Оплатите по QR-коду и пришлите чек в этот же чат.',
     msgClient: 'Имя',
     msgPhone: 'Телефон',
-    msgDate: 'Дата',
-    msgTime: 'Время',
-    msgMethod: 'Получение',
-    msgAddress: 'Адрес',
     msgComment: 'Комментарий',
     msgPay: 'После подтверждения оплачу по QR-коду и пришлю чек сюда.',
-    locale: 'ru-RU',
   },
   ky: {
     title: 'Буюртма маалыматтары',
-    hint: 'Буюртмалар алдын ала кабыл алынат: эң аз 1 сутка мурун, 2 күн мурун берсеңиз андан жакшы. Календардан ыңгайлуу күндү жана 09:00дөн 20:00гө чейинки убакытты тандаңыз.',
     name: 'Атыңыз',
     phone: 'Телефон',
-    date: 'Күнү',
-    time: 'Убактысы',
-    timePlaceholder: 'Тандаңыз',
-    method: 'Кантип алууну каалайсыз',
-    delivery: 'Жеткирүү',
-    pickup: 'Өзүм алып кетем',
-    address: 'Жеткирүү дареги',
     comment: 'Кошумча (милдеттүү эмес)',
-    required: 'Атыңызды, телефонуңузду, күнүн, убактысын жана дарегин толтуруңуз.',
     afterSend:
       'Жөнөткөндөн кийин буюртманы WhatsApp’та ырастайбыз. QR-код аркылуу төлөп, чекти ошол эле чатка жөнөтүңүз.',
     msgClient: 'Аты',
     msgPhone: 'Телефон',
-    msgDate: 'Күнү',
-    msgTime: 'Убактысы',
-    msgMethod: 'Алуу',
-    msgAddress: 'Дарек',
     msgComment: 'Кошумча',
     msgPay: 'Ырастагандан кийин QR-код аркылуу төлөп, чекти ушул жерге жөнөтөм.',
-    locale: 'ky-KG',
   },
 } as const;
-
-const TIME_SLOTS = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00'];
-
-function toIsoDate(d: Date) {
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${d.getFullYear()}-${m}-${day}`;
-}
 
 export function CartDrawer({
   open,
   items,
   lang,
   orderText,
+  name,
+  phone,
+  details,
+  onNameChange,
+  onPhoneChange,
+  onDetailsChange,
   onClose,
   onUpdateQty,
   onRemove,
@@ -93,42 +76,19 @@ export function CartDrawer({
   const modalT = TRANSLATIONS[lang].modal;
   const c = CHECKOUT_TEXT[lang];
 
-  const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [date, setDate] = useState('');
-  const [time, setTime] = useState('');
-  const [method, setMethod] = useState<'delivery' | 'pickup'>('delivery');
-  const [address, setAddress] = useState('');
   const [comment, setComment] = useState('');
   const [showError, setShowError] = useState(false);
-
-  const tomorrow = new Date();
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  const minDate = toIsoDate(tomorrow);
-
-  const isComplete =
-    name.trim() !== '' &&
-    phone.trim() !== '' &&
-    date !== '' &&
-    date >= minDate &&
-    time !== '' &&
-    (method === 'pickup' || address.trim() !== '');
+  const missing = getMissingFields(details, lang, { name, phone });
+  const isComplete = missing.length === 0;
 
   const buildFullMessage = () => {
-    const [y, m, d] = date.split('-').map(Number);
-    const dateObj = new Date(y, m - 1, d);
-    const weekday = dateObj.toLocaleDateString(c.locale, { weekday: 'long' });
-    const dateText = `${String(d).padStart(2, '0')}.${String(m).padStart(2, '0')}.${y} (${weekday})`;
-    const details = [
+    const lines = [
       `${c.msgClient}: ${name.trim()}`,
       `${c.msgPhone}: ${phone.trim()}`,
-      `${c.msgDate}: ${dateText}`,
-      `${c.msgTime}: ${time}`,
-      `${c.msgMethod}: ${method === 'delivery' ? c.delivery : c.pickup}`,
-      ...(method === 'delivery' ? [`${c.msgAddress}: ${address.trim()}`] : []),
+      ...formatOrderDetails(details, lang),
       ...(comment.trim() ? [`${c.msgComment}: ${comment.trim()}`] : []),
     ];
-    return `${orderText}\n\n${details.join('\n')}\n\n${c.msgPay}`;
+    return `${orderText}\n\n${lines.join('\n')}\n\n${c.msgPay}`;
   };
 
   const handleSend = () => {
@@ -304,12 +264,11 @@ export function CartDrawer({
                 className="scroll-mt-4 rounded-2xl border border-[#123C2D]/12 bg-white p-4"
               >
                 <h3 className="font-display text-lg font-semibold text-[#123C2D]">{c.title}</h3>
-                <p className="mt-1 text-xs leading-relaxed text-[#56615B]">{c.hint}</p>
 
                 <div className="mt-3 space-y-3">
                   <label className={labelCls}>
                     {c.name}
-                    <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+                    <input className={inputCls} value={name} onChange={(e) => onNameChange(e.target.value)} autoComplete="name" />
                   </label>
                   <label className={labelCls}>
                     {c.phone}
@@ -319,66 +278,18 @@ export function CartDrawer({
                       inputMode="tel"
                       placeholder="+996"
                       value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
+                      onChange={(e) => onPhoneChange(e.target.value)}
                       autoComplete="tel"
                     />
                   </label>
-                  <div className="grid grid-cols-2 gap-3">
-                    <label className={labelCls}>
-                      {c.date}
-                      <input
-                        className={inputCls}
-                        type="date"
-                        min={minDate}
-                        value={date}
-                        onChange={(e) => setDate(e.target.value)}
-                      />
-                    </label>
-                    <label className={labelCls}>
-                      {c.time}
-                      <select className={inputCls} value={time} onChange={(e) => setTime(e.target.value)}>
-                        <option value="">{c.timePlaceholder}</option>
-                        {TIME_SLOTS.map((slot) => (
-                          <option key={slot} value={slot}>
-                            {slot}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  </div>
 
-                  <div>
-                    <span className={labelCls}>{c.method}</span>
-                    <div className="mt-1 grid grid-cols-2 gap-2">
-                      {(['delivery', 'pickup'] as const).map((m) => (
-                        <button
-                          key={m}
-                          type="button"
-                          aria-pressed={method === m}
-                          onClick={() => setMethod(m)}
-                          className={`min-h-[44px] rounded-lg border text-sm font-medium transition-colors ${
-                            method === m
-                              ? 'border-[#123C2D] bg-[#123C2D] text-[#FAF7F2]'
-                              : 'border-[#123C2D]/20 bg-white text-[#1F2421] hover:border-[#123C2D]'
-                          }`}
-                        >
-                          {m === 'delivery' ? c.delivery : c.pickup}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {method === 'delivery' && (
-                    <label className={labelCls}>
-                      {c.address}
-                      <input
-                        className={inputCls}
-                        value={address}
-                        onChange={(e) => setAddress(e.target.value)}
-                        autoComplete="street-address"
-                      />
-                    </label>
-                  )}
+                  <OrderDetailsFields
+                    value={details}
+                    onChange={onDetailsChange}
+                    lang={lang}
+                    inputClassName={inputCls}
+                    labelClassName={labelCls}
+                  />
 
                   <label className={labelCls}>
                     {c.comment}
@@ -390,7 +301,9 @@ export function CartDrawer({
                   </label>
 
                   {showError && !isComplete && (
-                    <p className="rounded-lg bg-[#F3ECE0] px-3 py-2 text-xs font-medium text-[#8A3B12]">{c.required}</p>
+                    <p className="rounded-lg bg-[#F3ECE0] px-3 py-2 text-xs font-medium text-[#8A3B12]">
+                      {ORDER_DETAILS_TEXT[lang].missing} {missing.join(', ')}.
+                    </p>
                   )}
                 </div>
               </section>
