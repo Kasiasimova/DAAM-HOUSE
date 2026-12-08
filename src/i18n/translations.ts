@@ -177,6 +177,8 @@ export interface Translations {
     steps: string[];
     qrAlt: string;
     cartNote: string;
+    reminderTitle: string;
+    reminderText: string;
   };
   orderMessage: {
     greeting: string;
@@ -341,7 +343,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     form: {
       title: 'Оставить заявку',
       subtitle:
-        'Заполните три поля ниже — согласуем состав заказа, итоговую сумму и время доставки.',
+        'Проверьте блюда и сумму, укажите дату, время и адрес — заявка уйдёт к нам в WhatsApp.',
       nameLabel: 'Имя',
       namePlaceholder: 'Как к вам обращаться',
       phoneLabel: 'Телефон',
@@ -352,7 +354,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       insertCartBtn: 'Вставить блюда из корзины',
       submitBtn: 'Отправить заявку',
       helperNote:
-        'После заполнения вы сможете сразу переслать готовую заявку в наш чат WhatsApp или подключить автоматическую отправку на сервер.',
+        'После заполнения нажмите «Отправить в WhatsApp» — заявка придёт к нам уже готовым сообщением.',
       errorRequired: 'Пожалуйста, укажите имя и номер телефона для связи.',
       defaultMessage: 'Запрос на обратную связь и подбор меню.',
       submittedTitle: (id) => `Заявка сформирована (${id})`,
@@ -433,6 +435,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       ],
       qrAlt: 'QR-код для оплаты заказа DAAM HOUSE через Demir Bank',
       cartNote: 'Оплата по QR-коду после согласования заказа с менеджером.',
+      reminderTitle: 'Не забудьте отправить чек',
+      reminderText:
+        'После оплаты обязательно пришлите чек в WhatsApp, в тот же чат, где ваш заказ. Так мы сразу увидим оплату и передадим заказ в работу.',
     },
     orderMessage: {
       greeting: 'Здравствуйте! Хочу оформить заказ:',
@@ -598,7 +603,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     form: {
       title: 'Өтүнмө калтыруу',
       subtitle:
-        'Төмөнкү үч талааны толтуруңуз — буюртманын курамын, жалпы баасын жана жеткирүү убактысын макулдашабыз.',
+        'Тамактарды жана сумманы текшерип, күнүн, убактысын жана дарегин көрсөтүңүз — өтүнмө WhatsApp аркылуу бизге келет.',
       nameLabel: 'Атыңыз',
       namePlaceholder: 'Сизге кантип кайрылалы',
       phoneLabel: 'Телефонуңуз',
@@ -685,6 +690,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       ],
       qrAlt: 'DAAM HOUSE буюртмасын Demir Bank аркылуу төлөө үчүн QR-код',
       cartNote: 'Буюртма менеджер менен макулдашылгандан кийин QR-код аркылуу төлөнөт.',
+      reminderTitle: 'Чекти жөнөтүүнү унутпаңыз',
+      reminderText:
+        'Төлөгөндөн кийин чекти сөзсүз WhatsApp’ка, буюртмаңыз турган чатка жөнөтүңүз. Ошентип төлөмдү дароо көрүп, буюртманы ишке беребиз.',
     },
     orderMessage: {
       greeting: 'Саламатсызбы! Буюртма бергим келет:',
