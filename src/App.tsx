@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   Check,
+  Bell,
   ChevronDown,
   Clock,
   Instagram,
@@ -11,11 +12,20 @@ import {
   Minus,
   Phone,
   Plus,
+  QrCode,
   ShoppingBag,
   Trash2,
   X,
 } from 'lucide-react';
 import { CartDrawer } from './components/CartDrawer';
+import {
+  EMPTY_ORDER_DETAILS,
+  ORDER_DETAILS_TEXT,
+  OrderDetails,
+  OrderDetailsFields,
+  formatOrderDetails,
+  getMissingFields,
+} from './components/OrderDetails';
 import { PaymentQrCard } from './components/PaymentQrCard';
 import { ChatBotsWidget } from './components/ChatBotsWidget';
 import { DishDetailModal } from './components/DishDetailModal';
@@ -124,8 +134,25 @@ export default function App() {
   const [clientName, setClientName] = useState('');
   const [clientPhone, setClientPhone] = useState('');
   const [clientMessage, setClientMessage] = useState('');
+  const [orderDetails, setOrderDetails] = useState<OrderDetails>(EMPTY_ORDER_DETAILS);
   const [formError, setFormError] = useState<string | null>(null);
   const [submittedLead, setSubmittedLead] = useState<LeadSubmission | null>(null);
+  // QR-код оплаты показываем только после того, как заказ ушёл в WhatsApp.
+  const [orderSent, setOrderSent] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('daam-order-sent') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const markOrderSent = () => {
+    setOrderSent(true);
+    try {
+      localStorage.setItem('daam-order-sent', '1');
+    } catch {
+      /* ignore */
+    }
+  };
 
   const nameInputRef = useRef<HTMLInputElement | null>(null);
   const contactsSectionRef = useRef<HTMLElement | null>(null);
@@ -327,8 +354,9 @@ export default function App() {
     const trimmedPhone = clientPhone.trim();
     const trimmedMessage = clientMessage.trim();
 
-    if (!trimmedName || !trimmedPhone) {
-      setFormError(t.form.errorRequired);
+    const missing = getMissingFields(orderDetails, lang, { name: trimmedName, phone: trimmedPhone });
+    if (missing.length > 0) {
+      setFormError(`${ORDER_DETAILS_TEXT[lang].missing} ${missing.join(', ')}.`);
       return;
     }
 
@@ -342,6 +370,8 @@ export default function App() {
       }
     }
 
+    finalMessage = `${finalMessage}\n\n${formatOrderDetails(orderDetails, lang).join('\n')}`;
+
     setFormError(null);
     const submission: LeadSubmission = {
       id: `DH-${Date.now().toString().slice(-5)}`,
@@ -354,6 +384,15 @@ export default function App() {
       }),
     };
     setSubmittedLead(submission);
+
+    // Сразу открываем WhatsApp с готовым заказом — клиенту остаётся только нажать «Отправить».
+    const waUrl = buildWhatsAppUrl(
+      t.orderMessage.leadWhatsappHeader(submission.id, submission.name, submission.phone, submission.message),
+    );
+    const win = window.open(waUrl, '_blank');
+    if (win) win.opener = null;
+    else window.location.href = waUrl;
+    markOrderSent();
   };
 
   const menuGroups: { id: MenuSectionTab; items: DishItem[]; note: string }[] = [
@@ -682,6 +721,10 @@ export default function App() {
               <p className="mt-5 max-w-xl text-base leading-relaxed text-[#56615B] sm:text-lg">
                 {t.hero.subtitle}
               </p>
+              <p className="mt-5 inline-flex items-center gap-2 rounded-lg border border-[#C9A45C]/60 bg-[#FBF5E8] px-3.5 py-2 text-sm font-semibold text-[#123C2D]">
+                <Clock className="h-4 w-4 shrink-0 text-[#8A6A2B]" strokeWidth={1.8} />
+                <span>{t.hero.preorder}</span>
+              </p>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
                 <a
@@ -997,9 +1040,7 @@ export default function App() {
           className="scroll-mt-20 border-t border-[#123C2D]/10 bg-[#F3ECE0] py-16 sm:py-24"
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
-              {/* Левая колонка: Контакты и QR WhatsApp Business */}
-              <div className="space-y-8 lg:col-span-5">
+            <div className="mx-auto max-w-3xl">
                 <div>
                   <p className="text-xs font-semibold tracking-[0.16em] text-[#56615B] uppercase">
                     {t.contacts.eyebrow}
@@ -1010,96 +1051,10 @@ export default function App() {
                   <p className="mt-3 text-base text-[#56615B]">{t.contacts.subtitle}</p>
                 </div>
 
-                <dl className="space-y-4 border-t border-[#123C2D]/12 pt-6 text-sm">
-                  <div className="flex items-start gap-3">
-                    <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#123C2D]" strokeWidth={1.7} />
-                    <div>
-                      <dt className="font-semibold text-[#123C2D]">{t.contacts.cityLabel}</dt>
-                      <dd className="mt-0.5 text-[#56615B]">{CONTACT_INFO.city[lang]}</dd>
-                    </div>
-                  </div>
+            </div>
 
-                  <div className="flex items-start gap-3">
-                    <Phone className="mt-0.5 h-5 w-5 shrink-0 text-[#123C2D]" strokeWidth={1.7} />
-                    <div>
-                      <dt className="font-semibold text-[#123C2D]">{t.contacts.phoneLabel}</dt>
-                      <dd className="mt-0.5">
-                        <a
-                          href={CONTACT_INFO.phoneHref}
-                          className="font-medium tabular-nums text-[#123C2D] underline-offset-4 hover:underline"
-                        >
-                          {CONTACT_INFO.phoneDisplay}
-                        </a>
-                      </dd>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <Instagram
-                      className="mt-0.5 h-5 w-5 shrink-0 text-[#123C2D]"
-                      strokeWidth={1.7}
-                    />
-                    <div>
-                      <dt className="font-semibold text-[#123C2D]">{t.contacts.instagramLabel}</dt>
-                      <dd className="mt-0.5">
-                        <a
-                          href={CONTACT_INFO.instagramUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-medium text-[#123C2D] underline-offset-4 hover:underline"
-                        >
-                          {CONTACT_INFO.instagramHandle}
-                        </a>
-                      </dd>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <Clock className="mt-0.5 h-5 w-5 shrink-0 text-[#123C2D]" strokeWidth={1.7} />
-                    <div>
-                      <dt className="font-semibold text-[#123C2D]">{t.contacts.hoursLabel}</dt>
-                      <dd className="mt-0.5 tabular-nums text-[#56615B]">
-                        {t.contacts.hoursValue}
-                      </dd>
-                    </div>
-                  </div>
-                </dl>
-
-                <PaymentQrCard lang={lang} />
-
-                {/* Официальный QR WhatsApp Business */}
-                <div className="flex flex-col items-start gap-5 rounded-2xl border border-[#123C2D]/12 bg-white p-5 sm:flex-row sm:items-center">
-                  <div className="h-36 w-36 shrink-0 overflow-hidden rounded-xl border border-[#123C2D]/10 bg-[#121716] p-1">
-                    <img
-                      src={BRAND_ASSETS.whatsappQr}
-                      alt={t.contacts.whatsappQrAlt}
-                      referrerPolicy="no-referrer"
-                      className="h-full w-full object-contain"
-                    />
-                  </div>
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-2 text-sm font-semibold text-[#123C2D]">
-                      <MessageCircle className="h-4 w-4" />
-                      <span>{t.contacts.whatsappTitle}</span>
-                    </div>
-                    <p className="text-sm leading-relaxed text-[#56615B]">
-                      {t.contacts.whatsappDesc}
-                    </p>
-                    <a
-                      href={CONTACT_INFO.whatsappUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#123C2D] px-4 text-sm font-semibold text-[#FAF7F2] transition-colors hover:bg-[#0D2D22]"
-                    >
-                      <MessageCircle className="h-4 w-4" />
-                      <span>{t.contacts.whatsappBtn}</span>
-                    </a>
-                  </div>
-                </div>
-              </div>
-
-              {/* Правая колонка: Расчёт стоимости заказа + Форма заявки (строго 3 поля) */}
-              <div className="lg:col-span-7">
+            {/* 1. Заказ: блюда, сумма и данные клиента */}
+            <div className="mx-auto mt-8 max-w-3xl">
                 <div className="rounded-2xl border border-[#123C2D]/12 bg-white p-6 sm:p-8 lg:p-10">
                   <h3 className="font-display text-3xl font-semibold text-[#123C2D]">
                     {t.form.title}
@@ -1311,7 +1266,6 @@ export default function App() {
                         </button>
                       </div>
 
-                      <PaymentQrCard lang={lang} className="mt-5" />
                     </div>
                   ) : (
                     <form onSubmit={handleLeadSubmit} noValidate className="mt-6 space-y-5">
@@ -1355,6 +1309,14 @@ export default function App() {
                           className="mt-2 block min-h-[48px] w-full rounded-lg border border-[#123C2D]/20 bg-[#FAF7F2] px-4 text-base tabular-nums text-[#1F2421] placeholder:text-[#56615B]/70 focus:border-[#123C2D] focus:bg-white focus:outline-none"
                         />
                       </div>
+
+                      <OrderDetailsFields
+                        value={orderDetails}
+                        onChange={setOrderDetails}
+                        lang={lang}
+                        labelClassName="block text-sm font-semibold text-[#123C2D]"
+                        inputClassName="mt-2 block min-h-[48px] w-full rounded-lg border border-[#123C2D]/20 bg-[#FAF7F2] px-4 text-base text-[#1F2421] placeholder:text-[#56615B]/70 focus:border-[#123C2D] focus:bg-white focus:outline-none"
+                      />
 
                       <div>
                         <div className="flex items-center justify-between gap-2">
@@ -1405,7 +1367,115 @@ export default function App() {
                     </form>
                   )}
                 </div>
+            </div>
+
+            {/* 2. Оплата: QR-код, WhatsApp и напоминание про чек */}
+            <div className="mx-auto mt-10 max-w-3xl space-y-5">
+              {orderSent ? (
+                <PaymentQrCard lang={lang} />
+              ) : (
+                <div className="flex items-start gap-3 rounded-2xl border border-dashed border-[#123C2D]/25 bg-white p-5">
+                  <QrCode className="mt-0.5 h-5 w-5 shrink-0 text-[#123C2D]" strokeWidth={1.8} />
+                  <div>
+                    <p className="text-sm font-semibold text-[#123C2D]">{t.payment.title}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-[#56615B]">{t.payment.lockedText}</p>
+                  </div>
+                </div>
+              )}
+              <div className="flex items-start gap-3 rounded-2xl border border-[#C9A45C]/50 bg-[#FBF5E8] p-5">
+                <Bell className="mt-0.5 h-5 w-5 shrink-0 text-[#8A6A2B]" strokeWidth={1.8} />
+                <div>
+                  <p className="text-sm font-semibold text-[#123C2D]">{t.payment.reminderTitle}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-[#56615B]">{t.payment.reminderText}</p>
+                </div>
               </div>
+
+                {/* Официальный QR WhatsApp Business */}
+                <div className="flex flex-col items-start gap-5 rounded-2xl border border-[#123C2D]/12 bg-white p-5 sm:flex-row sm:items-center">
+                  <div className="h-36 w-36 shrink-0 overflow-hidden rounded-xl border border-[#123C2D]/10 bg-[#121716] p-1">
+                    <img
+                      src={BRAND_ASSETS.whatsappQr}
+                      alt={t.contacts.whatsappQrAlt}
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full object-contain"
+                    />
+                  </div>
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2 text-sm font-semibold text-[#123C2D]">
+                      <MessageCircle className="h-4 w-4" />
+                      <span>{t.contacts.whatsappTitle}</span>
+                    </div>
+                    <p className="text-sm leading-relaxed text-[#56615B]">
+                      {t.contacts.whatsappDesc}
+                    </p>
+                    <a
+                      href={CONTACT_INFO.whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#123C2D] px-4 text-sm font-semibold text-[#FAF7F2] transition-colors hover:bg-[#0D2D22]"
+                    >
+                      <MessageCircle className="h-4 w-4" />
+                      <span>{t.contacts.whatsappBtn}</span>
+                    </a>
+                  </div>
+                </div>
+
+              {/* 3. Контакты */}
+                <dl className="space-y-4 border-t border-[#123C2D]/12 pt-6 text-sm">
+                  <div className="flex items-start gap-3">
+                    <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#123C2D]" strokeWidth={1.7} />
+                    <div>
+                      <dt className="font-semibold text-[#123C2D]">{t.contacts.cityLabel}</dt>
+                      <dd className="mt-0.5 text-[#56615B]">{CONTACT_INFO.city[lang]}</dd>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3">
+                    <Phone className="mt-0.5 h-5 w-5 shrink-0 text-[#123C2D]" strokeWidth={1.7} />
+                    <div>
+                      <dt className="font-semibold text-[#123C2D]">{t.contacts.phoneLabel}</dt>
+                      <dd className="mt-0.5">
+                        <a
+                          href={CONTACT_INFO.phoneHref}
+                          className="font-medium tabular-nums text-[#123C2D] underline-offset-4 hover:underline"
+                        >
+                          {CONTACT_INFO.phoneDisplay}
+                        </a>
+                      </dd>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3">
+                    <Instagram
+                      className="mt-0.5 h-5 w-5 shrink-0 text-[#123C2D]"
+                      strokeWidth={1.7}
+                    />
+                    <div>
+                      <dt className="font-semibold text-[#123C2D]">{t.contacts.instagramLabel}</dt>
+                      <dd className="mt-0.5">
+                        <a
+                          href={CONTACT_INFO.instagramUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-medium text-[#123C2D] underline-offset-4 hover:underline"
+                        >
+                          {CONTACT_INFO.instagramHandle}
+                        </a>
+                      </dd>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3">
+                    <Clock className="mt-0.5 h-5 w-5 shrink-0 text-[#123C2D]" strokeWidth={1.7} />
+                    <div>
+                      <dt className="font-semibold text-[#123C2D]">{t.contacts.hoursLabel}</dt>
+                      <dd className="mt-0.5 tabular-nums text-[#56615B]">
+                        {t.contacts.hoursValue}
+                      </dd>
+                    </div>
+                  </div>
+                </dl>
+
             </div>
           </div>
         </section>
@@ -1518,6 +1588,13 @@ export default function App() {
         items={cart}
         lang={lang}
         orderText={buildOrderMessage(cart, lang)}
+        name={clientName}
+        phone={clientPhone}
+        details={orderDetails}
+        onNameChange={setClientName}
+        onPhoneChange={setClientPhone}
+        onDetailsChange={setOrderDetails}
+        onSent={markOrderSent}
         onClose={() => setCartOpen(false)}
         onUpdateQty={updateCartQty}
         onRemove={removeCartItem}

@@ -18,6 +18,7 @@ export interface Translations {
     primaryCta: string;
     secondaryCta: string;
     facts: string;
+    preorder: string;
     imageAlt: string;
   };
   menu: {
@@ -177,6 +178,9 @@ export interface Translations {
     steps: string[];
     qrAlt: string;
     cartNote: string;
+    reminderTitle: string;
+    lockedText: string;
+    reminderText: string;
   };
   orderMessage: {
     greeting: string;
@@ -213,13 +217,14 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       primaryCta: 'Выбрать блюда',
       secondaryCta: 'Оставить заявку',
       facts: 'Салаты 1 кг и 0,5 кг · Праздничные наборы на 3–20 человек · Бурсоки, выпечка, самсы и фруктовые чаи',
+      preorder: 'Все заказы принимаются заранее — за 24–48 часов',
       imageAlt: 'Свежие салаты DAAM HOUSE в фирменной упаковке с доставкой по Бишкеку',
     },
     menu: {
       eyebrow: 'Меню и стоимость',
       title: 'Соберите свой стол',
       subtitle:
-        'Отметьте блюда и количество — заказ соберётся в корзине. Салаты, закуски, горячее, выпечка и фруктовые чаи. Где цена не указана, уточним её при подтверждении заказа. Соусы и заправки кладём отдельно.',
+        'Заказы принимаем за 24–48 часов. Отметьте блюда и количество — заказ соберётся в корзине. Салаты, закуски, горячее, выпечка и фруктовые чаи. Где цена не указана, уточним её при подтверждении заказа. Соусы и заправки кладём отдельно.',
       filterAll: 'Все',
       tabSalads: 'Салаты',
       tabSets: 'Праздничные наборы',
@@ -341,23 +346,23 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     form: {
       title: 'Оставить заявку',
       subtitle:
-        'Заполните три поля ниже — согласуем состав заказа, итоговую сумму и время доставки.',
+        'Проверьте блюда и сумму, укажите дату, время и адрес — заявка уйдёт к нам в WhatsApp.',
       nameLabel: 'Имя',
       namePlaceholder: 'Как к вам обращаться',
       phoneLabel: 'Телефон',
       phonePlaceholder: '+996 (___) __-__-__',
-      messageLabel: 'Сообщение',
+      messageLabel: 'Комментарий (необязательно)',
       messagePlaceholder:
-        'Какие блюда или праздничный набор вас интересуют, на какую дату и сколько гостей?',
+        'Пожелания к заказу, количество гостей, ориентир для курьера',
       insertCartBtn: 'Вставить блюда из корзины',
-      submitBtn: 'Отправить заявку',
+      submitBtn: 'Отправить заказ в WhatsApp',
       helperNote:
-        'После заполнения вы сможете сразу переслать готовую заявку в наш чат WhatsApp или подключить автоматическую отправку на сервер.',
+        'После нажатия откроется WhatsApp с готовым заказом — просто нажмите «Отправить» в чате.',
       errorRequired: 'Пожалуйста, укажите имя и номер телефона для связи.',
       defaultMessage: 'Запрос на обратную связь и подбор меню.',
-      submittedTitle: (id) => `Заявка сформирована (${id})`,
+      submittedTitle: (id) => `Заказ ${id} открыт в WhatsApp — нажмите там «Отправить»`,
       submittedTime: (time) => `Время отправки: ${time}`,
-      sendToWhatsappBtn: 'Отправить в WhatsApp',
+      sendToWhatsappBtn: 'WhatsApp не открылся? Нажмите здесь',
       newLeadBtn: 'Создать новую заявку',
     },
     orderSummary: {
@@ -433,6 +438,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       ],
       qrAlt: 'QR-код для оплаты заказа DAAM HOUSE через Demir Bank',
       cartNote: 'Оплата по QR-коду после согласования заказа с менеджером.',
+      lockedText: 'QR-код для оплаты появится здесь после того, как вы отправите заказ в WhatsApp. Так мы точно увидим, что вы заказали.',
+      reminderTitle: 'Не забудьте отправить чек',
+      reminderText:
+        'После оплаты обязательно пришлите чек в WhatsApp, в тот же чат, где ваш заказ. Так мы сразу увидим оплату и передадим заказ в работу.',
     },
     orderMessage: {
       greeting: 'Здравствуйте! Хочу оформить заказ:',
@@ -470,6 +479,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       primaryCta: 'Тамактарды тандоо',
       secondaryCta: 'Өтүнмө калтыруу',
       facts: 'Салаттар 1 кг жана 0,5 кг · 3–20 кишиге майрамдык топтомдор · Боорсок, бышырма, самсы жана фруктовые чаи',
+      preorder: 'Бардык буюртмалар алдын ала кабыл алынат — 24–48 саат мурун',
       imageAlt: 'DAAM HOUSE фирмалык таңгактагы жаңы салаттары, Бишкек',
     },
     menu: {
@@ -598,23 +608,23 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     form: {
       title: 'Өтүнмө калтыруу',
       subtitle:
-        'Төмөнкү үч талааны толтуруңуз — буюртманын курамын, жалпы баасын жана жеткирүү убактысын макулдашабыз.',
+        'Тамактарды жана сумманы текшерип, күнүн, убактысын жана дарегин көрсөтүңүз — өтүнмө WhatsApp аркылуу бизге келет.',
       nameLabel: 'Атыңыз',
       namePlaceholder: 'Сизге кантип кайрылалы',
       phoneLabel: 'Телефонуңуз',
       phonePlaceholder: '+996 (___) __-__-__',
-      messageLabel: 'Билдирүү',
+      messageLabel: 'Кошумча (милдеттүү эмес)',
       messagePlaceholder:
-        'Кайсы тамактар же майрамдык топтом керек, кайсы күнгө жана канча конокко?',
+        'Буюртма боюнча каалоолор, коноктордун саны, курьер үчүн белги',
       insertCartBtn: 'Себеттеги тамактарды кошуу',
-      submitBtn: 'Өтүнмө жөнөтүү',
+      submitBtn: 'Буюртманы WhatsApp’ка жөнөтүү',
       helperNote:
-        'Толтургандан кийин даяр өтүнмөнү биздин WhatsApp чатка дароо жөнөтө аласыз.',
+        'Баскычты баскандан кийин даяр буюртма менен WhatsApp ачылат — чатта «Жөнөтүү» баскычын басыңыз.',
       errorRequired: 'Байланыш үчүн атыңызды жана телефон номериңизди жазыңыз.',
       defaultMessage: 'Кайра байланыш жана меню тандоо боюнча суроо.',
-      submittedTitle: (id) => `Өтүнмө даярдалды (${id})`,
+      submittedTitle: (id) => `${id} буюртмасы WhatsApp’та ачылды — ал жерден «Жөнөтүү» басыңыз`,
       submittedTime: (time) => `Убактысы: ${time}`,
-      sendToWhatsappBtn: 'WhatsApp’ка жөнөтүү',
+      sendToWhatsappBtn: 'WhatsApp ачылбадыбы? Бул жерди басыңыз',
       newLeadBtn: 'Жаңы өтүнмө түзүү',
     },
     orderSummary: {
@@ -685,6 +695,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       ],
       qrAlt: 'DAAM HOUSE буюртмасын Demir Bank аркылуу төлөө үчүн QR-код',
       cartNote: 'Буюртма менеджер менен макулдашылгандан кийин QR-код аркылуу төлөнөт.',
+      lockedText: 'Төлөм үчүн QR-код буюртманы WhatsApp’ка жөнөткөндөн кийин ушул жерде чыгат. Ошентип эмне буюртма бергениңизди так көрөбүз.',
+      reminderTitle: 'Чекти жөнөтүүнү унутпаңыз',
+      reminderText:
+        'Төлөгөндөн кийин чекти сөзсүз WhatsApp’ка, буюртмаңыз турган чатка жөнөтүңүз. Ошентип төлөмдү дароо көрүп, буюртманы ишке беребиз.',
     },
     orderMessage: {
       greeting: 'Саламатсызбы! Буюртма бергим келет:',
