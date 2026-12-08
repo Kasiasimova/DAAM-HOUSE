@@ -695,6 +695,10 @@ export default function App() {
               <p className="mt-5 max-w-xl text-base leading-relaxed text-[#56615B] sm:text-lg">
                 {t.hero.subtitle}
               </p>
+              <p className="mt-5 inline-flex items-center gap-2 rounded-lg border border-[#C9A45C]/60 bg-[#FBF5E8] px-3.5 py-2 text-sm font-semibold text-[#123C2D]">
+                <Clock className="h-4 w-4 shrink-0 text-[#8A6A2B]" strokeWidth={1.8} />
+                <span>{t.hero.preorder}</span>
+              </p>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
                 <a
