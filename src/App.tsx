@@ -136,7 +136,22 @@ export default function App() {
   const [clientMessage, setClientMessage] = useState('');
   const [orderDetails, setOrderDetails] = useState<OrderDetails>(EMPTY_ORDER_DETAILS);
   const [formError, setFormError] = useState<string | null>(null);
-  const [submittedLead, setSubmittedLead] = useState<LeadSubmission | null>(null);
+  const [submittedLead, setSubmittedLead] = useState<LeadSubmission | null>(() => {
+    try {
+      const raw = localStorage.getItem('daam-last-order');
+      return raw ? (JSON.parse(raw) as LeadSubmission) : null;
+    } catch {
+      return null;
+    }
+  });
+  useEffect(() => {
+    try {
+      if (submittedLead) localStorage.setItem('daam-last-order', JSON.stringify(submittedLead));
+      else localStorage.removeItem('daam-last-order');
+    } catch {
+      /* ignore */
+    }
+  }, [submittedLead]);
   // QR-код оплаты показываем только после того, как заказ ушёл в WhatsApp.
   const [orderSent, setOrderSent] = useState<boolean>(() => {
     try {
@@ -348,16 +363,16 @@ export default function App() {
     scrollToContactsAndFocus(text);
   };
 
-  const handleLeadSubmit = (e: FormEvent) => {
-    e.preventDefault();
+  // Единый шаг оформления — и из формы, и из корзины.
+  const submitOrder = (comment: string): boolean => {
     const trimmedName = clientName.trim();
     const trimmedPhone = clientPhone.trim();
-    const trimmedMessage = clientMessage.trim();
+    const trimmedMessage = comment.trim();
 
     const missing = getMissingFields(orderDetails, lang, { name: trimmedName, phone: trimmedPhone });
     if (missing.length > 0) {
       setFormError(`${ORDER_DETAILS_TEXT[lang].missing} ${missing.join(', ')}.`);
-      return;
+      return false;
     }
 
     let finalMessage = trimmedMessage || t.form.defaultMessage;
@@ -369,7 +384,6 @@ export default function App() {
         finalMessage = `${cartSummary}\n\n${t.orderMessage.clientNoteLabel} ${trimmedMessage}`;
       }
     }
-
     finalMessage = `${finalMessage}\n\n${formatOrderDetails(orderDetails, lang).join('\n')}`;
 
     setFormError(null);
@@ -382,17 +396,29 @@ export default function App() {
         hour: '2-digit',
         minute: '2-digit',
       }),
+      total: cart.reduce((sum, i) => sum + (i.unitPrice !== null ? i.unitPrice * i.quantity : 0), 0),
+      hasUnpriced: cart.some((i) => i.unitPrice === null),
     };
     setSubmittedLead(submission);
-
-    // Сразу открываем WhatsApp с готовым заказом — клиенту остаётся только нажать «Отправить».
-    const waUrl = buildWhatsAppUrl(
-      t.orderMessage.leadWhatsappHeader(submission.id, submission.name, submission.phone, submission.message),
-    );
-    const win = window.open(waUrl, '_blank');
-    if (win) win.opener = null;
-    else window.location.href = waUrl;
     markOrderSent();
+
+    // Пробуем сразу открыть WhatsApp с готовым заказом. Если браузер не дал — на экране есть кнопка.
+    const win = window.open(buildLeadWhatsAppUrl(submission), '_blank');
+    if (win) win.opener = null;
+
+    // Показываем шаги «WhatsApp → QR-код → чек» сразу на месте формы.
+    setTimeout(() => {
+      document.getElementById('order-done')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 50);
+    return true;
+  };
+
+  const buildLeadWhatsAppUrl = (lead: LeadSubmission) =>
+    buildWhatsAppUrl(t.orderMessage.leadWhatsappHeader(lead.id, lead.name, lead.phone, lead.message));
+
+  const handleLeadSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    submitOrder(clientMessage);
   };
 
   const menuGroups: { id: MenuSectionTab; items: DishItem[]; note: string }[] = [
@@ -1203,69 +1229,86 @@ export default function App() {
                   )}
 
                   {submittedLead ? (
-                    <div className="mt-6 rounded-xl border border-[#123C2D]/20 bg-[#FAF7F2] p-6">
-                      <div className="flex items-center gap-2.5 text-[#123C2D]">
-                        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#123C2D] text-[#FAF7F2]">
-                          <Check className="h-5 w-5" />
-                        </span>
-                        <div>
-                          <p className="font-semibold">
-                            {t.form.submittedTitle(submittedLead.id)}
-                          </p>
-                          <p className="text-xs text-[#56615B]">
-                            {t.form.submittedTime(submittedLead.createdAt)}
-                          </p>
+                    <div id="order-done" className="mt-6 scroll-mt-24 space-y-4">
+                      <div className="rounded-xl bg-[#123C2D] p-5 text-[#FAF7F2]">
+                        <div className="flex items-center gap-2.5">
+                          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#C9A45C] text-[#123C2D]">
+                            <Check className="h-5 w-5" />
+                          </span>
+                          <p className="font-semibold">{t.done.title(submittedLead.id)}</p>
                         </div>
+                        {submittedLead.total ? (
+                          <p className="mt-3 text-sm text-[#FAF7F2]/80">
+                            {t.done.amountLabel}{' '}
+                            <span className="text-2xl font-semibold tabular-nums text-[#FAF7F2]">
+                              {formatSom(submittedLead.total)}
+                            </span>
+                          </p>
+                        ) : null}
+                        {submittedLead.hasUnpriced && (
+                          <p className="mt-1 text-xs text-[#FAF7F2]/70">{t.done.unpricedNote}</p>
+                        )}
                       </div>
 
-                      <dl className="mt-5 space-y-2.5 border-t border-[#123C2D]/10 pt-4 text-sm">
-                        <div>
-                          <dt className="text-xs text-[#56615B]">{t.form.nameLabel}</dt>
-                          <dd className="font-medium text-[#1F2421]">{submittedLead.name}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-xs text-[#56615B]">{t.form.phoneLabel}</dt>
-                          <dd className="font-medium tabular-nums text-[#1F2421]">
-                            {submittedLead.phone}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-xs text-[#56615B]">{t.form.messageLabel}</dt>
-                          <dd className="whitespace-pre-line text-[#1F2421]">
-                            {submittedLead.message}
-                          </dd>
-                        </div>
-                      </dl>
-
-                      <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+                      <div className="rounded-xl border border-[#123C2D]/15 bg-[#FAF7F2] p-5">
+                        <p className="text-sm font-semibold text-[#123C2D]">{t.done.step1Title}</p>
+                        <p className="mt-1 text-sm text-[#56615B]">{t.done.step1Text}</p>
                         <a
-                          href={buildWhatsAppUrl(
-                            t.orderMessage.leadWhatsappHeader(
-                              submittedLead.id,
-                              submittedLead.name,
-                              submittedLead.phone,
-                              submittedLead.message,
-                            ),
-                          )}
+                          href={buildLeadWhatsAppUrl(submittedLead)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex min-h-[46px] items-center justify-center gap-2 rounded-lg bg-[#123C2D] px-5 text-sm font-semibold text-[#FAF7F2] transition-colors hover:bg-[#0D2D22]"
+                          className="mt-3 flex min-h-[50px] items-center justify-center gap-2 rounded-lg bg-[#1F8A4C] px-5 text-base font-semibold text-white transition-colors hover:bg-[#18703D]"
                         >
-                          <MessageCircle className="h-4 w-4" />
-                          <span>{t.form.sendToWhatsappBtn}</span>
+                          <MessageCircle className="h-5 w-5" />
+                          <span>{t.done.step1Btn}</span>
                         </a>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSubmittedLead(null);
-                            setClientMessage('');
-                          }}
-                          className="min-h-[46px] rounded-lg border border-[#123C2D]/25 bg-white px-5 text-sm font-semibold text-[#123C2D] transition-colors hover:bg-[#F3ECE0]"
-                        >
-                          {t.form.newLeadBtn}
-                        </button>
                       </div>
 
+                      <div className="rounded-xl border border-[#123C2D]/15 bg-white p-5">
+                        <p className="text-sm font-semibold text-[#123C2D]">{t.done.step2Title}</p>
+                        <div className="mt-3 flex flex-col items-center gap-4 sm:flex-row sm:items-start">
+                          <img
+                            src="/assets/daam/qr-demir-bank.png"
+                            alt={t.payment.qrAlt}
+                            className="h-56 w-56 shrink-0 rounded-xl border border-[#123C2D]/10 bg-white object-contain p-2"
+                          />
+                          <p className="text-sm leading-relaxed text-[#56615B]">
+                            {submittedLead.total
+                              ? t.done.step2Text(formatSom(submittedLead.total))
+                              : t.done.step2TextNoSum}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="rounded-xl border border-[#C9A45C]/50 bg-[#FBF5E8] p-5">
+                        <p className="text-sm font-semibold text-[#123C2D]">{t.done.step3Title}</p>
+                        <p className="mt-1 text-sm text-[#56615B]">{t.done.step3Text}</p>
+                        <a
+                          href={CONTACT_INFO.whatsappUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-3 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-[#123C2D]/25 bg-white px-4 text-sm font-semibold text-[#123C2D] hover:bg-[#F3ECE0]"
+                        >
+                          <MessageCircle className="h-4 w-4" />
+                          <span>{t.done.step3Btn}</span>
+                        </a>
+                      </div>
+
+                      <details className="rounded-xl border border-[#123C2D]/10 bg-white p-4 text-sm">
+                        <summary className="cursor-pointer font-semibold text-[#123C2D]">{t.done.detailsTitle}</summary>
+                        <p className="mt-3 whitespace-pre-line text-[#1F2421]">{submittedLead.message}</p>
+                      </details>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSubmittedLead(null);
+                          setClientMessage('');
+                        }}
+                        className="min-h-[46px] w-full rounded-lg border border-[#123C2D]/25 bg-white px-5 text-sm font-semibold text-[#123C2D] transition-colors hover:bg-[#F3ECE0]"
+                      >
+                        {t.form.newLeadBtn}
+                      </button>
                     </div>
                   ) : (
                     <form onSubmit={handleLeadSubmit} noValidate className="mt-6 space-y-5">
@@ -1594,7 +1637,11 @@ export default function App() {
         onNameChange={setClientName}
         onPhoneChange={setClientPhone}
         onDetailsChange={setOrderDetails}
-        onSent={markOrderSent}
+        onSubmitOrder={(comment) => {
+          if (submitOrder(comment)) {
+            setCartOpen(false);
+          }
+        }}
         onClose={() => setCartOpen(false)}
         onUpdateQty={updateCartQty}
         onRemove={removeCartItem}
