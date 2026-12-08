@@ -335,7 +335,7 @@ export const SHEET_BAKERY: DishItem[] = [
     { ru: 'Мини-самсы', ky: 'Мини-самсы' },
     { ru: 'Маленькие самсы — удобно для фуршета и большой компании.', ky: 'Фуршетке жана чоң компанияга ыңгайлуу кичинекей самсылар.' },
     ['Курица'],
-    [{ label: '1 кг · 35–40 шт', labelKy: '1 кг · 35–40 даана', weight: '1 кг', price: null, priceNote: PRICE_ON_REQUEST }],
+    [{ label: '1 кг · 35–40 шт', labelKy: '1 кг · 35–40 даана', weight: '1 кг', price: 1500 }],
     { image: '/assets/daam/bakery-mini-samsy.jpg' },
   ),
   item(
@@ -385,14 +385,14 @@ export const ALL_PIZZA: DishItem[] = [
 ];
 
 // ── Фруктовые чаи ──
-const tea = (id: string, ru: string, ky: string, ingredients: string[]) =>
+const tea = (id: string, ru: string, ky: string, ingredients: string[], formats: FormatOption[] = [{ label: '1 шт', labelKy: '1 даана', price: 50 }]) =>
   item(
     'drinks',
     `tea-${id}`,
     { ru, ky },
     { ru: ingredients.join(', ') + '.', ky: ing(ingredients).ky.join(', ') + '.' },
     ingredients,
-    [{ label: '1 шт', labelKy: '1 даана', price: 50 }],
+    formats,
     { image: `/assets/daam/tea-${id}.jpg` },
   );
 
@@ -404,7 +404,7 @@ export const DRINK_ITEMS: DishItem[] = [
   tea('yabloko', 'Яблочный чай', 'Алма чайы', ['Яблоко', 'Имбирь', 'Лимон', 'Корица']),
   tea('oblepikha-apelsin', 'Чай облепиха-апельсин', 'Чычырканак-апельсин чайы', ['Облепиха', 'Апельсин', 'Мёд']),
   tea('klyukva', 'Клюквенный чай', 'Клюква чайы', ['Клюква', 'Апельсин', 'Корица']),
-  tea('kompot', 'Компот из сухофруктов', 'Кургатылган жемиш компоту', ['Сухофрукты', 'Каркаде']),
+  tea('kompot', 'Компот из сухофруктов', 'Кургатылган жемиш компоту', ['Сухофрукты', 'Каркаде'], [{ label: '1 л', weight: '1 л', price: 150 }]),
 ];
 
 export const PIZZA_ITEMS: DishItem[] = [];
