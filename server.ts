@@ -418,19 +418,20 @@ async function sendResendEmail(to: string, subject: string, html: string, from: 
   return res.ok;
 }
 
-// ── Передача заказов в CRM (Zapier → Google Таблица) ──
-// Адрес вебхука хранится только на сервере (CRM_WEBHOOK_URL), в браузер не попадает.
+// ── Передача заказов в CRM (Google Apps Script или Zapier → Google Таблица) ──
+// Адрес (CRM_WEBHOOK_URL) и пароль (CRM_WEBHOOK_TOKEN) хранятся только на сервере, в браузер не попадают.
 // Если адрес не задан или Zapier недоступен, заказ всё равно уходит клиенту в WhatsApp как раньше.
 async function forwardToCrm(payload: Record<string, string | number>): Promise<boolean> {
   const url = process.env.CRM_WEBHOOK_URL?.trim();
-  if (!url || !/^https:\/\/hooks\.zapier\.com\//.test(url)) return false;
+  if (!url || !/^https:\/\/(script\.google\.com\/macros\/s\/|hooks\.zapier\.com\/)/.test(url)) return false;
+  const token = process.env.CRM_WEBHOOK_TOKEN?.trim();
   try {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 8000);
     const r = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
+      body: JSON.stringify(token ? { ...payload, token } : payload),
       signal: ctrl.signal,
     });
     clearTimeout(timer);
