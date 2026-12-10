@@ -402,6 +402,31 @@ export default function App() {
     setSubmittedLead(submission);
     markOrderSent();
 
+    // Копия заказа уходит в CRM. Ошибка здесь не мешает клиенту: WhatsApp работает как раньше.
+    try {
+      void fetch('/api/crm-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
+        body: JSON.stringify({
+          id: submission.id,
+          name: trimmedName,
+          phone: trimmedPhone,
+          method: orderDetails.method,
+          date: orderDetails.date,
+          time: orderDetails.time,
+          address: [orderDetails.street, orderDetails.entrance && `подъезд ${orderDetails.entrance}`, orderDetails.apartment && `кв. ${orderDetails.apartment}`, orderDetails.floor && `этаж ${orderDetails.floor}`].filter(Boolean).join(', '),
+          items: cart.map((i) => `${i.name} · ${i.formatLabel} × ${i.quantity}`).join('; '),
+          total: submission.total ?? 0,
+          hasUnpriced: submission.hasUnpriced === true,
+          comment: trimmedMessage,
+          lang,
+        }),
+      }).catch(() => undefined);
+    } catch {
+      /* не мешаем оформлению */
+    }
+
     // Показываем шаги «оплата по QR → заказ и чек в WhatsApp» сразу на месте формы.
     setTimeout(() => {
       document.getElementById('order-done')?.scrollIntoView({ behavior: 'smooth', block: 'start' });

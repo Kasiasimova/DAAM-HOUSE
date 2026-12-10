@@ -418,6 +418,60 @@ async function sendResendEmail(to: string, subject: string, html: string, from: 
   return res.ok;
 }
 
+// ── Передача заказов в CRM (Zapier → Google Таблица) ──
+// Адрес вебхука хранится только на сервере (CRM_WEBHOOK_URL), в браузер не попадает.
+// Если адрес не задан или Zapier недоступен, заказ всё равно уходит клиенту в WhatsApp как раньше.
+async function forwardToCrm(payload: Record<string, string | number>): Promise<boolean> {
+  const url = process.env.CRM_WEBHOOK_URL?.trim();
+  if (!url || !/^https:\/\/hooks\.zapier\.com\//.test(url)) return false;
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 8000);
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: ctrl.signal,
+    });
+    clearTimeout(timer);
+    if (!r.ok) console.error('[crm] webhook status:', r.status);
+    return r.ok;
+  } catch (err) {
+    console.error('[crm] webhook error:', err);
+    return false;
+  }
+}
+
+app.post('/api/crm-order', async (req, res) => {
+  const b = (req.body ?? {}) as Record<string, unknown>;
+  const str = (v: unknown, max = 300) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+  const name = str(b.name, 120);
+  const phone = str(b.phone, 40);
+  if (!name || !phone) {
+    res.status(400).json({ ok: false });
+    return;
+  }
+  const total = Number(b.total);
+  const ok = await forwardToCrm({
+    order_id: str(b.id, 40),
+    created_at: new Date().toISOString(),
+    name,
+    phone,
+    method: str(b.method, 20),
+    date: str(b.date, 20),
+    time: str(b.time, 10),
+    address: str(b.address, 300),
+    items: str(b.items, 1500),
+    total: Number.isFinite(total) && total >= 0 ? Math.round(total) : 0,
+    has_unpriced: b.hasUnpriced === true ? 'да' : 'нет',
+    comment: str(b.comment, 600),
+    lang: b.lang === 'ky' ? 'ky' : 'ru',
+    paid: 'нет',
+    source: 'site',
+  });
+  res.status(ok ? 200 : 503).json({ ok });
+});
+
 app.post('/api/payment-confirm', async (req, res) => {
   const secretKey = process.env.STRIPE_SECRET_KEY?.trim();
   const resendKey = process.env.RESEND_API_KEY?.trim();
@@ -498,6 +552,25 @@ app.post('/api/payment-confirm', async (req, res) => {
         from,
       );
     }
+
+    // Оплаченный заказ тоже уходит в CRM (метка notified выше защищает от дублей).
+    await forwardToCrm({
+      order_id: sessionId.slice(-8),
+      created_at: new Date().toISOString(),
+      name: c.name ?? '',
+      phone: c.phone ?? '',
+      method: '',
+      date: '',
+      time: '',
+      address: '',
+      items: (session.line_items?.data ?? []).map((li) => `${li.description ?? ''} × ${li.quantity ?? 1}`).join('; ').slice(0, 1500),
+      total: Math.round((session.amount_total ?? 0) / 100),
+      has_unpriced: 'нет',
+      comment: isTest ? 'Тестовый платёж Stripe' : '',
+      lang: 'ru',
+      paid: 'да',
+      source: 'stripe',
+    });
 
     res.json({ ok: sentOwner });
   } catch (err) {
