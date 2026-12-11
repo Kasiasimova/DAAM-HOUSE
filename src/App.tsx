@@ -27,6 +27,10 @@ import {
   getMissingFields,
 } from './components/OrderDetails';
 import { PaymentQrCard } from './components/PaymentQrCard';
+
+// Ссылка из QR-кода Demir Bank (PayQR). На телефоне открывает список банковских приложений.
+const PAYQR_URL =
+  'https://pay.payqr.kg/#00020101021132590015qr.demirbank.kg01047001101611800003921861621202111302125204482953034175909DEMIRBANK6304135F';
 import { ChatBotsWidget } from './components/ChatBotsWidget';
 import { DishDetailModal } from './components/DishDetailModal';
 import { ProcessVideoPlayer } from './components/ProcessVideoPlayer';
@@ -1254,11 +1258,24 @@ export default function App() {
                             alt={t.payment.qrAlt}
                             className="h-56 w-56 shrink-0 rounded-xl border border-[#123C2D]/10 bg-white object-contain p-2"
                           />
-                          <p className="text-sm leading-relaxed text-[#56615B]">
-                            {submittedLead.total
-                              ? t.done.step2Text(formatSom(submittedLead.total))
-                              : t.done.step2TextNoSum}
-                          </p>
+                          <div className="order-first w-full space-y-3 sm:order-none">
+                            <p className="text-base font-semibold text-[#123C2D]">{t.done.bankAppCallout}</p>
+                            <p className="text-sm leading-relaxed text-[#56615B]">
+                              {submittedLead.total
+                                ? t.done.step2Text(formatSom(submittedLead.total))
+                                : t.done.step2TextNoSum}
+                            </p>
+                            <a
+                              href={PAYQR_URL}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-lg bg-[#123C2D] px-5 text-base font-semibold text-[#FAF7F2] transition-colors hover:bg-[#0E3024]"
+                            >
+                              <span>{t.done.bankAppBtn}</span>
+                              <span aria-hidden="true">→</span>
+                            </a>
+                            <p className="text-xs leading-relaxed text-[#56615B]">{t.done.bankAppHint}</p>
+                          </div>
                         </div>
                       </div>
 
