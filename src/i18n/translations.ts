@@ -204,6 +204,7 @@ export interface Translations {
     step2Text: (sum: string) => string;
     step2TextNoSum: string;
     bankAppBtn: string;
+    bankAppCallout: string;
     bankAppHint: string;
     detailsTitle: string;
   };
@@ -483,6 +484,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       step2Text: (sum) => `Оплатите ${sum}. С телефона нажмите кнопку «Оплатить в приложении банка» и выберите свой банк. С компьютера отсканируйте QR-код камерой телефона.`,
       step2TextNoSum: 'Сумму подтвердим в WhatsApp, после этого отсканируйте QR-код в приложении банка и оплатите.',
       bankAppBtn: 'Оплатить в приложении банка',
+      bankAppCallout: '👇 Чтобы оплатить, нажмите зелёную кнопку ниже',
       bankAppHint: 'Откроется список банков: MBANK, O!Bank, Optima24, Элкарт и другие. Выберите свой, получатель — DAAM HOUSE.',
       detailsTitle: 'Посмотреть мой заказ',
     },
@@ -755,6 +757,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       step2Text: (sum) => `${sum} төлөңүз. Телефондон «Банк тиркемесинде төлөө» баскычын басып, банкыңызды тандаңыз. Компьютерден QR-кодду телефондун камерасы менен сканерлеңиз.`,
       step2TextNoSum: 'Сумманы WhatsApp’та ырастайбыз, андан кийин банк тиркемесинде QR-кодду сканерлеп төлөңүз.',
       bankAppBtn: 'Банк тиркемесинде төлөө',
+      bankAppCallout: '👇 Төлөө үчүн төмөнкү жашыл баскычты басыңыз',
       bankAppHint: 'Банктардын тизмеси ачылат: MBANK, O!Bank, Optima24, Элкарт жана башкалар. Өзүңүздүкүн тандаңыз, алуучу — DAAM HOUSE.',
       detailsTitle: 'Менин буюртмамды көрүү',
     },
