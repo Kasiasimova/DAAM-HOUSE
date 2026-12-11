@@ -406,6 +406,33 @@ export default function App() {
     setSubmittedLead(submission);
     markOrderSent();
 
+    // Сохраняем заказ в CRM (Supabase). Ошибка сохранения не мешает клиенту оплатить и отправить заказ.
+    void fetch('/api/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        orderCode: submission.id,
+        name: submission.name,
+        phone: submission.phone,
+        items: cart.map((i) => ({
+          id: i.id,
+          name: i.name,
+          formatLabel: i.formatLabel,
+          unitPrice: i.unitPrice,
+          quantity: i.quantity,
+        })),
+        date: orderDetails.date,
+        time: orderDetails.time,
+        method: orderDetails.method,
+        address: [orderDetails.street, orderDetails.entrance, orderDetails.floor, orderDetails.apartment]
+          .filter(Boolean)
+          .join(', '),
+        comment: trimmedMessage,
+        message: submission.message,
+        lang,
+      }),
+    }).catch(() => undefined);
+
     // Показываем шаги «оплата по QR → заказ и чек в WhatsApp» сразу на месте формы.
     setTimeout(() => {
       document.getElementById('order-done')?.scrollIntoView({ behavior: 'smooth', block: 'start' });

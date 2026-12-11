@@ -324,6 +324,87 @@ app.use(express.json({ limit: '64kb' }));
   });
 
 
+// ── Заказы с сайта → Supabase (CRM) ──
+// Пишем через REST API Supabase с ключом service_role, который хранится только на сервере.
+// Если ключи не заданы, заказ всё равно оформляется на сайте, просто не попадает в базу.
+app.post('/api/orders', async (req, res) => {
+  const url = process.env.SUPABASE_URL?.trim().replace(/\/$/, '');
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (!url || !key) {
+    res.json({ saved: false, reason: 'not_configured' });
+    return;
+  }
+
+  const b = (req.body ?? {}) as Record<string, unknown>;
+  const str = (v: unknown, max = 2000) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+  const name = str(b.name, 200);
+  const phone = str(b.phone, 50);
+  const orderCode = str(b.orderCode, 50);
+  if (!name || !phone || !orderCode) {
+    res.status(400).json({ saved: false, reason: 'missing_fields' });
+    return;
+  }
+
+  const items = Array.isArray(b.items)
+    ? (b.items as Record<string, unknown>[]).slice(0, 100).map((i) => ({
+        id: str(i.id, 100),
+        name: str(i.name, 200),
+        format: str(i.formatLabel, 100),
+        unit_price: typeof i.unitPrice === 'number' ? i.unitPrice : null,
+        quantity: typeof i.quantity === 'number' ? i.quantity : 1,
+      }))
+    : [];
+  const total = items.reduce((s, i) => s + (i.unit_price ?? 0) * i.quantity, 0);
+  const method = b.method === 'pickup' ? 'pickup' : 'delivery';
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(str(b.date, 10)) ? str(b.date, 10) : null;
+
+  const headers = {
+    apikey: key,
+    Authorization: `Bearer ${key}`,
+    'Content-Type': 'application/json',
+  };
+
+  try {
+    // Клиент: находим по телефону или создаём.
+    const clientRes = await fetch(`${url}/rest/v1/clients?on_conflict=phone`, {
+      method: 'POST',
+      headers: { ...headers, Prefer: 'resolution=merge-duplicates,return=representation' },
+      body: JSON.stringify({ name, phone }),
+    });
+    const clientRows = clientRes.ok ? ((await clientRes.json()) as { id: string }[]) : [];
+
+    const orderRes = await fetch(`${url}/rest/v1/orders`, {
+      method: 'POST',
+      headers: { ...headers, Prefer: 'return=minimal' },
+      body: JSON.stringify({
+        order_code: orderCode,
+        client_id: clientRows[0]?.id ?? null,
+        client_name: name,
+        client_phone: phone,
+        items,
+        total,
+        has_unpriced: items.some((i) => i.unit_price === null),
+        pickup_date: date,
+        pickup_time: str(b.time, 20) || null,
+        method,
+        address: method === 'delivery' ? str(b.address, 500) || null : null,
+        comment: str(b.comment, 2000) || null,
+        message: str(b.message, 5000) || null,
+        lang: b.lang === 'ky' ? 'ky' : 'ru',
+      }),
+    });
+    if (!orderRes.ok) {
+      console.error('Supabase order insert failed', orderRes.status, await orderRes.text());
+      res.status(502).json({ saved: false, reason: 'db_error' });
+      return;
+    }
+    res.json({ saved: true });
+  } catch (err) {
+    console.error('Supabase request failed', err);
+    res.status(502).json({ saved: false, reason: 'db_unreachable' });
+  }
+});
+
 // ── Оплата картой: Stripe Checkout, только тестовый режим (sandbox) ──
 // Цены берутся из меню на сервере, а не из браузера клиента.
 app.post('/api/checkout', async (req, res) => {
