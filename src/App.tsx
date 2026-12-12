@@ -406,6 +406,34 @@ export default function App() {
     setSubmittedLead(submission);
     markOrderSent();
 
+    // Сохраняем заказ в CRM (Supabase) и шлём уведомление владельцу в WhatsApp. Ошибка сохранения не мешает клиенту оплатить и отправить заказ.
+    void fetch('/api/orders', {
+      method: 'POST',
+      keepalive: true,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        orderCode: submission.id,
+        name: submission.name,
+        phone: submission.phone,
+        items: cart.map((i) => ({
+          id: i.id,
+          name: i.name,
+          formatLabel: i.formatLabel,
+          unitPrice: i.unitPrice,
+          quantity: i.quantity,
+        })),
+        date: orderDetails.date,
+        time: orderDetails.time,
+        method: orderDetails.method,
+        address: [orderDetails.street, orderDetails.entrance, orderDetails.floor, orderDetails.apartment]
+          .filter(Boolean)
+          .join(', '),
+        comment: trimmedMessage,
+        message: submission.message,
+        lang,
+      }),
+    }).catch(() => undefined);
+
     // Показываем шаги «оплата по QR → заказ и чек в WhatsApp» сразу на месте формы.
     setTimeout(() => {
       document.getElementById('order-done')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1275,6 +1303,9 @@ export default function App() {
                               <span aria-hidden="true">→</span>
                             </a>
                             <p className="text-xs leading-relaxed text-[#56615B]">{t.done.bankAppHint}</p>
+                            <p className="rounded-lg bg-[#F3ECE0] px-3 py-2 text-sm font-semibold text-[#123C2D]">
+                              {t.done.payCommentHint(submittedLead.id)}
+                            </p>
                           </div>
                         </div>
                       </div>

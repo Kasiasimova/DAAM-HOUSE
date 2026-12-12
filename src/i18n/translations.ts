@@ -206,6 +206,7 @@ export interface Translations {
     bankAppBtn: string;
     bankAppCallout: string;
     bankAppHint: string;
+    payCommentHint: (code: string) => string;
     detailsTitle: string;
   };
   footer: {
@@ -486,6 +487,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       bankAppBtn: 'Оплатить в приложении банка',
       bankAppCallout: '👇 Чтобы оплатить, нажмите зелёную кнопку ниже',
       bankAppHint: 'Откроется список банков: MBANK, O!Bank, Optima24, Элкарт и другие. Выберите свой, получатель — DAAM HOUSE.',
+      payCommentHint: (code) => `В комментарии к платежу укажите номер заказа: ${code}. Так мы сразу найдём вашу оплату.`,
       detailsTitle: 'Посмотреть мой заказ',
     },
     footer: {
@@ -759,6 +761,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       bankAppBtn: 'Банк тиркемесинде төлөө',
       bankAppCallout: '👇 Төлөө үчүн төмөнкү жашыл баскычты басыңыз',
       bankAppHint: 'Банктардын тизмеси ачылат: MBANK, O!Bank, Optima24, Элкарт жана башкалар. Өзүңүздүкүн тандаңыз, алуучу — DAAM HOUSE.',
+      payCommentHint: (code) => `Төлөмдүн комментарийине буюртманын номерин жазыңыз: ${code}. Ошондо төлөмүңүздү дароо табабыз.`,
       detailsTitle: 'Менин буюртмамды көрүү',
     },
     footer: {

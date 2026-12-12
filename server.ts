@@ -324,6 +324,126 @@ app.use(express.json({ limit: '64kb' }));
   });
 
 
+// ── Заказы с сайта → Supabase (CRM) ──
+// Пишем через REST API Supabase с ключом service_role, который хранится только на сервере.
+// Если ключи не заданы, заказ всё равно оформляется на сайте, просто не попадает в базу.
+app.post('/api/orders', async (req, res) => {
+  const b = (req.body ?? {}) as Record<string, unknown>;
+  const str = (v: unknown, max = 2000) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+  const name = str(b.name, 200);
+  const phone = str(b.phone, 50);
+  const orderCode = str(b.orderCode, 50);
+  if (!name || !phone || !orderCode) {
+    res.status(400).json({ saved: false, notified: false, reason: 'missing_fields' });
+    return;
+  }
+
+  // Цены берём из меню на сервере, а не из браузера клиента.
+  const items = Array.isArray(b.items)
+    ? (b.items as Record<string, unknown>[]).slice(0, 100).map((i) => {
+        const dish = ALL_DISHES.find((d) => d.id === i.id);
+        const format = dish?.formats.find((f) => f.label === i.formatLabel);
+        const qty = Math.floor(Number(i.quantity));
+        return {
+          id: str(i.id, 100),
+          name: dish ? dish.name.ru : str(i.name, 200),
+          format: str(i.formatLabel, 100),
+          unit_price: format ? format.price : null,
+          quantity: Number.isFinite(qty) && qty > 0 && qty < 1000 ? qty : 1,
+        };
+      })
+    : [];
+  const total = items.reduce((s, i) => s + (i.unit_price ?? 0) * i.quantity, 0);
+  const hasUnpriced = items.some((i) => i.unit_price === null);
+  const method = b.method === 'pickup' ? 'pickup' : 'delivery';
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(str(b.date, 10)) ? str(b.date, 10) : null;
+  const time = str(b.time, 20);
+  const address = method === 'delivery' ? str(b.address, 500) : '';
+  const comment = str(b.comment, 2000);
+  const message = str(b.message, 5000);
+  const lang = b.lang === 'ky' ? 'ky' : 'ru';
+
+  // 1) Уведомление владельцу в WhatsApp (через CallMeBot) — не зависит от базы.
+  const notify = async (): Promise<boolean> => {
+    const notifyPhone = process.env.WHATSAPP_NOTIFY_PHONE?.replace(/\D/g, '');
+    const apiKey = process.env.CALLMEBOT_APIKEY?.trim();
+    if (!notifyPhone || !apiKey) return false;
+    let waDigits = phone.replace(/\D/g, '');
+    if (waDigits.length === 10 && waDigits.startsWith('0')) waDigits = `996${waDigits.slice(1)}`;
+    else if (waDigits.length === 9) waDigits = `996${waDigits}`;
+    const lines = [
+      `🆕 Новая заявка ${orderCode}`,
+      `👤 ${name}`,
+      `📞 ${phone} — wa.me/${waDigits}`,
+      '',
+      ...items.map(
+        (i) =>
+          `• ${i.name}${i.format ? ` (${i.format})` : ''} × ${i.quantity}${i.unit_price !== null ? ` — ${i.unit_price * i.quantity} сом` : ' — цена по запросу'}`,
+      ),
+      '',
+      total ? `💰 Сумма: ${total} сом${hasUnpriced ? ' + позиции по запросу' : ''}` : '💰 Сумма: уточнить',
+      `${method === 'pickup' ? '🏠 Самовывоз' : '🚗 Доставка'}${date ? `, ${date.split('-').reverse().join('.')}` : ''}${time ? ` ${time}` : ''}`,
+      address ? `📍 ${address}` : '',
+      comment ? `💬 ${comment}` : '',
+      '',
+      `Оплата: проверьте поступление с комментарием ${orderCode}`,
+    ].filter((l, idx, arr) => l !== '' || (idx > 0 && arr[idx - 1] !== ''));
+    try {
+      const q = new URLSearchParams({ phone: notifyPhone, apikey: apiKey, text: lines.join('\n').slice(0, 3000) });
+      const r = await fetch(`https://api.callmebot.com/whatsapp.php?${q.toString()}`);
+      if (!r.ok) console.error('WhatsApp notify failed', r.status, await r.text());
+      return r.ok;
+    } catch (err) {
+      console.error('WhatsApp notify request failed', err);
+      return false;
+    }
+  };
+
+  // 2) Запись в Supabase для CRM.
+  const save = async (): Promise<boolean> => {
+    const url = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL)?.trim().replace(/\/$/, '');
+    const key = (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY)?.trim();
+    if (!url || !key) return false;
+    const headers = { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' };
+    try {
+      const clientRes = await fetch(`${url}/rest/v1/clients?on_conflict=phone`, {
+        method: 'POST',
+        headers: { ...headers, Prefer: 'resolution=merge-duplicates,return=representation' },
+        body: JSON.stringify({ name, phone }),
+      });
+      const clientRows = clientRes.ok ? ((await clientRes.json()) as { id: string }[]) : [];
+      const orderRes = await fetch(`${url}/rest/v1/orders`, {
+        method: 'POST',
+        headers: { ...headers, Prefer: 'return=minimal' },
+        body: JSON.stringify({
+          order_code: orderCode,
+          client_id: clientRows[0]?.id ?? null,
+          client_name: name,
+          client_phone: phone,
+          items,
+          total,
+          has_unpriced: hasUnpriced,
+          pickup_date: date,
+          pickup_time: time || null,
+          method,
+          address: address || null,
+          comment: comment || null,
+          message: message || null,
+          lang,
+        }),
+      });
+      if (!orderRes.ok) console.error('Supabase order insert failed', orderRes.status, await orderRes.text());
+      return orderRes.ok;
+    } catch (err) {
+      console.error('Supabase request failed', err);
+      return false;
+    }
+  };
+
+  const [notified, saved] = await Promise.all([notify(), save()]);
+  res.json({ saved, notified });
+});
+
 // ── Оплата картой: Stripe Checkout, только тестовый режим (sandbox) ──
 // Цены берутся из меню на сервере, а не из браузера клиента.
 app.post('/api/checkout', async (req, res) => {
