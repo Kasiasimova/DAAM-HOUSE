@@ -406,9 +406,10 @@ export default function App() {
     setSubmittedLead(submission);
     markOrderSent();
 
-    // Сохраняем заказ в CRM (Supabase). Ошибка сохранения не мешает клиенту оплатить и отправить заказ.
+    // Сохраняем заказ в CRM (Supabase) и шлём уведомление владельцу в WhatsApp. Ошибка сохранения не мешает клиенту оплатить и отправить заказ.
     void fetch('/api/orders', {
       method: 'POST',
+      keepalive: true,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         orderCode: submission.id,
@@ -1302,6 +1303,9 @@ export default function App() {
                               <span aria-hidden="true">→</span>
                             </a>
                             <p className="text-xs leading-relaxed text-[#56615B]">{t.done.bankAppHint}</p>
+                            <p className="rounded-lg bg-[#F3ECE0] px-3 py-2 text-sm font-semibold text-[#123C2D]">
+                              {t.done.payCommentHint(submittedLead.id)}
+                            </p>
                           </div>
                         </div>
                       </div>
