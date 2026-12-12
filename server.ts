@@ -401,7 +401,7 @@ app.post('/api/orders', async (req, res) => {
 
   // 2) Запись в Supabase для CRM.
   const save = async (): Promise<boolean> => {
-    const url = process.env.SUPABASE_URL?.trim().replace(/\/$/, '');
+    const url = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL)?.trim().replace(/\/$/, '');
     const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
     if (!url || !key) return false;
     const headers = { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' };
