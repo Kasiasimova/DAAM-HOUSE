@@ -58,7 +58,7 @@ export interface WorkflowStep {
 }
 
 export const BRAND_ASSETS = {
-  logo: '/assets/aistudio/____________ChatGPT_29_____._2026__.__03_16_36_e1de6281.png',
+  logo: '/assets/daam/logo-daam-house.png',
   hero: '/assets/aistudio/____________ChatGPT_28_____._2026__.__12_07_24_91136cb3.png',
   container1kg: '/assets/aistudio/photo_2026-11-28_14-52-20_aba94527.jpg',
   bowlsAssortment: '/assets/aistudio/____________ChatGPT_28_____._2026__.__12_07_40_c0ac4855.png',
