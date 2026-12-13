@@ -201,6 +201,9 @@ export interface Translations {
     sendTitle: string;
     sendText: string;
     sendBtn: string;
+    sendUnpaidBtn: string;
+    paidStatus: string;
+    unpaidStatus: string;
     step2Text: (sum: string) => string;
     step2TextNoSum: string;
     bankAppBtn: string;
@@ -485,6 +488,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       sendTitle: 'Шаг 2. После оплаты отправьте заказ',
       sendText: 'Оплатили? Вернитесь на эту страницу и нажмите кнопку ниже: откроется WhatsApp с вашим заказом, нажмите там «Отправить» и следом пришлите скриншот чека.',
       sendBtn: 'Я оплатил(а), отправить заказ в WhatsApp',
+      sendUnpaidBtn: 'Ещё не оплатил(а), отправить заказ',
+      paidStatus: '✅ ОПЛАЧЕНО — чек отправляю следующим сообщением',
+      unpaidStatus: '❌ НЕ ОПЛАЧЕНО',
       step2Text: (sum) => `Оплатите ${sum}. С телефона нажмите на свой банк — приложение откроется сразу с получателем DAAM HOUSE. С компьютера отсканируйте QR-код камерой телефона.`,
       step2TextNoSum: 'Сумму подтвердим в WhatsApp, после этого отсканируйте QR-код в приложении банка и оплатите.',
       bankAppBtn: 'Оплатить в приложении банка',
@@ -762,6 +768,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       sendTitle: '2-кадам. Төлөгөндөн кийин буюртманы жөнөтүңүз',
       sendText: 'Төлөдүңүзбү? Ушул баракка кайтып, төмөнкү баскычты басыңыз: буюртмаңыз менен WhatsApp ачылат, ал жерден «Жөнөтүү» басып, андан кийин чектин скриншотун жөнөтүңүз.',
       sendBtn: 'Төлөдүм, буюртманы WhatsApp’ка жөнөтүү',
+      sendUnpaidBtn: 'Азырынча төлөй элекмин, буюртманы жөнөтүү',
+      paidStatus: '✅ ТӨЛӨНДҮ — чекти кийинки билдирүү менен жөнөтөм',
+      unpaidStatus: '❌ ТӨЛӨНӨ ЭЛЕК',
       step2Text: (sum) => `${sum} төлөңүз. Телефондон банкыңызды басыңыз — тиркеме дароо DAAM HOUSE алуучусу менен ачылат. Компьютерден QR-кодду телефондун камерасы менен сканерлеңиз.`,
       step2TextNoSum: 'Сумманы WhatsApp’та ырастайбыз, андан кийин банк тиркемесинде QR-кодду сканерлеп төлөңүз.',
       bankAppBtn: 'Банк тиркемесинде төлөө',

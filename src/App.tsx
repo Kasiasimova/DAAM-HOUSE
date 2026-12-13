@@ -400,7 +400,7 @@ export default function App() {
         finalMessage = `${cartSummary}\n\n${t.orderMessage.clientNoteLabel} ${trimmedMessage}`;
       }
     }
-    finalMessage = `${finalMessage}\n\n${formatOrderDetails(orderDetails, lang).join('\n')}${cart.length > 0 && cart.every((i) => i.unitPrice !== null) ? `\n\n${t.done.paidLine}` : ''}`;
+    finalMessage = `${finalMessage}\n\n${formatOrderDetails(orderDetails, lang).join('\n')}`;
 
     setFormError(null);
     const submission: LeadSubmission = {
@@ -422,7 +422,7 @@ export default function App() {
     // отправляет заказ в WhatsApp. Сразу WhatsApp открываем только если есть позиции
     // с ценой по запросу: тогда сумму нужно сначала согласовать.
     if (submission.hasUnpriced) {
-      const win = window.open(buildLeadWhatsAppUrl(submission), '_blank');
+      const win = window.open(buildLeadWhatsAppUrl(submission, 'unpaid'), '_blank');
       if (win) win.opener = null;
     }
 
@@ -461,8 +461,12 @@ export default function App() {
     return true;
   };
 
-  const buildLeadWhatsAppUrl = (lead: LeadSubmission) =>
-    buildWhatsAppUrl(t.orderMessage.leadWhatsappHeader(lead.id, lead.name, lead.phone, lead.message));
+  const buildLeadWhatsAppUrl = (lead: LeadSubmission, payment: 'paid' | 'unpaid') => {
+    const status = payment === 'paid' ? t.done.paidStatus : t.done.unpaidStatus;
+    return buildWhatsAppUrl(
+      `${status}\n${t.orderMessage.leadWhatsappHeader(lead.id, lead.name, lead.phone, lead.message)}`,
+    );
+  };
 
   const handleLeadSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -1354,13 +1358,21 @@ export default function App() {
                         <p className="text-sm font-semibold text-[#123C2D]">{t.done.sendTitle}</p>
                         <p className="mt-1 text-sm text-[#56615B]">{t.done.sendText}</p>
                         <a
-                          href={buildLeadWhatsAppUrl(submittedLead)}
+                          href={buildLeadWhatsAppUrl(submittedLead, 'paid')}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="mt-3 flex min-h-[50px] items-center justify-center gap-2 rounded-lg bg-[#1F8A4C] px-5 text-base font-semibold text-white transition-colors hover:bg-[#18703D]"
                         >
                           <MessageCircle className="h-5 w-5" />
                           <span>{t.done.sendBtn}</span>
+                        </a>
+                        <a
+                          href={buildLeadWhatsAppUrl(submittedLead, 'unpaid')}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-2 flex min-h-[46px] items-center justify-center rounded-lg border border-[#123C2D]/30 bg-white px-5 text-sm font-semibold text-[#123C2D] transition-colors hover:bg-[#F3ECE0]"
+                        >
+                          {t.done.sendUnpaidBtn}
                         </a>
                       </div>
 
