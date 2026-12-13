@@ -29,8 +29,16 @@ import {
 import { PaymentQrCard } from './components/PaymentQrCard';
 
 // Ссылка из QR-кода Demir Bank (PayQR). На телефоне открывает список банковских приложений.
-const PAYQR_URL =
-  'https://pay.payqr.kg/#00020101021132590015qr.demirbank.kg01047001101611800003921861621202111302125204482953034175909DEMIRBANK6304135F';
+const ELQR_PAYLOAD =
+  '00020101021132590015qr.demirbank.kg01047001101611800003921861621202111302125204482953034175909DEMIRBANK6304135F';
+const PAYQR_URL = `https://pay.payqr.kg/#${ELQR_PAYLOAD}`;
+// Прямые ссылки в приложения банков (формат ELQR: префикс банка + # + данные QR).
+// Работают без сайта pay.payqr.kg. Префиксы из библиотеки @qr-kg/elqr-js.
+const BANK_APP_LINKS = [
+  { name: 'MBANK', href: `https://app.mbank.kg/qr/#${ELQR_PAYLOAD}` },
+  { name: 'O!Деньги', href: `https://api.dengi.o.kg/#${ELQR_PAYLOAD}` },
+  { name: 'Bakai', href: `https://bakai.app/#${ELQR_PAYLOAD}` },
+];
 import { ChatBotsWidget } from './components/ChatBotsWidget';
 import { DishDetailModal } from './components/DishDetailModal';
 import { ProcessVideoPlayer } from './components/ProcessVideoPlayer';
@@ -252,6 +260,8 @@ export default function App() {
   };
 
   const addDishToCart = (dish: DishItem, format: FormatOption, quantity = 1) => {
+    // Новый заказ после уже оформленного: снова показываем форму с датой, временем и адресом.
+    if (submittedLead) setSubmittedLead(null);
     const key = getItemKey(dish.id, format.label);
     setCart((prev) => {
       const existing = prev.find((item) => item.key === key);
@@ -279,6 +289,8 @@ export default function App() {
   };
 
   const addFestiveSetToCart = (setItem: FestiveSet) => {
+    // Новый заказ после уже оформленного: снова показываем форму с датой, временем и адресом.
+    if (submittedLead) setSubmittedLead(null);
     const key = getItemKey(setItem.id, 'set');
     setCart((prev) => {
       const existing = prev.find((item) => item.key === key);
@@ -406,10 +418,13 @@ export default function App() {
     setSubmittedLead(submission);
     markOrderSent();
 
-    // Сразу открываем WhatsApp с готовым заказом: клиенту остаётся нажать «Отправить».
-    // Если браузер не дал открыть окно, на экране остаётся зелёная кнопка WhatsApp.
-    const win = window.open(buildLeadWhatsAppUrl(submission), '_blank');
-    if (win) win.opener = null;
+    // Сначала клиент оплачивает (экран оплаты остаётся открытым), потом одной кнопкой
+    // отправляет заказ в WhatsApp. Сразу WhatsApp открываем только если есть позиции
+    // с ценой по запросу: тогда сумму нужно сначала согласовать.
+    if (submission.hasUnpriced) {
+      const win = window.open(buildLeadWhatsAppUrl(submission), '_blank');
+      if (win) win.opener = null;
+    }
 
     // Сохраняем заказ в CRM (Supabase) и шлём уведомление владельцу в WhatsApp. Ошибка сохранения не мешает клиенту оплатить и отправить заказ.
     void fetch('/api/orders', {
@@ -1300,16 +1315,34 @@ export default function App() {
                                 ? t.done.step2Text(formatSom(submittedLead.total))
                                 : t.done.step2TextNoSum}
                             </p>
-                            <a
-                              href={PAYQR_URL}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-lg bg-[#123C2D] px-5 text-base font-semibold text-[#FAF7F2] transition-colors hover:bg-[#0E3024]"
-                            >
-                              <span>{t.done.bankAppBtn}</span>
-                              <span aria-hidden="true">→</span>
-                            </a>
+                            <div className="grid grid-cols-2 gap-2">
+                              {BANK_APP_LINKS.map((bank) => (
+                                <a
+                                  key={bank.name}
+                                  href={bank.href}
+                                  className="flex min-h-[50px] items-center justify-center rounded-lg bg-[#123C2D] px-3 text-base font-semibold text-[#FAF7F2] transition-colors hover:bg-[#0E3024]"
+                                >
+                                  {bank.name}
+                                </a>
+                              ))}
+                              <a
+                                href={PAYQR_URL}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex min-h-[50px] items-center justify-center rounded-lg border-2 border-[#123C2D] bg-white px-3 text-base font-semibold text-[#123C2D] transition-colors hover:bg-[#F3ECE0]"
+                              >
+                                {t.done.otherBankBtn}
+                              </a>
+                            </div>
                             <p className="text-xs leading-relaxed text-[#56615B]">{t.done.bankAppHint}</p>
+                            <a
+                              href="/assets/daam/qr-demir-bank.png"
+                              download="DAAM-HOUSE-QR-oplata.png"
+                              className="flex min-h-[46px] w-full items-center justify-center rounded-lg border border-[#123C2D]/30 bg-white px-5 text-sm font-semibold text-[#123C2D] transition-colors hover:bg-[#F3ECE0]"
+                            >
+                              {t.done.saveQrBtn}
+                            </a>
+                            <p className="text-xs leading-relaxed text-[#56615B]">{t.done.saveQrHint}</p>
                             <p className="rounded-lg bg-[#F3ECE0] px-3 py-2 text-sm font-semibold text-[#123C2D]">
                               {t.done.payCommentHint(submittedLead.id)}
                             </p>
