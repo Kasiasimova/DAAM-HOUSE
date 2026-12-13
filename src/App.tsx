@@ -215,7 +215,7 @@ export default function App() {
   const navLinks = useMemo(
     () => [
       { href: '#menu', label: t.nav.menu },
-      { href: '#sets', label: t.nav.sets },
+      ...(FESTIVE_SETS.length > 0 ? [{ href: '#sets', label: t.nav.sets }] : []),
       { href: '#how-it-works', label: t.nav.howItWorks },
       { href: '#contacts', label: t.nav.contacts },
     ],
@@ -461,7 +461,7 @@ export default function App() {
   const totalCatalogCount =
     menuGroups.reduce((sum, g) => sum + g.items.length, 0) + FESTIVE_SETS.length;
   const showGroup = (id: MenuSectionTab) => menuCategory === 'all' || menuCategory === id;
-  const showSets = menuCategory === 'all' || menuCategory === 'sets';
+  const showSets = FESTIVE_SETS.length > 0 && (menuCategory === 'all' || menuCategory === 'sets');
 
   const renderDishCard = (dish: DishItem) => {
     const activeFormat = getActiveFormat(dish);
@@ -854,7 +854,9 @@ export default function App() {
                     id: g.id,
                     label: `${t.menu.groupTitles[g.id]} (${g.items.length})`,
                   })),
-                  { id: 'sets', label: `${t.menu.tabSets} (${FESTIVE_SETS.length})` },
+                  ...(FESTIVE_SETS.length > 0
+                    ? [{ id: 'sets' as const, label: `${t.menu.tabSets} (${FESTIVE_SETS.length})` }]
+                    : []),
                 ] as { id: MenuFilterCategory; label: string }[]
               ).map((tab) => {
                 const selected = menuCategory === tab.id;
