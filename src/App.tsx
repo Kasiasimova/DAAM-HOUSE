@@ -414,10 +414,13 @@ export default function App() {
     setSubmittedLead(submission);
     markOrderSent();
 
-    // Сразу открываем WhatsApp с готовым заказом: клиенту остаётся нажать «Отправить».
-    // Если браузер не дал открыть окно, на экране остаётся зелёная кнопка WhatsApp.
-    const win = window.open(buildLeadWhatsAppUrl(submission), '_blank');
-    if (win) win.opener = null;
+    // Сначала клиент оплачивает (экран оплаты остаётся открытым), потом одной кнопкой
+    // отправляет заказ в WhatsApp. Сразу WhatsApp открываем только если есть позиции
+    // с ценой по запросу: тогда сумму нужно сначала согласовать.
+    if (submission.hasUnpriced) {
+      const win = window.open(buildLeadWhatsAppUrl(submission), '_blank');
+      if (win) win.opener = null;
+    }
 
     // Сохраняем заказ в CRM (Supabase) и шлём уведомление владельцу в WhatsApp. Ошибка сохранения не мешает клиенту оплатить и отправить заказ.
     void fetch('/api/orders', {
