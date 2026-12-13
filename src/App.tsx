@@ -406,6 +406,11 @@ export default function App() {
     setSubmittedLead(submission);
     markOrderSent();
 
+    // Сразу открываем WhatsApp с готовым заказом: клиенту остаётся нажать «Отправить».
+    // Если браузер не дал открыть окно, на экране остаётся зелёная кнопка WhatsApp.
+    const win = window.open(buildLeadWhatsAppUrl(submission), '_blank');
+    if (win) win.opener = null;
+
     // Сохраняем заказ в CRM (Supabase) и шлём уведомление владельцу в WhatsApp. Ошибка сохранения не мешает клиенту оплатить и отправить заказ.
     void fetch('/api/orders', {
       method: 'POST',
