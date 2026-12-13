@@ -260,6 +260,8 @@ export default function App() {
   };
 
   const addDishToCart = (dish: DishItem, format: FormatOption, quantity = 1) => {
+    // Новый заказ после уже оформленного: снова показываем форму с датой, временем и адресом.
+    if (submittedLead) setSubmittedLead(null);
     const key = getItemKey(dish.id, format.label);
     setCart((prev) => {
       const existing = prev.find((item) => item.key === key);
@@ -287,6 +289,8 @@ export default function App() {
   };
 
   const addFestiveSetToCart = (setItem: FestiveSet) => {
+    // Новый заказ после уже оформленного: снова показываем форму с датой, временем и адресом.
+    if (submittedLead) setSubmittedLead(null);
     const key = getItemKey(setItem.id, 'set');
     setCart((prev) => {
       const existing = prev.find((item) => item.key === key);
