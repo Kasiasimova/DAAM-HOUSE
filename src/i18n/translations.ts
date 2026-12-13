@@ -206,6 +206,8 @@ export interface Translations {
     bankAppBtn: string;
     bankAppCallout: string;
     bankAppHint: string;
+    saveQrBtn: string;
+    saveQrHint: string;
     payCommentHint: (code: string) => string;
     detailsTitle: string;
   };
@@ -487,6 +489,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       bankAppBtn: 'Оплатить в приложении банка',
       bankAppCallout: '👇 Чтобы оплатить, нажмите зелёную кнопку ниже',
       bankAppHint: 'Откроется список банков: MBANK, O!Bank, Optima24, Элкарт и другие. Выберите свой, получатель — DAAM HOUSE.',
+      saveQrBtn: 'Сохранить QR-код в галерею',
+      saveQrHint: 'Если кнопка банка не открылась: сохраните QR-код, откройте приложение своего банка → «Оплата по QR» → выберите картинку из галереи.',
       payCommentHint: (code) => `В комментарии к платежу укажите номер заказа: ${code}. Так мы сразу найдём вашу оплату.`,
       detailsTitle: 'Посмотреть мой заказ',
     },
@@ -761,6 +765,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       bankAppBtn: 'Банк тиркемесинде төлөө',
       bankAppCallout: '👇 Төлөө үчүн төмөнкү жашыл баскычты басыңыз',
       bankAppHint: 'Банктардын тизмеси ачылат: MBANK, O!Bank, Optima24, Элкарт жана башкалар. Өзүңүздүкүн тандаңыз, алуучу — DAAM HOUSE.',
+      saveQrBtn: 'QR-кодду галереяга сактоо',
+      saveQrHint: 'Банк баскычы ачылбаса: QR-кодду сактап, банкыңыздын тиркемесин ачыңыз → «QR менен төлөө» → галереядан сүрөттү тандаңыз.',
       payCommentHint: (code) => `Төлөмдүн комментарийине буюртманын номерин жазыңыз: ${code}. Ошондо төлөмүңүздү дароо табабыз.`,
       detailsTitle: 'Менин буюртмамды көрүү',
     },
