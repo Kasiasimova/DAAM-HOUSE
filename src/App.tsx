@@ -29,8 +29,16 @@ import {
 import { PaymentQrCard } from './components/PaymentQrCard';
 
 // Ссылка из QR-кода Demir Bank (PayQR). На телефоне открывает список банковских приложений.
-const PAYQR_URL =
-  'https://pay.payqr.kg/#00020101021132590015qr.demirbank.kg01047001101611800003921861621202111302125204482953034175909DEMIRBANK6304135F';
+const ELQR_PAYLOAD =
+  '00020101021132590015qr.demirbank.kg01047001101611800003921861621202111302125204482953034175909DEMIRBANK6304135F';
+const PAYQR_URL = `https://pay.payqr.kg/#${ELQR_PAYLOAD}`;
+// Прямые ссылки в приложения банков (формат ELQR: префикс банка + # + данные QR).
+// Работают без сайта pay.payqr.kg. Префиксы из библиотеки @qr-kg/elqr-js.
+const BANK_APP_LINKS = [
+  { name: 'MBANK', href: `https://app.mbank.kg/qr/#${ELQR_PAYLOAD}` },
+  { name: 'O!Деньги', href: `https://api.dengi.o.kg/#${ELQR_PAYLOAD}` },
+  { name: 'Bakai', href: `https://bakai.app/#${ELQR_PAYLOAD}` },
+];
 import { ChatBotsWidget } from './components/ChatBotsWidget';
 import { DishDetailModal } from './components/DishDetailModal';
 import { ProcessVideoPlayer } from './components/ProcessVideoPlayer';
@@ -1300,15 +1308,25 @@ export default function App() {
                                 ? t.done.step2Text(formatSom(submittedLead.total))
                                 : t.done.step2TextNoSum}
                             </p>
-                            <a
-                              href={PAYQR_URL}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-lg bg-[#123C2D] px-5 text-base font-semibold text-[#FAF7F2] transition-colors hover:bg-[#0E3024]"
-                            >
-                              <span>{t.done.bankAppBtn}</span>
-                              <span aria-hidden="true">→</span>
-                            </a>
+                            <div className="grid grid-cols-2 gap-2">
+                              {BANK_APP_LINKS.map((bank) => (
+                                <a
+                                  key={bank.name}
+                                  href={bank.href}
+                                  className="flex min-h-[50px] items-center justify-center rounded-lg bg-[#123C2D] px-3 text-base font-semibold text-[#FAF7F2] transition-colors hover:bg-[#0E3024]"
+                                >
+                                  {bank.name}
+                                </a>
+                              ))}
+                              <a
+                                href={PAYQR_URL}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex min-h-[50px] items-center justify-center rounded-lg border-2 border-[#123C2D] bg-white px-3 text-base font-semibold text-[#123C2D] transition-colors hover:bg-[#F3ECE0]"
+                              >
+                                {t.done.otherBankBtn}
+                              </a>
+                            </div>
                             <p className="text-xs leading-relaxed text-[#56615B]">{t.done.bankAppHint}</p>
                             <a
                               href="/assets/daam/qr-demir-bank.png"
