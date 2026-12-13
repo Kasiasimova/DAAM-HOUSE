@@ -1330,23 +1330,14 @@ export default function App() {
                                 </a>
                               ))}
                               <a
-                                href={PAYQR_URL}
-                                target="_blank"
-                                rel="noopener noreferrer"
+                                href="/assets/daam/qr-demir-bank.png"
+                                download="DAAM-HOUSE-QR-oplata.png"
                                 className="flex min-h-[50px] items-center justify-center rounded-lg border-2 border-[#123C2D] bg-white px-3 text-base font-semibold text-[#123C2D] transition-colors hover:bg-[#F3ECE0]"
                               >
                                 {t.done.otherBankBtn}
                               </a>
                             </div>
                             <p className="text-xs leading-relaxed text-[#56615B]">{t.done.bankAppHint}</p>
-                            <a
-                              href="/assets/daam/qr-demir-bank.png"
-                              download="DAAM-HOUSE-QR-oplata.png"
-                              className="flex min-h-[46px] w-full items-center justify-center rounded-lg border border-[#123C2D]/30 bg-white px-5 text-sm font-semibold text-[#123C2D] transition-colors hover:bg-[#F3ECE0]"
-                            >
-                              {t.done.saveQrBtn}
-                            </a>
-                            <p className="text-xs leading-relaxed text-[#56615B]">{t.done.saveQrHint}</p>
                             <p className="rounded-lg bg-[#F3ECE0] px-3 py-2 text-sm font-semibold text-[#123C2D]">
                               {t.done.payCommentHint(submittedLead.id)}
                             </p>
