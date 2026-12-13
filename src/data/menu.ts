@@ -2,8 +2,8 @@ import type { Language } from '../i18n/translations';
 import type { PhotoCropMode } from '../types';
 import {
   SHEET_SALADS,
-  SNACK_ITEMS,
-  HOT_ITEMS,
+  SNACK_ITEMS as SHEET_SNACK_ITEMS,
+  HOT_ITEMS as SHEET_HOT_ITEMS,
   SHEET_BAKERY,
   PIZZA_ITEMS,
   DRINK_ITEMS,
@@ -474,11 +474,30 @@ const BASE_BAKERY: DishItem[] = [
   },
 ];
 
-export const SALADS: DishItem[] = [...BASE_SALADS, ...SHEET_SALADS];
+// Временно скрыты с сайта по просьбе владельца (не успевает готовить).
+// Чтобы вернуть блюдо, удалите его id из этого списка.
+export const HIDDEN_DISH_IDS = new Set<string>([
+  'salad-shampinony',
+  'salad-shpinat-tunets',
+  'salad-milye-kroshki',
+  'snack-mandarinka',
+  'snack-rulety-apelsin',
+  'hot-golen',
+  'hot-krylyshki',
+  'bakery-boorsok',
+  'bakery-samsa',
+  'bakery-mini-samsy-kurica',
+  'bakery-kattama',
+]);
+const visible = (items: DishItem[]) => items.filter((d) => !HIDDEN_DISH_IDS.has(d.id));
+
+export const SALADS: DishItem[] = visible([...BASE_SALADS, ...SHEET_SALADS]);
 // «Выпечка» (общая карточка) скрыта по просьбе владельца.
-export const BAKERY_ITEMS: DishItem[] = [...SHEET_BAKERY];
+export const BAKERY_ITEMS: DishItem[] = visible([...SHEET_BAKERY]);
 export const HIDDEN_BAKERY = BASE_BAKERY;
-export { SNACK_ITEMS, HOT_ITEMS, PIZZA_ITEMS, DRINK_ITEMS, BOARD_ITEMS };
+export const SNACK_ITEMS: DishItem[] = visible(SHEET_SNACK_ITEMS);
+export const HOT_ITEMS: DishItem[] = visible(SHEET_HOT_ITEMS);
+export { PIZZA_ITEMS, DRINK_ITEMS, BOARD_ITEMS };
 
 export const ALL_DISHES: DishItem[] = [
   ...SALADS,
@@ -490,7 +509,8 @@ export const ALL_DISHES: DishItem[] = [
   ...DRINK_ITEMS,
 ];
 
-export const FESTIVE_SETS: FestiveSet[] = [
+// Праздничные наборы временно скрыты с сайта. Чтобы вернуть, замените FESTIVE_SETS = [] на HIDDEN_FESTIVE_SETS.
+export const HIDDEN_FESTIVE_SETS: FestiveSet[] = [
   {
     id: 'set-family',
     code: { ru: 'Набор № 1', ky: 'Топтом № 1' },
@@ -591,6 +611,7 @@ export const FESTIVE_SETS: FestiveSet[] = [
     image: BRAND_ASSETS.hero,
   },
 ];
+export const FESTIVE_SETS: FestiveSet[] = [];
 
 export function getLocalizedItemName(id: string, fallback: string, lang: Language): string {
   const dish = ALL_DISHES.find((d) => d.id === id);
@@ -613,12 +634,12 @@ export const HOW_IT_WORKS_STEPS: WorkflowStep[] = [
   {
     number: '01',
     title: {
-      ru: 'Выбираете блюда или набор',
-      ky: 'Тамактарды же топтомду тандайсыз',
+      ru: 'Выбираете блюда',
+      ky: 'Тамактарды тандайсыз',
     },
     description: {
-      ru: 'Добавьте в заказ салаты по 1 кг, выпечку, самсы, бурсоки, фруктовые чаи или праздничный набор по числу гостей и отправьте заявку через сайт или WhatsApp.',
-      ky: '1 кг салаттарды, бышырма, самсы, боорсок, жемиш чайлары же коноктордун санына жараша майрамдык топтомду тандап, сайт же WhatsApp аркылуу өтүнмө жөнөтүңүз.',
+      ru: 'Добавьте в заказ салаты по 1 кг, закуски и торты-салаты, боорсок, сырные или фруктовые сеты и фруктовые чаи по числу гостей и отправьте заявку через сайт или WhatsApp.',
+      ky: 'Коноктордун санына жараша 1 кг салаттарды, закускаларды жана торт-салаттарды, боорсокту, сыр же жемиш сеттерин жана жемиш чайларын тандап, сайт же WhatsApp аркылуу өтүнмө жөнөтүңүз.',
     },
   },
   {
@@ -628,8 +649,8 @@ export const HOW_IT_WORKS_STEPS: WorkflowStep[] = [
       ky: 'Курамын жана убактысын макулдашабыз',
     },
     description: {
-      ru: 'Уточняем вес, итоговую стоимость, предпочтения по составу и удобное время доставки по Бишкеку. Для праздничных наборов принимаем предзаказ за 24–48 часов.',
-      ky: 'Салмагын, жалпы баасын, курамы боюнча каалооңузду жана Бишкек боюнча ыңгайлуу жеткирүү убактысын тактайбыз. Майрамдык топтомдорго 24–48 саат мурун алдын ала буюртма кабыл алынат.',
+      ru: 'Уточняем вес, итоговую стоимость, предпочтения по составу и удобное время доставки по Бишкеку. Заказы принимаем заранее, за 24–48 часов.',
+      ky: 'Салмагын, жалпы баасын, курамы боюнча каалооңузду жана Бишкек боюнча ыңгайлуу жеткирүү убактысын тактайбыз. Буюртмалар 24–48 саат мурун кабыл алынат.',
     },
   },
   {
