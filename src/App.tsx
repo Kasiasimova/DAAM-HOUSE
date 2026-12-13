@@ -1496,17 +1496,7 @@ export default function App() {
 
             {/* 2. Оплата: QR-код, WhatsApp и напоминание про чек */}
             <div className="mx-auto mt-10 max-w-3xl space-y-5">
-              {orderSent ? (
-                <PaymentQrCard lang={lang} />
-              ) : (
-                <div className="flex items-start gap-3 rounded-2xl border border-dashed border-[#123C2D]/25 bg-white p-5">
-                  <QrCode className="mt-0.5 h-5 w-5 shrink-0 text-[#123C2D]" strokeWidth={1.8} />
-                  <div>
-                    <p className="text-sm font-semibold text-[#123C2D]">{t.payment.title}</p>
-                    <p className="mt-1 text-sm leading-relaxed text-[#56615B]">{t.payment.lockedText}</p>
-                  </div>
-                </div>
-              )}
+              {orderSent && <PaymentQrCard lang={lang} />}
               <div className="flex items-start gap-3 rounded-2xl border border-[#C9A45C]/50 bg-[#FBF5E8] p-5">
                 <Bell className="mt-0.5 h-5 w-5 shrink-0 text-[#8A6A2B]" strokeWidth={1.8} />
                 <div>
