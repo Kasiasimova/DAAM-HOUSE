@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { track } from './lib/pixel';
 import {
   ArrowRight,
   Check,
@@ -117,6 +118,17 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [selectedDish, setSelectedDish] = useState<DishItem | null>(null);
+
+  useEffect(() => {
+    if (selectedDish) {
+      track('ViewContent', {
+        content_type: 'product',
+        content_ids: [selectedDish.id],
+        content_name: selectedDish.name.ru,
+        content_category: selectedDish.category.ru,
+      });
+    }
+  }, [selectedDish]);
   const [cart, setCart] = useState<CartItem[]>([]);
   // Возврат со страницы оплаты Stripe: ?payment=success | cancel
   const [paymentStatus, setPaymentStatus] = useState<'success' | 'cancel' | null>(() => {
@@ -263,6 +275,13 @@ export default function App() {
     // Новый заказ после уже оформленного: снова показываем форму с датой, временем и адресом.
     if (submittedLead) setSubmittedLead(null);
     const key = getItemKey(dish.id, format.label);
+    track('AddToCart', {
+      content_type: 'product',
+      content_ids: [dish.id],
+      content_name: dish.name.ru,
+      value: format.price !== null ? format.price * quantity : undefined,
+      currency: 'KGS',
+    });
     setCart((prev) => {
       const existing = prev.find((item) => item.key === key);
       if (existing) {
@@ -417,6 +436,12 @@ export default function App() {
     };
     setSubmittedLead(submission);
     markOrderSent();
+    track('Lead', {
+      content_ids: cart.map((i) => i.id),
+      num_items: cart.reduce((sum, i) => sum + i.quantity, 0),
+      value: submission.total,
+      currency: 'KGS',
+    });
 
     // Сначала клиент оплачивает (экран оплаты остаётся открытым), потом одной кнопкой
     // отправляет заказ в WhatsApp. Сразу WhatsApp открываем только если есть позиции
@@ -1515,6 +1540,7 @@ export default function App() {
                     </p>
                     <a
                       href={CONTACT_INFO.whatsappUrl}
+                      onClick={() => track('Contact', { method: 'whatsapp' })}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#123C2D] px-4 text-sm font-semibold text-[#FAF7F2] transition-colors hover:bg-[#0D2D22]"
@@ -1542,6 +1568,7 @@ export default function App() {
                       <dd className="mt-0.5">
                         <a
                           href={CONTACT_INFO.phoneHref}
+                          onClick={() => track('Contact', { method: 'phone' })}
                           className="font-medium tabular-nums text-[#123C2D] underline-offset-4 hover:underline"
                         >
                           {CONTACT_INFO.phoneDisplay}
