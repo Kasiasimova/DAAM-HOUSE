@@ -5,9 +5,9 @@ import {
   SNACK_ITEMS as SHEET_SNACK_ITEMS,
   HOT_ITEMS as SHEET_HOT_ITEMS,
   SHEET_BAKERY,
-  PIZZA_ITEMS,
+  PIZZA_ITEMS as SHEET_PIZZA_ITEMS,
   DRINK_ITEMS,
-  BOARD_ITEMS,
+  BOARD_ITEMS as SHEET_BOARD_ITEMS,
 } from './sheetMenu.js';
 
 export type MenuSectionTab = 'salads' | 'snacks' | 'hot' | 'bakery' | 'boards' | 'pizza' | 'drinks';
@@ -493,11 +493,16 @@ const visible = (items: DishItem[]) => items.filter((d) => !HIDDEN_DISH_IDS.has(
 
 export const SALADS: DishItem[] = visible([...BASE_SALADS, ...SHEET_SALADS]);
 // «Выпечка» (общая карточка) скрыта по просьбе владельца.
-export const BAKERY_ITEMS: DishItem[] = visible([...SHEET_BAKERY]);
+// Сейчас на сайте только салаты и фруктовые чаи (по просьбе владельца).
+// Чтобы вернуть группу, уберите `ONLY_SALADS_AND_TEAS ? [] :` в нужной строке.
+const ONLY_SALADS_AND_TEAS = true;
+export const BAKERY_ITEMS: DishItem[] = ONLY_SALADS_AND_TEAS ? [] : visible([...SHEET_BAKERY]);
 export const HIDDEN_BAKERY = BASE_BAKERY;
-export const SNACK_ITEMS: DishItem[] = visible(SHEET_SNACK_ITEMS);
-export const HOT_ITEMS: DishItem[] = visible(SHEET_HOT_ITEMS);
-export { PIZZA_ITEMS, DRINK_ITEMS, BOARD_ITEMS };
+export const SNACK_ITEMS: DishItem[] = ONLY_SALADS_AND_TEAS ? [] : visible(SHEET_SNACK_ITEMS);
+export const HOT_ITEMS: DishItem[] = ONLY_SALADS_AND_TEAS ? [] : visible(SHEET_HOT_ITEMS);
+export const BOARD_ITEMS: DishItem[] = ONLY_SALADS_AND_TEAS ? [] : SHEET_BOARD_ITEMS;
+export const PIZZA_ITEMS: DishItem[] = ONLY_SALADS_AND_TEAS ? [] : SHEET_PIZZA_ITEMS;
+export { DRINK_ITEMS };
 
 export const ALL_DISHES: DishItem[] = [
   ...SALADS,
