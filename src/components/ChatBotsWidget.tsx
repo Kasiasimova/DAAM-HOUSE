@@ -11,6 +11,7 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import { buildWhatsAppUrl } from '../data/menu';
+import { track } from '../lib/pixel';
 import { Language } from '../i18n/translations';
 
 export type ChatBotId = 'menu' | 'banquet' | 'order';
@@ -464,6 +465,7 @@ export function ChatBotsWidget({
               </button>
               <a
                 href={buildWhatsAppUrl(buildChatTranscript())}
+                onClick={() => track('Contact', { method: 'whatsapp_chat' })}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg bg-[#123C2D] px-3.5 text-xs font-semibold text-[#FAF7F2] transition-colors hover:bg-[#0D2D22]"
