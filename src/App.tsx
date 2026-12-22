@@ -814,11 +814,17 @@ export default function App() {
 
       <main id="top">
         {SHOW_POWER_NOTICE && (
-          <div role="note" className="border-b border-[#C9A45C]/50 bg-[#FBF5E8]">
-            <p className="mx-auto flex max-w-6xl items-start gap-2.5 px-4 py-3 text-sm leading-relaxed font-medium text-[#123C2D] sm:px-6 lg:px-8">
-              <Zap className="mt-0.5 h-4 w-4 shrink-0 text-[#8A6A2B]" strokeWidth={1.8} aria-hidden="true" />
-              <span>{t.notice}</span>
-            </p>
+          <div role="note" className="border-b-4 border-[#C9A45C] bg-[#123C2D] text-[#FAF7F2]">
+            <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 sm:flex-row sm:gap-5 sm:px-6 sm:py-8 lg:px-8">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#C9A45C] text-[#123C2D]">
+                <Zap className="h-6 w-6" strokeWidth={2} aria-hidden="true" />
+              </span>
+              <div className="max-w-3xl">
+                <p className="font-display text-2xl leading-tight font-semibold sm:text-3xl">{t.notice.title}</p>
+                <p className="mt-2 text-base leading-relaxed sm:text-lg">{t.notice.text}</p>
+                <p className="mt-2 text-base leading-relaxed font-semibold text-[#E3C27E] sm:text-lg">{t.notice.promise}</p>
+              </div>
+            </div>
           </div>
         )}
 
