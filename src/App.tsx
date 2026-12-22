@@ -17,6 +17,7 @@ import {
   ShoppingBag,
   Trash2,
   X,
+  Zap,
 } from 'lucide-react';
 import { CartDrawer } from './components/CartDrawer';
 import {
@@ -65,6 +66,7 @@ import {
   MenuFilterCategory,
   MenuSectionTab,
   SALADS,
+  SHOW_POWER_NOTICE,
 } from './data/menu';
 import { Language, TRANSLATIONS } from './i18n/translations';
 import { CartItem, LeadSubmission } from './types';
@@ -811,6 +813,15 @@ export default function App() {
       </header>
 
       <main id="top">
+        {SHOW_POWER_NOTICE && (
+          <div role="note" className="border-b border-[#C9A45C]/50 bg-[#FBF5E8]">
+            <p className="mx-auto flex max-w-6xl items-start gap-2.5 px-4 py-3 text-sm leading-relaxed font-medium text-[#123C2D] sm:px-6 lg:px-8">
+              <Zap className="mt-0.5 h-4 w-4 shrink-0 text-[#8A6A2B]" strokeWidth={1.8} aria-hidden="true" />
+              <span>{t.notice}</span>
+            </p>
+          </div>
+        )}
+
         {/* 1. Первый экран (Hero) */}
         <section className="mx-auto max-w-6xl px-4 pt-10 pb-16 sm:px-6 sm:pt-14 sm:pb-24 lg:px-8">
           <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-12">

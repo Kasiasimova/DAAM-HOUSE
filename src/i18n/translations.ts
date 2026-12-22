@@ -2,6 +2,7 @@ export type Language = 'ru' | 'ky';
 
 export interface Translations {
   brandTagline: string;
+  notice: string;
   nav: {
     menu: string;
     sets: string;
@@ -223,6 +224,8 @@ export interface Translations {
 export const TRANSLATIONS: Record<Language, Translations> = {
   ru: {
     brandTagline: 'Весь стол под ключ',
+    notice:
+      'Из-за перебоев с электричеством часть выпечки временно убрали из меню. Салаты готовим и доставляем вовремя.',
     nav: {
       menu: 'Меню',
       sets: 'Наборы',
@@ -508,6 +511,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
   },
   ky: {
     brandTagline: 'Бүт дасторкон даяр',
+    notice:
+      'Электр энергиясы өчүп жаткандыктан, бышырмалардын бир бөлүгүн менюдан убактылуу алып койдук. Салаттарды өз убагында даярдап, жеткиребиз.',
     nav: {
       menu: 'Меню',
       sets: 'Топтомдор',

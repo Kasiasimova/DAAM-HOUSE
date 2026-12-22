@@ -474,6 +474,11 @@ const BASE_BAKERY: DishItem[] = [
   },
 ];
 
+// Ремарка о перебоях с электричеством вверху сайта (текст: notice в translations.ts).
+// Когда свет наладится, замените true на false.
+// Чат-бот знает о перебоях из server.ts (DAAM_HOUSE_KNOWLEDGE), там строку нужно убрать отдельно.
+export const SHOW_POWER_NOTICE: boolean = true;
+
 // Временно скрыты с сайта по просьбе владельца (не успевает готовить).
 // Чтобы вернуть блюдо, удалите его id из этого списка.
 export const HIDDEN_DISH_IDS = new Set<string>([
