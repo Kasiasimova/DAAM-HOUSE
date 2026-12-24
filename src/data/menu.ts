@@ -67,12 +67,20 @@ export const BRAND_ASSETS = {
   whatsappQr: '/assets/aistudio/photo_2026-11-28_14-11-45_a6ef5e32.jpg',
   whatsappPreview: '/assets/aistudio/DAAM_HOUSE_-________WhatsApp_Business_c54c463e.png',
   caesarPhoto: '/assets/aistudio/__________________283c445f.png',
+  orderVideo: '/assets/video/sborka-zakaza.mp4',
+  orderVideoPoster: '/assets/video/sborka-zakaza.jpg',
   servingPhotos: [
     '/assets/daam/podacha-1.jpg',
     '/assets/daam/podacha-2.jpg',
     '/assets/daam/podacha-3.jpg',
   ],
 } as const;
+
+/**
+ * Блюда, чьё фото пока расходится с составом (икра на «Нежности», апельсины и мята в компоте).
+ * Их фото не показываем, пока нет новых снимков.
+ */
+export const SHOWS_OTHER_DISH = new Set(['snack-tort-nezhnost', 'tea-kompot']);
 
 export const CONTACT_INFO = {
   city: { ru: 'Бишкек', ky: 'Бишкек' },

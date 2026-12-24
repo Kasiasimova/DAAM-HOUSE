@@ -788,7 +788,7 @@ export function createScene(
     const dock = !!document.getElementById('orderDock');
     const cartBar = dock ? (H < 720 ? 14 : 64) : 0;
     teaGap = dock ? 68 : 0;
-    const bot = wide ? H - (dock && W < 1500 ? 152 : 74) : Math.min(H * 0.575, H - (H < 700 ? 330 : 304) - cartBar);
+    const bot = wide ? H - (dock && W < 1500 ? 152 : 74) : Math.min(H * 0.575, H - (H < 700 ? 358 : 366) - cartBar);
     stageMid = (top + bot) / 2;
     viewH = Math.max((6.75 * H) / (bot - top), wide ? 0 : 4.15 / cam.aspect);
     const d = viewH / (2 * Math.tan((14 * Math.PI) / 180));
