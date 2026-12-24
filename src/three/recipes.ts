@@ -1,7 +1,7 @@
 /**
  * Из каких вырезанных фото складывается каждое блюдо в 3D-сцене.
- * Слои идут сверху вниз. Второе значение — номер ингредиента в dish.ingredients,
- * оттуда берётся подпись, поэтому состав всегда совпадает с меню.
+ * Слои идут сверху вниз. Второе значение — номер ингредиента в dish.ingredients:
+ * по нему видно, что в воздухе только то, что есть в составе.
  */
 export type SpriteName =
   | 'arugula' | 'beet' | 'broccoli' | 'carrot' | 'cheese' | 'chicken' | 'crouton' | 'cucumber'
@@ -64,6 +64,3 @@ export const TEA_GARNISH: Record<string, SpriteName[]> = {
   'tea-oblepikha-apelsin': ['buckthorn', 'orangeslice', 'dipper', 'orangeslice'],
   'tea-klyukva': ['cranberry', 'orangeslice', 'cinnamon', 'cranberry'],
 };
-
-/** Подпись без скобок: «Соус «Цезарь» (чеснок, …)» → «Соус «Цезарь»». Полный состав остаётся в тексте. */
-export const shortLabel = (s: string) => s.replace(/\s*\(.*\)\s*/, '').trim();

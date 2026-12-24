@@ -4,7 +4,7 @@ import {
   BRAND_ASSETS, DishItem, FormatOption, HOW_IT_WORKS_STEPS, MenuSectionTab, SHOW_POWER_NOTICE, formatSom,
 } from '../data/menu';
 import { Language, TRANSLATIONS } from '../i18n/translations';
-import { RECIPES, TEA_GARNISH, shortLabel } from '../three/recipes';
+import { RECIPES, TEA_GARNISH } from '../three/recipes';
 import type { SceneApi, SceneItem } from '../three/scene';
 import { CartItem } from '../types';
 
@@ -45,7 +45,6 @@ export function MenuFilm(props: MenuFilmProps) {
   const [tea, setTea] = useState(0);
   const [current, setCurrent] = useState<string>('');
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const labelsRef = useRef<HTMLDivElement | null>(null);
   const apiRef = useRef<SceneApi | null>(null);
 
   // «Апельсинка» открывает сайт, поэтому в меню она идёт первой
@@ -89,14 +88,13 @@ export function MenuFilm(props: MenuFilmProps) {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     import('../three/scene')
       .then(({ createScene }) => {
-        if (dead || !canvasRef.current || !labelsRef.current) return;
+        if (dead || !canvasRef.current) return;
         const bound = sceneItems.flatMap((item) => {
           const el = document.querySelector<HTMLElement>(`[data-scene="${item.id}"]`);
           return el ? [{ item, el }] : [];
         });
-        apiRef.current = createScene(canvasRef.current, labelsRef.current, bound, { reduced });
+        apiRef.current = createScene(canvasRef.current, bound, { reduced });
         (window as unknown as { __film?: SceneApi }).__film = apiRef.current;
-        apiRef.current.setLabels(labelsFor(lang));
       })
       .catch(() => setFlat(true));
     return () => {
@@ -107,19 +105,6 @@ export function MenuFilm(props: MenuFilmProps) {
     // Сцена пересобирается, только если поменялся набор блюд
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sceneKey]);
-
-  const labelsFor = (l: Language) => {
-    const out: Record<string, string[]> = {};
-    for (const d of ordered.flatMap((g) => g.items)) {
-      const rec = RECIPES[d.id];
-      if (rec) out[d.id] = rec.layers.map(([, i]) => shortLabel(d.ingredients[l][i] ?? ''));
-    }
-    return out;
-  };
-  useEffect(() => {
-    apiRef.current?.setLabels(labelsFor(lang));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lang]);
 
   const hasCart = cart.length > 0;
   useEffect(() => {
@@ -309,7 +294,6 @@ export function MenuFilm(props: MenuFilmProps) {
         </details>
       )}
       <canvas ref={canvasRef} aria-hidden="true" />
-      <div ref={labelsRef} className="labels" aria-hidden="true" />
 
       <div>
         {ordered.map((g) => (
