@@ -387,7 +387,7 @@ export const ALL_PIZZA: DishItem[] = [
 ];
 
 // ── Фруктовые чаи ──
-const tea = (id: string, ru: string, ky: string, ingredients: string[], formats: FormatOption[] = [{ label: '1 шт', labelKy: '1 даана', price: 145 }], image = `tea-${id}`) =>
+const tea = (id: string, ru: string, ky: string, ingredients: string[], formats: FormatOption[] = [{ label: '1 шт', labelKy: '1 даана', price: 145 }], image = `/assets/daam/tea-${id}.jpg`) =>
   item(
     'drinks',
     `tea-${id}`,
@@ -395,7 +395,7 @@ const tea = (id: string, ru: string, ky: string, ingredients: string[], formats:
     { ru: ingredients.join(', ') + '.', ky: ing(ingredients).ky.join(', ') + '.' },
     ingredients,
     formats,
-    { image: `/assets/daam/${image}.jpg` },
+    { image },
   );
 
 export const DRINK_ITEMS: DishItem[] = [
@@ -406,7 +406,7 @@ export const DRINK_ITEMS: DishItem[] = [
   tea('yabloko', 'Яблочный чай', 'Алма чайы', ['Яблоко', 'Имбирь', 'Лимон', 'Корица']),
   tea('oblepikha-apelsin', 'Чай облепиха-апельсин', 'Чычырканак-апельсин чайы', ['Облепиха', 'Апельсин', 'Мёд']),
   tea('klyukva', 'Клюквенный чай', 'Клюква чайы', ['Клюква', 'Апельсин', 'Корица']),
-  tea('kompot', 'Компот из сухофруктов', 'Кургатылган жемиш компоту', ['Сушёные яблоки', 'Сушёные абрикосы', 'Сушёные сливы', 'Каркаде'], [{ label: '1 л', weight: '1 л', price: 150 }], 'kompot-karkade'),
+  tea('kompot', 'Компот из сухофруктов', 'Кургатылган жемиш компоту', ['Сушёные яблоки', 'Сушёные абрикосы', 'Сушёные сливы', 'Каркаде'], [{ label: '1 л', weight: '1 л', price: 150 }], '/assets/daam/kompot-karkade.jpg'),
 ];
 
 export const PIZZA_ITEMS: DishItem[] = [];
