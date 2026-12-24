@@ -57,7 +57,7 @@ export function MenuFilm(props: MenuFilmProps) {
         .map((g) => ({ ...g, items: [...g.items].sort((a, b) => Number(b.id === HERO_ID) - Number(a.id === HERO_ID)) })),
     [groups],
   );
-  // Чаи по 50 сом показываем одним слайдом, остальное — по одному блюду на слайд
+  // Чаи поштучно показываем одним слайдом, остальное — по одному блюду на слайд
   const isTea = (d: DishItem) => d.categoryTab === 'drinks' && !RECIPES[d.id];
   const teas = useMemo(() => ordered.flatMap((g) => g.items).filter(isTea), [ordered]);
 

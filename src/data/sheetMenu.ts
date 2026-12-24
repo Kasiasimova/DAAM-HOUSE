@@ -386,7 +386,7 @@ export const ALL_PIZZA: DishItem[] = [
 ];
 
 // ── Фруктовые чаи ──
-const tea = (id: string, ru: string, ky: string, ingredients: string[], formats: FormatOption[] = [{ label: '1 шт', labelKy: '1 даана', price: 50 }]) =>
+const tea = (id: string, ru: string, ky: string, ingredients: string[], formats: FormatOption[] = [{ label: '1 шт', labelKy: '1 даана', price: 145 }]) =>
   item(
     'drinks',
     `tea-${id}`,
