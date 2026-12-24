@@ -13,7 +13,7 @@ export type SpriteName =
   | 'mandarin' | 'orangew' | 'appler' | 'appleg' | 'pear' | 'grapeg' | 'grapeb' | 'kiwi' | 'banana' | 'pineapple'
   | 'grapefruit' | 'lemonw' | 'parmesan' | 'gouda' | 'dorblu' | 'chechil' | 'walnut' | 'cracker' | 'stick' | 'honey'
   | 'zucroll' | 'rollg' | 'rollo' | 'rollb' | 'boorsok' | 'pumpkin' | 'bottle' | 'apricot' | 'prune' | 'hibiscus'
-  | 'basket' | 'basketfront' | 'raspberry' | 'buckthorn' | 'currant' | 'lemon' | 'mint' | 'ginger' | 'cinnamon'
+  | 'raspberry' | 'buckthorn' | 'currant' | 'lemon' | 'mint' | 'ginger' | 'cinnamon'
   | 'appleslice' | 'cranberry' | 'orangeslice' | 'dipper';
 
 export type Layer = [sprite: SpriteName, ingredient: number, alsoSprite?: SpriteName];

@@ -61,7 +61,7 @@ const WIDE = new Set<SpriteName>(['oil', 'soy', 'mayo', 'pomsauce', 'sesame']);
 const SAUCE = new Set<SpriteName>(['oil', 'soy', 'mayo', 'pomsauce']);
 /** Вырезаны целой горкой, а не по одному кусочку */
 const CLUSTER = new Set<SpriteName>(['arugula', 'noodle', 'cheese']);
-const UPRIGHT = new Set<SpriteName>(['arugula', 'oil', 'soy', 'mayo', 'pomsauce', 'chicken', 'zucroll', 'rollg', 'rollo', 'rollb', 'pineapple', 'honey', 'basket', 'basketfront', 'bottle', 'pear', 'dipper']);
+const UPRIGHT = new Set<SpriteName>(['arugula', 'oil', 'soy', 'mayo', 'pomsauce', 'chicken', 'zucroll', 'rollg', 'rollo', 'rollb', 'pineapple', 'honey', 'bottle', 'pear', 'dipper']);
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (a: number, b: number, v: number) => {
@@ -98,8 +98,6 @@ interface Piece {
   prem: number;
   /** насколько кусочек кувыркается в объёме */
   tumble: number;
-  /** порядок слоёв корзины: 0 задняя стенка, 1 лежит внутри, 2 передняя стенка, 3 летит перед ней */
-  tier?: number;
   /** бутылка: её номер в ряду */
   bottle?: number;
 }
@@ -110,6 +108,8 @@ interface Built {
   pieces: Piece[];
   tiles: Mesh[];
   cake?: Group;
+  /** снимок корзины с фруктами, проступает, когда они легли */
+  full?: Mesh;
   /** зелёная крышка контейнера: у салата встаёт сзади, под тортом служит дном */
   lid?: Mesh;
   /** прозрачный верх, который накрывает торт */
@@ -274,54 +274,75 @@ function buildPhotoPieces(item: SceneItem, seed: number, half: number): { pieces
   return { pieces };
 }
 
-/** Сеты: продукты висят слева и справа, потом сами складываются в контейнер, корзину или встают рядом с бутылками */
+/**
+ * Корзина снята целиком (korzina.webp) и пустой (korzina-pustaya.webp), 1024 на 1280 точек.
+ * Где на снимке лежит каждый фрукт: центр, наибольшая сторона, наклон. Туда он и прилетает.
+ */
+const BASKET_W = 3.5;
+const BASKET_PX = 1024;
+const BASKET_SPOTS: [name: SpriteName, x: number, y: number, size: number, rot: number, view: number][] = [
+  ['pineapple', 285, 325, 640, 0.06, 0], ['appler', 475, 365, 180, 0, 0], ['grapefruit', 705, 392, 275, 0, 0], ['mandarin', 855, 440, 150, 0, 0],
+  ['pear', 165, 545, 285, 0.12, 1], ['banana', 480, 540, 470, -1.05, 0], ['appleg', 790, 530, 200, 0, 0], ['pear', 915, 630, 270, -0.15, 1],
+  ['mandarin', 155, 722, 190, 0, 0], ['orangew', 648, 632, 195, 0, 1], ['grapeb', 570, 715, 260, 0.5, 0], ['lemonw', 828, 700, 210, -0.6, 0],
+  ['mandarin', 505, 855, 150, 0, 1], ['kiwi', 628, 845, 165, 0, 1], ['appler', 770, 795, 215, 0, 0], ['grapeg', 330, 865, 500, 0.1, 0],
+];
+
+/** Фрукты висят вокруг пустой корзины и ложатся каждый на своё место */
+function buildBasket(seed: number, wide: boolean): { pieces: Piece[] } {
+  const r = rng(seed);
+  const k = BASKET_W / BASKET_PX;
+  const tilt = (19 * Math.PI) / 180;
+  const n = BASKET_SPOTS.length;
+  const near = window.innerWidth < 1280;
+  return {
+    pieces: BASKET_SPOTS.map(([name, px, py, size, rot, view], i) => {
+      const p = makePiece(name, view, r);
+      const f = (size * k) / Math.max(Math.abs(p.w), p.h);
+      const up = (1205 - py) * k - 0.42;
+      // над корзиной и по бокам, ближе к той стороне, где фрукт лежит
+      const s = px < 512 ? -1 : 1;
+      const row = Math.floor(i / 2) / (n / 2 - 1);
+      const a = r() * 6.28;
+      return {
+        ...p, w: Math.abs(p.w) * f, h: p.h * f, rot, spin: p.spin * 0.6, tumble: 0.1, shade: 1,
+        rest: new Vector3((px - BASKET_PX / 2) * k, up * Math.cos(tilt), -up * Math.sin(tilt) + 0.01 * i),
+        open: new Vector3(s * (wide ? (near ? 1.75 : 2.15) + (i % 2 ? 0.42 : -0.3) : 1.3 + (i % 2 ? 0.25 : -0.2)), mix(5.0, 0.85, row) + (r() - 0.5) * 0.3, 0.4 + r() * 0.7),
+        from: new Vector3(Math.cos(a) * (4 + r() * 3), 2.8 + Math.sin(a) * (4 + r() * 3), r() * 7), delay: (i / n) * 0.25, fadeAtRest: false,
+      };
+    }),
+  };
+}
+
+/** Сеты: продукты висят слева и справа, потом сами складываются в контейнер или встают рядом с бутылками */
 function buildPairs(item: SceneItem, seed: number, wide: boolean): { pieces: Piece[] } {
   const r = rng(seed);
   const layers = item.recipe!.layers;
   const pieces: Piece[] = [];
-  const basket = item.kind === 'basket', bottles = item.kind === 'bottles';
+  const bottles = item.kind === 'bottles';
   const rows = Math.ceil(layers.length / 2);
-  const side = basket ? (wide ? (window.innerWidth < 1280 ? 1.6 : 1.95) : 1.08) : bottles ? (wide ? 1.3 : 0.75) : wide ? 0.86 : 0.7;
+  const side = bottles ? (wide ? 1.3 : 0.75) : wide ? 0.86 : 0.7;
   const heap: { p: Piece; big: number }[] = [];
   layers.forEach(([name, , extra], li) => {
     const row = Math.floor(li / 2), s = li % 2 ? -1 : 1;
-    const y = bottles ? 4.95 : basket ? mix(5.05, 0.7, row / (rows - 1)) - (li % 2) * 0.25 : mix(5.35, 2.15, row / (rows - 1)) - (li % 2) * 0.22;
+    const y = bottles ? 4.95 : mix(5.35, 2.15, row / (rows - 1)) - (li % 2) * 0.22;
     const names: SpriteName[] = extra ? [name, extra] : [name];
     const cnt = bottles ? 7 : (PAIR_COUNT[name] ?? 3);
     for (let i = 0; i < cnt; i++) {
       const p = makePiece(names[i % names.length], i, r);
       const a = i * 2.39996 + li;
-      const rad = cnt === 1 ? 0 : (basket ? 0.42 : bottles ? 0.6 : 0.3) * Math.sqrt((i + 0.5) / cnt) + 0.08;
+      const rad = cnt === 1 ? 0 : (bottles ? 0.6 : 0.3) * Math.sqrt((i + 0.5) / cnt) + 0.08;
       const open = new Vector3(s * side + Math.cos(a) * rad, y + Math.sin(a) * rad * 0.62, 0.3 + r() * 0.7);
       const from = r() * 6.28;
       const piece: Piece = {
-        ...p, rot: basket ? p.rot * 0.35 : p.rot, shade: 1, open, rest: new Vector3(0, 1.4, -0.6),
+        ...p, shade: 1, open, rest: new Vector3(0, 1.4, -0.6),
         // со всех сторон: сверху, снизу, слева, справа и прямо из экрана
         from: new Vector3(Math.cos(from) * (4 + r() * 3), 2.8 + Math.sin(from) * (4 + r() * 3), r() * 7), delay: r() * 0.5, fadeAtRest: bottles,
       };
       pieces.push(piece);
-      heap.push({ p: piece, big: Math.max(Math.abs(p.w), p.h) + (name === 'pineapple' ? 5 : name === 'banana' ? 4 : 0) });
+      heap.push({ p: piece, big: Math.max(Math.abs(p.w), p.h) });
     }
   });
-  if (basket) {
-    // Крупное сзади и выше, мелкое впереди, как в настоящей корзине
-    heap.sort((a, b) => b.big - a.big);
-    const spots: [number, number][] = [];
-    [[4, 2.42, 0.8], [6, 2.06, 0.98], [7, 1.72, 0.98], [8, 1.42, 0.8]].forEach(([n, y, x]) => {
-      for (let i = 0; i < n; i++) spots.push([mix(-x, x, n === 1 ? 0.5 : i / (n - 1)), y + (r() - 0.5) * 0.08]);
-    });
-    heap.forEach(({ p }, i) => {
-      const [x, y] = i === 0 ? [-0.55, 2.62] : i === 1 ? [0.5, 2.4] : spots[i % spots.length];
-      p.rest.set(x, y, i === 1 ? 0.2 : 0.02 * i);
-      p.tier = 1;
-    });
-    const [, , bw, bh] = RECTS.basket[0];
-    const w = 3.3, h = (w * bh) / bw;
-    for (const [n, tier] of [['basket', 0], ['basketfront', 2]] as [SpriteName, number][]) {
-      const c = new Vector3(0, h / 2 - 0.42, 0);
-      pieces.push({ ...makePiece(n, 0, r), w, h, rot: 0, spin: 0, tumble: 0, shade: 1, rest: c, open: null, from: c, delay: -1, fadeAtRest: false, tier });
-    }
-  } else if (bottles) {
+  if (bottles) {
     const [, , bw, bh] = RECTS.bottle[0];
     const h = 4.0, w = (h * bw) / bh;
     for (let i = 0; i < 3; i++) {
@@ -355,13 +376,15 @@ const SPRITE_VERT = /* glsl */ `
   void main(){
     vec4 mv = modelViewMatrix * vec4(iPos, 1.0);
     float c = cos(iSize.z), s = sin(iSize.z);
-    vec2 q = position.xy * iSize.xy;
+    float g = iFx.y < 0. ? 1.16 : 1.; // тени нужен запас по краям
+    vec2 q = position.xy * iSize.xy * g;
     vec2 r2 = vec2(q.x*c - q.y*s, q.x*s + q.y*c);
     // поворот вокруг двух осей: кусочек кувыркается в объёме, а не лежит плоско на экране
     vec3 r3 = vec3(r2.x*cos(iTilt.y), r2.y*cos(iTilt.x), r2.x*sin(iTilt.y) + r2.y*sin(iTilt.x));
     mv.xyz += r3;
     vRect = iUv; vRot = vec4(c, s, iTilt.y, iTilt.x); vAtlas = iTilt.z;
-    vUv = vec2(iUv.x + uv.x*iUv.z, iUv.y + (1.0-uv.y)*iUv.w);
+    vec2 w = (uv - .5) * g + .5;
+    vUv = vec2(iUv.x + w.x*iUv.z, iUv.y + (1.0-w.y)*iUv.w);
     vFx = iFx;
     gl_Position = projectionMatrix * mv;
   }`;
@@ -369,26 +392,22 @@ const SPRITE_FRAG = /* glsl */ `
   uniform sampler2D map; uniform sampler2D map2; uniform float has2; uniform vec2 light;
   varying vec2 vUv; varying vec3 vFx; varying vec4 vRect; varying vec4 vRot; varying float vAtlas;
   vec4 tx(vec2 uv, float b){ return vAtlas > .5 ? texture2D(map2, uv, b) : texture2D(map, uv, b); }
-  float cov(vec2 d){ vec2 u = clamp(vUv + d, vRect.xy, vRect.xy + vRect.zw); return tx(u, 2.4).a; }
   void main(){
+    if (vFx.y < 0.) { // тень: размытый силуэт самого кусочка
+      vec2 u = clamp(vUv, vRect.xy, vRect.xy + vRect.zw);
+      vec2 o = max(vRect.xy - vUv, vUv - vRect.xy - vRect.zw) / vRect.zw;
+      float s = tx(u, 4.2).a * (1. - smoothstep(0., .1, max(o.x, o.y)));
+      gl_FragColor = vec4(.02, .03, .015, s * vFx.x * mix(1., has2, step(.5, vAtlas)));
+      return;
+    }
     vec4 t = tx(vUv, vFx.z - 0.6);
     float a = t.a * vFx.x * mix(1., has2, step(.5, vAtlas));
     if (a < 0.01) discard;
-    // объём: по краям силуэта поверхность «заворачивается», свет скользит по ней
+    // снимок уже освещён, поэтому блики не добавляем: только едва заметно меняется свет, когда кусочек поворачивается
     vec2 p = (vUv - vRect.xy) / vRect.zw * 2. - 1.;
-    vec2 e = vRect.zw * .09;
-    vec2 g = vec2(cov(vec2(-e.x,0.)) - cov(vec2(e.x,0.)), cov(vec2(0.,e.y)) - cov(vec2(0.,-e.y)));
-    vec2 n2 = g * .8 + vec2(p.x, -p.y) * .32;
-    n2 = vec2(n2.x*vRot.x - n2.y*vRot.y, n2.x*vRot.y + n2.y*vRot.x) + vRot.zw * .7;
-    vec3 n = normalize(vec3(n2, 1.));
-    vec3 L = normalize(vec3(light, .85));
-    float dif = dot(n, L);
-    float lum = dot(t.rgb, vec3(.3,.55,.15));
-    float spec = pow(max(dot(n, normalize(L + vec3(0.,0.,1.))), 0.), 26.) * (.1 + lum * .34);
-    float rim = pow(1. - n.z, 2.) * max(n.y + .3, 0.) * .5;
-    // снимок уже освещён студийным светом, сцена лишь слегка оживляет его
-    t.rgb = t.rgb * mix(1., .66 + .5 * dif, .38) + vec3(1.,.95,.84) * (spec * .3 + rim * .1);
-    if (a < 0.01) discard;
+    vec2 q = vec2(p.x*vRot.x + p.y*vRot.y, p.x*vRot.y - p.y*vRot.x);
+    float turn = dot(q * .5 + vRot.zw, normalize(light));
+    t.rgb *= 1. + .13 * clamp(turn, -1., 1.);
     gl_FragColor = vec4(t.rgb * vFx.y, a);
   }`;
 
@@ -447,7 +466,7 @@ export function createScene(
   geo.setAttribute('position', quad.getAttribute('position') as BufferAttribute);
   geo.setAttribute('uv', quad.getAttribute('uv') as BufferAttribute);
   const attr = (n: number) => {
-    const a = new InstancedBufferAttribute(new Float32Array(MAX * n), n);
+    const a = new InstancedBufferAttribute(new Float32Array(MAX * 2 * n), n);
     a.setUsage(DynamicDrawUsage);
     return a;
   };
@@ -498,7 +517,7 @@ export function createScene(
   const askPremium = () => {
     if (premiumAsked) return;
     premiumAsked = true;
-    const t = loader.load(small ? '/assets/3d/sets-v2-s.webp' : '/assets/3d/sets-v2.webp', () => {
+    const t = loader.load(small ? '/assets/3d/sets-v3-s.webp' : '/assets/3d/sets-v3.webp', () => {
       spriteMat.uniforms.map2.value = t;
       spriteMat.uniforms.has2.value = 1;
       dirty = true;
@@ -549,6 +568,21 @@ export function createScene(
     m.renderOrder = 4;
     g.add(m);
     return g;
+  };
+
+  // --- корзина: два снимка одной плоскостью, пустая и с фруктами ---
+  const makeBasket = (): [Group, Mesh] => {
+    const g = new Group();
+    const h = (BASKET_W * 1280) / BASKET_PX;
+    const plane = new PlaneGeometry(BASKET_W, h);
+    const [empty, full] = ['korzina-pustaya', 'korzina'].map((n, i) => {
+      const m = new Mesh(plane, new MeshBasicMaterial({ map: tex(`/assets/3d/${n}.webp`), transparent: true, depthWrite: false, depthTest: false, toneMapped: false }));
+      m.position.y = h / 2 - ((1280 - 1205) * BASKET_W) / BASKET_PX;
+      m.renderOrder = i ? 4 : 3;
+      return m;
+    });
+    g.add(empty, full);
+    return [g, full];
   };
 
   // --- контейнер: прозрачный рифлёный пластик, зелёная крышка ---
@@ -695,7 +729,14 @@ export function createScene(
       b.dome.rotation.x = 0.1;
       group.add(b.lid, b.dome);
       addShadow(group, 1.05, -0.02);
-    } else if (item.kind === 'basket' || item.kind === 'bottles') {
+    } else if (item.kind === 'basket') {
+      Object.assign(b, buildBasket(idx * 977 + 13, wide));
+      const [g, full] = makeBasket();
+      b.cake = g;
+      b.full = full;
+      group.add(g);
+      addShadow(group, 1, -0.02);
+    } else if (item.kind === 'bottles') {
       Object.assign(b, buildPairs(item, idx * 977 + 13, wide));
       addShadow(group, 1, -0.02);
     } else if (item.kind === 'bowl') {
@@ -745,7 +786,7 @@ export function createScene(
     const dock = !!document.getElementById('orderDock');
     const cartBar = dock ? (H < 720 ? 14 : 64) : 0;
     teaGap = dock ? 68 : 0;
-    const bot = wide ? H - (dock && W < 1500 ? 152 : 74) : Math.min(H * 0.6, H - (H < 700 ? 330 : 304) - cartBar);
+    const bot = wide ? H - (dock && W < 1500 ? 152 : 74) : Math.min(H * 0.575, H - (H < 700 ? 330 : 304) - cartBar);
     stageMid = (top + bot) / 2;
     viewH = Math.max((6.75 * H) / (bot - top), wide ? 0 : 4.15 / cam.aspect);
     const d = viewH / (2 * Math.tan((14 * Math.PI) / 180));
@@ -843,7 +884,7 @@ export function createScene(
       const bounce = 1 + kick;
 
       for (const p of b.pieces) {
-        let x = p.rest.x, y = p.rest.y, z = p.rest.z, a = 1, bl = 0, rot = p.rot, tx = 0, ty = 0, sh = p.shade, tier = p.tier;
+        let x = p.rest.x, y = p.rest.y, z = p.rest.z, a = 1, bl = 0, rot = p.rot, tx = 0, ty = 0, sh = p.shade;
         if (p.open) {
           const o = smooth(p.delay, p.delay + 0.42, open);
           const dr = smooth(p.delay * 0.7, p.delay * 0.7 + 0.55, drop);
@@ -856,11 +897,12 @@ export function createScene(
           rot += (1 - o) * p.spin * 1.6 + dr * p.spin * 0.5 + Math.sin(time * 0.5 + p.phase) * 0.05;
           a = smooth(0, 0.12, o + 0.001);
           if (p.fadeAtRest) a *= 1 - smooth(0.62, 0.98, dr);
+          // фрукт исчезает, только когда снимок корзины уже проступил под ним
+          if (b.full) a *= 1 - smooth(0.76, 0.95, drop);
           // в полёте кувыркается сильнее, в чаше успокаивается
           const live = 1 - dr;
           tx = (Math.sin(time * 0.7 + p.phase) * p.tumble * 0.75 + (1 - o) * p.spin * 0.5 + Math.sin(dr * 3.14) * p.tumble * 1.4) * (live * 0.9 + 0.1);
           ty = (Math.cos(time * 0.55 + p.phase * 1.7) * p.tumble + (1 - o) * p.spin * 0.6) * (live * 0.9 + 0.1);
-          if (p.tier !== undefined) tier = dr > 0.5 ? 1 : 3;
         } else if (p.bottle !== undefined) {
           // бутылки облетают круг и встают в ряд
           const o = opts.reduced ? 1 : smooth(p.bottle * 0.07, 0.72 + p.bottle * 0.12, clamp((q + 0.75) / 0.95));
@@ -890,7 +932,7 @@ export function createScene(
         const flat = b.item.kind === 'basket' || b.item.kind === 'bottles';
         const rx = flat ? x : x * cs + z * sn, rz = flat ? z : -x * sn + z * cs;
         v.set(rx * bounce, y, rz * bounce).multiplyScalar(zoom);
-        const d = v.y * Math.sin(0.33) + v.z * Math.cos(0.33) + (tier === undefined ? 0 : tier * 20);
+        const d = v.y * Math.sin(0.33) + v.z * Math.cos(0.33);
         buf.push({ p, x: v.x + b.group.position.x, y: v.y + b.group.position.y, z: v.z + b.group.position.z, rot, a, sh, bl, d, tx, ty, k: zoom });
       }
 
@@ -908,10 +950,16 @@ export function createScene(
       }
       if (b.cake) {
         b.cake.quaternion.copy(cam.quaternion);
-        if (!opts.reduced) b.cake.rotateZ(Math.sin(time * 0.5) * 0.012);
-        b.cake.position.copy(up).multiplyScalar(-0.32);
+        if (!opts.reduced && !b.full) b.cake.rotateZ(Math.sin(time * 0.5) * 0.012);
+        b.cake.position.copy(up).multiplyScalar(b.full ? -0.42 : -0.32);
         const inn = opts.reduced ? 1 : smooth(-0.8, -0.05, q);
         b.cake.scale.setScalar(mix(0.55, 1, inn) * bounce * (1 + Math.sin(drop * 3.14) * 0.03));
+      }
+      if (b.full) {
+        // фрукты долетели: их место занимает снимок с настоящими тенями между ними
+        const f = opts.reduced ? 1 : smooth(0.6, 0.78, drop);
+        b.full.visible = f > 0.001;
+        (b.full.material as MeshBasicMaterial).opacity = f;
       }
       if (b.item.kind === 'photo') {
         const m = b.tiles[0];
@@ -970,15 +1018,23 @@ export function createScene(
     order.length = 0;
     for (let i = 0; i < n; i++) order.push({ d: buf[i].d, i });
     order.sort((a, b2) => a.d - b2.d);
-    for (let k = 0; k < n; k++) {
-      const e = buf[order[k].i];
-      aPos.setXYZ(k, e.x, e.y, e.z);
+    let k = 0;
+    const put = (e: (typeof buf)[number], x: number, y: number, z: number, a: number, sh: number) => {
+      aPos.setXYZ(k, x, y, z);
       aSize.setXYZ(k, e.p.w * e.k, e.p.h * e.k, e.rot);
       aTilt.setXYZ(k, e.tx, e.ty, e.p.prem);
       aUv.setXYZW(k, ...e.p.uv);
-      aFx.setXYZ(k, e.a, e.sh, e.bl);
+      aFx.setXYZ(k, a, sh, e.bl);
+      k++;
+    };
+    for (const { i } of order) {
+      const e = buf[i];
+      // тень падает вправо вниз на то, что лежит за кусочком
+      const s = Math.min(Math.abs(e.p.w), e.p.h) * e.k * 0.1;
+      if (e.bl < 0.4) put(e, e.x + s, e.y - s * 1.25, e.z, e.a * 0.5, -1);
+      put(e, e.x, e.y, e.z, e.a, e.sh);
     }
-    geo.instanceCount = n;
+    geo.instanceCount = k;
     aPos.needsUpdate = aSize.needsUpdate = aUv.needsUpdate = aFx.needsUpdate = aTilt.needsUpdate = true;
     canvas.style.visibility = any ? 'visible' : 'hidden';
     if (any) renderer.render(scene, cam);
