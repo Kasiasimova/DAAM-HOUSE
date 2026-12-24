@@ -1,7 +1,7 @@
 import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Clock, List, Minus, Plus, X, Zap } from 'lucide-react';
 import {
-  BRAND_ASSETS, DishItem, FormatOption, HOW_IT_WORKS_STEPS, MenuSectionTab, SHOWS_OTHER_DISH, SHOW_POWER_NOTICE, formatSom,
+  BRAND_ASSETS, DishItem, FormatOption, HOW_IT_WORKS_STEPS, MenuSectionTab, SHOW_POWER_NOTICE, formatSom,
 } from '../data/menu';
 import { Language, TRANSLATIONS } from '../i18n/translations';
 import { RECIPES, TEA_GARNISH } from '../three/recipes';
@@ -150,7 +150,6 @@ export function MenuFilm(props: MenuFilmProps) {
   // Фото блюда на заднем фоне: новое проявляется поверх прошлого
   const backdropOf = (id: string) => {
     if (id === TEAS_ID) return teas[tea]?.image ?? '';
-    if (SHOWS_OTHER_DISH.has(id)) return '';
     return ordered.flatMap((g) => g.items).find((d) => d.id === id)?.image ?? '';
   };
   const backdrop = backdropOf(scene);
@@ -234,11 +233,7 @@ export function MenuFilm(props: MenuFilmProps) {
         </div>
         <div className="row">
           {buyControl(dish)}
-          {SHOWS_OTHER_DISH.has(dish.id) ? (
-            <button type="button" className="ghost ghost-text" onClick={() => onOpenDish(dish)} aria-label={t.menu.detailsAria(name)}>
-              {ui.composition}
-            </button>
-          ) : dish.image && (
+          {dish.image && (
             <button type="button" className="shot" onClick={() => onOpenDish(dish)} aria-label={t.menu.detailsAria(name)}>
               <img src={dish.image} alt={name} loading="lazy" />
               <span>{ui.photo}</span>

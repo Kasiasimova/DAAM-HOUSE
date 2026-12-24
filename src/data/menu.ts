@@ -78,12 +78,6 @@ export const BRAND_ASSETS = {
   ],
 } as const;
 
-/**
- * Блюда, чьё фото пока расходится с составом (икра на «Нежности», апельсины и мята в компоте).
- * Их фото не показываем, пока нет новых снимков.
- */
-export const SHOWS_OTHER_DISH = new Set(['snack-tort-nezhnost', 'tea-kompot']);
-
 export const CONTACT_INFO = {
   city: { ru: 'Бишкек', ky: 'Бишкек' },
   phoneDisplay: '+996 776 633 233',

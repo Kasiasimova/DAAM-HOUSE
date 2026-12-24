@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Minus, Plus, X } from 'lucide-react';
-import { DishItem, FormatOption, SHOWS_OTHER_DISH, formatSom } from '../data/menu';
+import { DishItem, FormatOption, formatSom } from '../data/menu';
 import { Language, TRANSLATIONS } from '../i18n/translations';
 import { ResilientImage } from './ResilientImage';
 
@@ -62,7 +62,7 @@ export function DishDetailModal({ dish, lang, onClose, onAdd }: DishDetailModalP
         </button>
 
         <div className="overflow-y-auto">
-          {dish.image && !SHOWS_OTHER_DISH.has(dish.id) && (
+          {dish.image && (
             <div className="aspect-[16/10] w-full bg-[#0A3628]">
               <ResilientImage
                 src={dish.image}
