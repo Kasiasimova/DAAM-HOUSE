@@ -44,7 +44,7 @@ const SIZE: Partial<Record<SpriteName, number>> = {
   mandarin: 0.74, orangew: 0.88, appler: 0.88, appleg: 0.86, pear: 0.98, grapeg: 1.05, grapeb: 1.05, kiwi: 0.66, banana: 1.2,
   pineapple: 1.75, grapefruit: 0.96, lemonw: 0.76, parmesan: 0.78, gouda: 0.82, dorblu: 0.82, chechil: 0.84, walnut: 0.56,
   cracker: 0.62, stick: 0.9, honey: 0.86, zucroll: 0.86, rollg: 0.8, rollo: 0.8, rollb: 0.8, boorsok: 0.72, pumpkin: 0.6,
-  apricot: 0.56, prune: 0.54, appledry: 0.66, raspberry: 0.52, buckthorn: 0.86, currant: 0.76, lemon: 0.68, mint: 0.72,
+  apricot: 0.56, prune: 0.54, appledry: 0.66, hibiscus: 0.72, raspberry: 0.52, buckthorn: 0.86, currant: 0.76, lemon: 0.68, mint: 0.72,
   ginger: 0.74, cinnamon: 0.78, appleslice: 0.68, cranberry: 0.66, orangeslice: 0.74, dipper: 0.95,
 };
 const FLY_COUNT: Partial<Record<SpriteName, number>> = {
@@ -326,13 +326,13 @@ function buildPairs(item: SceneItem, seed: number, wide: boolean): { pieces: Pie
     const row = Math.floor(li / 2), s = li % 2 ? -1 : 1;
     const y = bottles ? 4.95 : mix(5.35, 2.15, row / (rows - 1)) - (li % 2) * 0.22;
     const names: SpriteName[] = extra ? [name, extra] : [name];
-    // над каждой бутылкой свой сухофрукт
-    const cx = bottles ? (li - 1) * 1.36 : s * side;
-    const cnt = bottles ? 4 : (PAIR_COUNT[name] ?? 3);
+    // над бутылками в ряд: у каждого продукта своя кучка
+    const cx = bottles ? (li - (layers.length - 1) / 2) * 1.08 : s * side;
+    const cnt = bottles ? 3 : (PAIR_COUNT[name] ?? 3);
     for (let i = 0; i < cnt; i++) {
       const p = makePiece(names[i % names.length], i, r);
       const a = i * 2.39996 + li;
-      const rad = cnt === 1 ? 0 : (bottles ? 0.5 : 0.3) * Math.sqrt((i + 0.5) / cnt) + 0.08;
+      const rad = cnt === 1 ? 0 : (bottles ? 0.42 : 0.3) * Math.sqrt((i + 0.5) / cnt) + 0.08;
       const open = new Vector3(cx + Math.cos(a) * rad, y + Math.sin(a) * rad * 0.62, 0.3 + r() * 0.7);
       const from = r() * 6.28;
       const piece: Piece = {
@@ -519,7 +519,7 @@ export function createScene(
   const askPremium = () => {
     if (premiumAsked) return;
     premiumAsked = true;
-    const t = loader.load(small ? '/assets/3d/sets-v5-s.webp' : '/assets/3d/sets-v5.webp', () => {
+    const t = loader.load(small ? '/assets/3d/sets-v6-s.webp' : '/assets/3d/sets-v6.webp', () => {
       spriteMat.uniforms.map2.value = t;
       spriteMat.uniforms.has2.value = 1;
       dirty = true;
