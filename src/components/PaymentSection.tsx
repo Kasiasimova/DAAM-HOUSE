@@ -34,7 +34,7 @@ export function PaymentSection({ lang, banks, total, hasOrder }: PaymentSectionP
   const t = TEXT[lang];
   const steps = TRANSLATIONS[lang].payment.steps;
   const [href, label] = total > 0
-    ? ['#order', t.cart(formatSom(total))]
+    ? ['#orderCart', t.cart(formatSom(total))]
     : hasOrder
       ? ['#order-done', t.paid]
       : ['#menu', t.empty];

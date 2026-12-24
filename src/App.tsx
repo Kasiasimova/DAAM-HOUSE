@@ -302,7 +302,7 @@ export default function App() {
   };
 
   const scrollToMenuSection = () => {
-    document.getElementById('menu')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('menu')?.scrollIntoView({ behavior: 'instant', block: 'start' });
   };
 
   const handleNavClick = () => setMobileMenuOpen(false);
@@ -312,13 +312,11 @@ export default function App() {
       setClientMessage(prefillMessage);
       setFormError(null);
     }
-    const section = document.getElementById('order');
-    if (section) {
-      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-    window.setTimeout(() => {
-      nameInputRef.current?.focus({ preventScroll: true });
-    }, 450);
+    // Сразу к полям, даже если выше открыт экран оплаты прошлого заказа.
+    // Без плавной прокрутки: страница длинная, на слабом компьютере она застревает.
+    const target = document.getElementById(submittedLead ? 'orderCart' : 'order');
+    target?.scrollIntoView({ behavior: 'instant', block: 'start' });
+    nameInputRef.current?.focus({ preventScroll: true });
   };
 
   const handleTransferCartToForm = () => {
@@ -414,7 +412,7 @@ export default function App() {
 
     // Показываем шаги «оплата по QR → заказ и чек в WhatsApp» сразу на месте формы.
     setTimeout(() => {
-      document.getElementById('order-done')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.getElementById('order-done')?.scrollIntoView({ behavior: 'instant', block: 'start' });
     }, 50);
     return true;
   };
@@ -584,7 +582,7 @@ export default function App() {
         <section
           ref={orderSectionRef}
           id="order"
-          className="scroll-mt-20 border-t border-[#F8F1E2]/10 bg-[#0A3628] py-16 sm:py-24"
+          className="relative z-10 scroll-mt-20 border-t border-[#F8F1E2]/10 bg-[#0A3628] py-16 sm:py-24"
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-3xl">
@@ -702,7 +700,7 @@ export default function App() {
                   )}
                     <div
                       id="orderCart"
-                      className="rounded-xl border border-[#F8F1E2]/14 bg-[#072E23] p-4 sm:p-5"
+                      className="scroll-mt-36 rounded-xl border border-[#F8F1E2]/14 bg-[#072E23] p-4 sm:p-5"
                     >
                       {cart.length === 0 ? (
                         <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
@@ -949,7 +947,7 @@ export default function App() {
         />
 
         {/* 5. Контакты: напоминание про чек, WhatsApp, телефон */}
-        <section id="contacts" className="scroll-mt-20 bg-[#0A3628] py-16 sm:py-24">
+        <section id="contacts" className="relative z-10 scroll-mt-20 bg-[#0A3628] py-16 sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-3xl space-y-5">
               <div className="pb-3">
@@ -1061,7 +1059,7 @@ export default function App() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-[#F8F1E2]/10 bg-[#072E23] py-10 pb-24 md:pb-20">
+      <footer className="relative z-10 border-t border-[#F8F1E2]/10 bg-[#072E23] py-10 pb-24 md:pb-20">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 sm:px-6 md:flex-row md:items-center lg:px-8">
           <div>
             <p className="font-display text-2xl font-semibold text-[#F8F1E2]">DAAM HOUSE</p>
@@ -1114,7 +1112,7 @@ export default function App() {
 
             <button
               type="button"
-              onClick={() => scrollToOrderAndFocus()}
+              onClick={() => setCartOpen(true)}
               className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg bg-[#F8F1E2] px-4 text-sm font-semibold text-[#05291F] transition-colors hover:bg-white"
             >
               <span>{t.orderSummary.dockAction}</span>
