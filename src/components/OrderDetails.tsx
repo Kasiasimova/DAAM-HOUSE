@@ -141,7 +141,7 @@ export function OrderDetailsFields({ value, onChange, lang, inputClassName, labe
 
   return (
     <div className="space-y-4">
-      <p className="rounded-lg bg-[#F3ECE0] px-3 py-2 text-xs leading-relaxed text-[#123C2D]">{c.hint}</p>
+      <p className="rounded-lg bg-[#0A3628] px-3 py-2 text-xs leading-relaxed text-[#F8F1E2]">{c.hint}</p>
 
       <div className="grid grid-cols-2 gap-3">
         <label className={labelClassName}>
@@ -178,8 +178,8 @@ export function OrderDetailsFields({ value, onChange, lang, inputClassName, labe
               onClick={() => set('method', m)}
               className={`min-h-[46px] rounded-lg border text-sm font-semibold transition-colors ${
                 value.method === m
-                  ? 'border-[#123C2D] bg-[#123C2D] text-[#FAF7F2]'
-                  : 'border-[#123C2D]/20 bg-white text-[#1F2421] hover:border-[#123C2D]'
+                  ? 'border-[#F8F1E2] bg-[#F8F1E2] text-[#05291F]'
+                  : 'border-[#F8F1E2]/20 bg-[#0C3E2F] text-[#F8F1E2] hover:border-[#F8F1E2]'
               }`}
             >
               {m === 'delivery' ? c.delivery : c.pickup}
@@ -214,7 +214,7 @@ export function OrderDetailsFields({ value, onChange, lang, inputClassName, labe
               <input className={inputClassName} value={value.apartment} onChange={(e) => set('apartment', e.target.value)} />
             </label>
           </div>
-          <p className="text-[11px] text-[#56615B]">{c.optionalHint}</p>
+          <p className="text-[11px] text-[#BCCBC0]">{c.optionalHint}</p>
         </div>
       )}
     </div>

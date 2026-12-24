@@ -1,8 +1,9 @@
 @import "tailwindcss";
+@import "./film.css" layer(components);
 
 @theme {
-  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-  --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Montserrat", "Segoe UI", Arial, sans-serif;
+  --font-sans: "Golos Text", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --color-forest: #123C2D;
   --color-forest-dark: #0D2D22;
   --color-cream: #FAF7F2;
@@ -14,14 +15,14 @@
 
 @layer base {
   html {
-    scroll-behavior: smooth;
     font-family: var(--font-sans);
-    background-color: #FAF7F2;
-    color: #1F2421;
+    background-color: #03251D;
+    color: #F8F1E2;
+    color-scheme: dark;
   }
 
   body {
-    overflow-x: hidden;
+    overflow-x: clip;
     font-size: 16px;
     line-height: 1.6;
   }

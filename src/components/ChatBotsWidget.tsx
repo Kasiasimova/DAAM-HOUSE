@@ -311,12 +311,12 @@ export function ChatBotsWidget({
             setOpen(true);
             window.setTimeout(() => inputRef.current?.focus(), 200);
           }}
-          className={`fixed right-4 z-40 flex min-h-[48px] items-center gap-2.5 rounded-full border border-[#C9A45C]/40 bg-[#123C2D] px-5 text-sm font-semibold text-[#FAF7F2] shadow-lg transition-all hover:bg-[#0D2D22] sm:right-6 ${
+          className={`chat-launch fixed right-4 z-40 flex min-h-[48px] items-center gap-2.5 rounded-full border border-[#C9A45C]/40 bg-[#F8F1E2] px-5 text-sm font-semibold text-[#05291F] shadow-lg transition-all hover:bg-white sm:right-6 ${
             hasCartItems ? 'bottom-20 md:bottom-6' : 'bottom-5 sm:bottom-6'
           }`}
           aria-label={ui.launcherLabel}
         >
-          <MessageSquare className="h-4 w-4 text-[#C9A45C]" />
+          <MessageSquare className="h-4 w-4 text-[#9A4B00]" />
           <span>{ui.launcherLabel}</span>
         </button>
       )}
@@ -327,10 +327,10 @@ export function ChatBotsWidget({
           role="dialog"
           aria-modal="false"
           aria-label={ui.panelTitle}
-          className="fixed right-0 bottom-0 z-50 flex h-[85vh] w-full flex-col overflow-hidden border border-[#123C2D]/15 bg-[#FAF7F2] text-[#1F2421] shadow-2xl sm:right-6 sm:bottom-6 sm:h-[620px] sm:max-h-[82vh] sm:w-[410px] sm:rounded-2xl"
+          className="fixed right-0 bottom-0 z-50 flex h-[85vh] w-full flex-col overflow-hidden border border-[#F8F1E2]/15 bg-[#072E23] text-[#F8F1E2] shadow-2xl sm:right-6 sm:bottom-6 sm:h-[620px] sm:max-h-[82vh] sm:w-[410px] sm:rounded-2xl"
         >
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-[#123C2D]/12 bg-[#123C2D] px-5 py-4 text-[#FAF7F2]">
+          <div className="flex items-center justify-between border-b border-[#F8F1E2]/12 bg-[#0E4B39] px-5 py-4 text-[#F8F1E2]">
             <div className="min-w-0">
               <p className="font-display text-xl font-semibold tracking-wide">
                 {ui.panelTitle}
@@ -343,7 +343,7 @@ export function ChatBotsWidget({
               type="button"
               onClick={() => setOpen(false)}
               aria-label={ui.closeAria}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#FAF7F2]/20 text-[#FAF7F2] transition-colors hover:bg-[#FAF7F2]/10"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#FAF7F2]/20 text-[#FAF7F2] transition-colors hover:bg-[#072E23]/10"
             >
               <X className="h-5 w-5" />
             </button>
@@ -353,7 +353,7 @@ export function ChatBotsWidget({
           <div
             role="tablist"
             aria-label={ui.panelTitle}
-            className="grid grid-cols-3 gap-1.5 border-b border-[#123C2D]/10 bg-[#F3ECE0] p-2"
+            className="grid grid-cols-3 gap-1.5 border-b border-[#F8F1E2]/10 bg-[#0A3628] p-2"
           >
             {BOTS.map((bot) => {
               const selected = bot.id === activeBotId;
@@ -368,8 +368,8 @@ export function ChatBotsWidget({
                   }}
                   className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-semibold transition-colors ${
                     selected
-                      ? 'bg-[#123C2D] text-[#FAF7F2]'
-                      : 'bg-white/80 text-[#123C2D] hover:bg-white'
+                      ? 'bg-[#F8F1E2] text-[#05291F]'
+                      : 'bg-[#0C3E2F] text-[#F8F1E2] hover:bg-white/10'
                   }`}
                 >
                   {renderBotIcon(bot.id)}
@@ -382,7 +382,7 @@ export function ChatBotsWidget({
           {/* Messages Area */}
           <div className="flex-1 space-y-3.5 overflow-y-auto px-4 py-4">
             {/* Bot Welcome Bubble */}
-            <div className="max-w-[90%] rounded-2xl rounded-tl-sm border border-[#123C2D]/10 bg-white px-4 py-3 text-sm leading-relaxed text-[#1F2421]">
+            <div className="max-w-[90%] rounded-2xl rounded-tl-sm border border-[#F8F1E2]/10 bg-[#0C3E2F] px-4 py-3 text-sm leading-relaxed text-[#F8F1E2]">
               {activeBot.welcome[lang]}
             </div>
 
@@ -394,7 +394,7 @@ export function ChatBotsWidget({
                     key={prompt}
                     type="button"
                     onClick={() => void sendMessage(prompt)}
-                    className="min-h-[42px] rounded-xl border border-[#123C2D]/15 bg-[#FAF7F2] px-3.5 py-2 text-left text-xs font-medium text-[#123C2D] transition-colors hover:border-[#123C2D] hover:bg-white"
+                    className="min-h-[42px] rounded-xl border border-[#F8F1E2]/15 bg-[#072E23] px-3.5 py-2 text-left text-xs font-medium text-[#F8F1E2] transition-colors hover:border-[#F8F1E2] hover:bg-white/10"
                   >
                     {prompt}
                   </button>
@@ -411,8 +411,8 @@ export function ChatBotsWidget({
                 <div
                   className={`max-w-[88%] rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-line ${
                     msg.role === 'user'
-                      ? 'rounded-tr-sm bg-[#123C2D] text-[#FAF7F2]'
-                      : 'rounded-tl-sm border border-[#123C2D]/10 bg-white text-[#1F2421]'
+                      ? 'rounded-tr-sm bg-[#F8F1E2] text-[#05291F]'
+                      : 'rounded-tl-sm border border-[#F8F1E2]/10 bg-[#0C3E2F] text-[#F8F1E2]'
                   }`}
                 >
                   {msg.text}
@@ -421,7 +421,7 @@ export function ChatBotsWidget({
             ))}
 
             {loadingBot === activeBotId && (
-              <div className="max-w-[75%] rounded-2xl rounded-tl-sm border border-[#123C2D]/10 bg-white px-4 py-3 text-xs font-medium text-[#56615B]">
+              <div className="max-w-[75%] rounded-2xl rounded-tl-sm border border-[#F8F1E2]/10 bg-[#0C3E2F] px-4 py-3 text-xs font-medium text-[#BCCBC0]">
                 {ui.thinking}
               </div>
             )}
@@ -429,14 +429,14 @@ export function ChatBotsWidget({
             {errorText && (
               <div
                 role="alert"
-                className="flex flex-col gap-2.5 rounded-xl border border-[#8B2635]/20 bg-[#8B2635]/5 px-3.5 py-3 text-xs leading-relaxed text-[#8B2635]"
+                className="flex flex-col gap-2.5 rounded-xl border border-[#8B2635]/20 bg-[#8B2635]/5 px-3.5 py-3 text-xs leading-relaxed text-[#FFA596]"
               >
                 <p>{errorText}</p>
                 {activeMessages.length > 0 && loadingBot === null && (
                   <button
                     type="button"
                     onClick={() => void retryLastMessage()}
-                    className="inline-flex min-h-[36px] w-fit items-center gap-1.5 rounded-lg border border-[#8B2635]/30 bg-white px-3 text-xs font-semibold text-[#8B2635] transition-colors hover:bg-[#8B2635] hover:text-white"
+                    className="inline-flex min-h-[36px] w-fit items-center gap-1.5 rounded-lg border border-[#8B2635]/30 bg-[#0C3E2F] px-3 text-xs font-semibold text-[#FFA596] transition-colors hover:bg-[#8B2635] hover:text-white"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     <span>{ui.retryBtn}</span>
@@ -450,7 +450,7 @@ export function ChatBotsWidget({
 
           {/* Quick Handoff Bar once user has chatted */}
           {activeMessages.length > 0 && (
-            <div className="flex items-center gap-2 border-t border-[#123C2D]/10 bg-[#F3ECE0]/70 px-4 py-2">
+            <div className="flex items-center gap-2 border-t border-[#F8F1E2]/10 bg-[#0A3628]/70 px-4 py-2">
               <button
                 type="button"
                 onClick={() => {
@@ -458,7 +458,7 @@ export function ChatBotsWidget({
                   setOpen(false);
                   onTransferSummaryToForm(transcript);
                 }}
-                className="flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#123C2D]/20 bg-white px-3 text-xs font-semibold text-[#123C2D] transition-colors hover:bg-[#FAF7F2]"
+                className="flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#F8F1E2]/20 bg-[#0C3E2F] px-3 text-xs font-semibold text-[#F8F1E2] transition-colors hover:bg-white/10"
               >
                 <ArrowUpRight className="h-3.5 w-3.5" />
                 <span>{ui.toFormBtn}</span>
@@ -468,7 +468,7 @@ export function ChatBotsWidget({
                 onClick={() => track('Contact', { method: 'whatsapp_chat' })}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg bg-[#123C2D] px-3.5 text-xs font-semibold text-[#FAF7F2] transition-colors hover:bg-[#0D2D22]"
+                className="flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg bg-[#F8F1E2] px-3.5 text-xs font-semibold text-[#05291F] transition-colors hover:bg-white"
               >
                 <MessageCircle className="h-3.5 w-3.5" />
                 <span>{ui.toWhatsappBtn}</span>
@@ -479,7 +479,7 @@ export function ChatBotsWidget({
           {/* Input Bar */}
           <form
             onSubmit={handleSubmit}
-            className="flex items-center gap-2 border-t border-[#123C2D]/12 bg-white p-3"
+            className="flex items-center gap-2 border-t border-[#F8F1E2]/12 bg-[#0C3E2F] p-3"
           >
             <input
               ref={inputRef}
@@ -488,13 +488,13 @@ export function ChatBotsWidget({
               onChange={(e) => setInput(e.target.value)}
               placeholder={ui.placeholder}
               maxLength={600}
-              className="min-h-[44px] flex-1 rounded-lg border border-[#123C2D]/15 bg-[#FAF7F2] px-3.5 text-sm text-[#1F2421] placeholder:text-[#56615B]/70 focus:border-[#123C2D] focus:bg-white focus:outline-none"
+              className="min-h-[44px] flex-1 rounded-lg border border-[#F8F1E2]/15 bg-[#072E23] px-3.5 text-sm text-[#F8F1E2] placeholder:text-[#BCCBC0]/70 focus:border-[#F8F1E2] focus:bg-[#0C3E2F] focus:outline-none"
             />
             <button
               type="submit"
               disabled={!input.trim() || loadingBot !== null}
               aria-label={ui.sendAria}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#123C2D] text-[#FAF7F2] transition-colors hover:bg-[#0D2D22] disabled:opacity-45"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#F8F1E2] text-[#05291F] transition-colors hover:bg-white disabled:opacity-45"
             >
               <Send className="h-4 w-4" />
             </button>

@@ -4,7 +4,6 @@ import {
   ArrowRight,
   Check,
   Bell,
-  ChevronDown,
   Clock,
   Instagram,
   MapPin,
@@ -17,7 +16,6 @@ import {
   ShoppingBag,
   Trash2,
   X,
-  Zap,
 } from 'lucide-react';
 import { CartDrawer } from './components/CartDrawer';
 import {
@@ -43,8 +41,8 @@ const BANK_APP_LINKS = [
 ];
 import { ChatBotsWidget } from './components/ChatBotsWidget';
 import { DishDetailModal } from './components/DishDetailModal';
+import { MenuFilm } from './components/MenuFilm';
 import { ProcessVideoPlayer } from './components/ProcessVideoPlayer';
-import { ResilientImage } from './components/ResilientImage';
 import {
   BAKERY_ITEMS,
   BOARD_ITEMS,
@@ -56,17 +54,12 @@ import {
   buildWhatsAppUrl,
   CONTACT_INFO,
   DishItem,
-  FESTIVE_SETS,
-  FestiveSet,
   FormatOption,
   formatSom,
   getLocalizedFormatLabel,
   getLocalizedItemName,
-  HOW_IT_WORKS_STEPS,
-  MenuFilterCategory,
   MenuSectionTab,
   SALADS,
-  SHOW_POWER_NOTICE,
 } from './data/menu';
 import { Language, TRANSLATIONS } from './i18n/translations';
 import { CartItem, LeadSubmission } from './types';
@@ -115,7 +108,6 @@ function buildOrderMessage(items: CartItem[], lang: Language): string {
 
 export default function App() {
   const [lang, setLang] = useState<Language>(readInitialLanguage);
-  const [menuCategory, setMenuCategory] = useState<MenuFilterCategory>('all');
   const [selectedFormats, setSelectedFormats] = useState<Record<string, string>>({});
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
@@ -237,7 +229,6 @@ export default function App() {
   const navLinks = useMemo(
     () => [
       { href: '#menu', label: t.nav.menu },
-      ...(FESTIVE_SETS.length > 0 ? [{ href: '#sets', label: t.nav.sets }] : []),
       { href: '#how-it-works', label: t.nav.howItWorks },
       { href: '#contacts', label: t.nav.contacts },
     ],
@@ -309,35 +300,6 @@ export default function App() {
     });
   };
 
-  const addFestiveSetToCart = (setItem: FestiveSet) => {
-    // Новый заказ после уже оформленного: снова показываем форму с датой, временем и адресом.
-    if (submittedLead) setSubmittedLead(null);
-    const key = getItemKey(setItem.id, 'set');
-    setCart((prev) => {
-      const existing = prev.find((item) => item.key === key);
-      if (existing) {
-        return prev.map((item) =>
-          item.key === key ? { ...item, quantity: item.quantity + 1 } : item,
-        );
-      }
-      return [
-        ...prev,
-        {
-          key,
-          id: setItem.id,
-          name: `${setItem.code[lang]} «${setItem.name[lang]}»`,
-          category: t.menu.tabSets,
-          formatLabel: setItem.guests[lang],
-          unitPrice: null,
-          priceHint: setItem.priceNote[lang],
-          quantity: 1,
-          image: setItem.image,
-          cropMode: 'full',
-        },
-      ];
-    });
-  };
-
   const updateCartQty = (key: string, delta: number) => {
     setCart((prev) =>
       prev
@@ -352,23 +314,11 @@ export default function App() {
     setCart((prev) => prev.filter((item) => item.key !== key));
   };
 
-  const scrollToMenuSection = (category?: MenuFilterCategory) => {
-    if (category) setMenuCategory(category);
-    window.requestAnimationFrame(() => {
-      const targetId = category === 'sets' ? 'sets' : 'menu';
-      const el = document.getElementById(targetId) ?? document.getElementById('menu');
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    });
+  const scrollToMenuSection = () => {
+    document.getElementById('menu')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const handleNavClick = (href: string) => {
-    setMobileMenuOpen(false);
-    if (href === '#sets') {
-      scrollToMenuSection('sets');
-    }
-  };
+  const handleNavClick = () => setMobileMenuOpen(false);
 
   const scrollToContactsAndFocus = (prefillMessage?: string) => {
     if (prefillMessage !== undefined) {
@@ -389,15 +339,6 @@ export default function App() {
     const summary = buildOrderMessage(cart, lang);
     setCartOpen(false);
     scrollToContactsAndFocus(summary);
-  };
-
-  const handleRequestFestiveSet = (setItem: FestiveSet) => {
-    const text = t.orderMessage.setInquiry(
-      setItem.code[lang],
-      setItem.name[lang],
-      setItem.guests[lang],
-    );
-    scrollToContactsAndFocus(text);
   };
 
   // Единый шаг оформления — и из формы, и из корзины.
@@ -509,187 +450,11 @@ export default function App() {
     { id: 'pizza', items: PIZZA_ITEMS, note: t.menu.groupNotes.pizza },
     { id: 'drinks', items: DRINK_ITEMS, note: t.menu.groupNotes.drinks },
   ];
-  const totalCatalogCount =
-    menuGroups.reduce((sum, g) => sum + g.items.length, 0) + FESTIVE_SETS.length;
-  const showGroup = (id: MenuSectionTab) => menuCategory === 'all' || menuCategory === id;
-  const showSets = FESTIVE_SETS.length > 0 && (menuCategory === 'all' || menuCategory === 'sets');
-
-  const renderDishCard = (dish: DishItem) => {
-    const activeFormat = getActiveFormat(dish);
-    const activeKey = getItemKey(dish.id, activeFormat.label);
-    const inCart = cart.find((c) => c.key === activeKey);
-    const anyFormatInCart = cart.some((c) => c.id === dish.id);
-    const dishName = dish.name[lang];
-
-    return (
-      <article
-        key={dish.id}
-        className={`group flex flex-col overflow-hidden rounded-2xl border transition-all ${
-          anyFormatInCart
-            ? 'border-[#123C2D] bg-white ring-1 ring-[#123C2D]/15 shadow-sm'
-            : 'border-[#123C2D]/12 bg-[#FAF7F2] hover:border-[#123C2D]/30'
-        }`}
-      >
-        <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EDE5D8]">
-          <button
-            type="button"
-            onClick={() => setSelectedDish(dish)}
-            className="block h-full w-full text-left"
-            aria-label={t.menu.detailsAria(dishName)}
-          >
-            <ResilientImage
-              src={dish.image}
-              alt={dishName}
-              cropMode={dish.cropMode ?? 'full'}
-            />
-          </button>
-          <span className="pointer-events-none absolute top-3 left-3 rounded-md bg-[#FAF7F2]/92 px-2.5 py-1 text-[11px] font-semibold tracking-[0.08em] text-[#123C2D] uppercase backdrop-blur-xs">
-            {dish.category[lang]}
-          </span>
-          {!dish.image && (
-            <span className="pointer-events-none absolute right-3 bottom-3 rounded-md bg-[#123C2D]/85 px-2.5 py-1 text-[11px] font-medium text-[#FAF7F2]">
-              {t.menu.photoSoon}
-            </span>
-          )}
-        </div>
-
-        <div className="flex flex-1 flex-col p-5">
-          <p className="text-xs font-medium tabular-nums text-[#56615B]">
-            {dish.formats.length === 1 && dish.formats[0].price === null && !dish.formats[0].weight
-              ? t.menu.bakeryFormatSubtitle
-              : dish.formats
-                  .map((f) => (lang === 'ky' && f.labelKy ? f.labelKy : f.label))
-                  .join(' · ')}
-          </p>
-
-          <button
-            type="button"
-            onClick={() => setSelectedDish(dish)}
-            className="mt-1.5 text-left"
-          >
-            <h3 className="font-display text-2xl leading-snug font-semibold text-[#123C2D] transition-colors group-hover:text-[#0D2D22]">
-              {dishName}
-            </h3>
-          </button>
-
-          <p className="mt-2 text-sm leading-relaxed text-[#56615B]">
-            {dish.shortDescription[lang]}
-          </p>
-
-          {dish.note && (
-            <p className="mt-2.5 rounded-lg bg-[#F3ECE0]/70 px-2.5 py-1.5 text-[11px] leading-relaxed text-[#123C2D]">
-              {dish.note[lang]}
-            </p>
-          )}
-
-          {/* Inline Variant / Size Selector (size-row) */}
-          <div
-            role="group"
-            aria-label={t.modal.chooseFormat}
-            className={`mt-4 grid gap-2 ${dish.formats.length === 2 || dish.formats.length === 4 ? 'grid-cols-2' : dish.formats.length === 1 ? 'grid-cols-1' : 'grid-cols-3'}`}
-          >
-            {dish.formats.map((format) => {
-              const isSelected = format.label === activeFormat.label;
-              const formatLabel = lang === 'ky' && format.labelKy ? format.labelKy : format.label;
-              const formatCart = cart.find(
-                (c) => c.key === getItemKey(dish.id, format.label),
-              );
-              return (
-                <button
-                  key={format.label}
-                  type="button"
-                  aria-pressed={isSelected}
-                  onClick={() =>
-                    setSelectedFormats((prev) => ({
-                      ...prev,
-                      [dish.id]: format.label,
-                    }))
-                  }
-                  className={`flex min-h-[56px] flex-col items-center justify-center rounded-xl border px-2 py-2 text-center text-sm font-medium tabular-nums transition-colors ${
-                    isSelected
-                      ? 'border-[#123C2D] bg-[#123C2D] text-[#FAF7F2]'
-                      : 'border-[#123C2D]/18 bg-white text-[#1F2421] hover:border-[#123C2D]'
-                  }`}
-                >
-                  <span className="leading-tight">{formatLabel}</span>
-                  <span
-                    className={`mt-0.5 text-xs font-semibold ${
-                      isSelected ? 'text-[#C9A45C]' : 'text-[#123C2D]'
-                    }`}
-                  >
-                    {format.price !== null
-                      ? formatSom(format.price)
-                      : t.menu.priceOnRequestShort}
-                  </span>
-                  {formatCart && (
-                    <span
-                      className={`ml-0.5 font-semibold ${
-                        isSelected ? 'text-[#C9A45C]' : 'text-[#123C2D]'
-                      }`}
-                    >
-                      ({formatCart.quantity})
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Card Footer: Price + Add / Stepper */}
-          <div className="mt-auto pt-4">
-            <div className="flex items-center justify-between gap-3 border-t border-[#123C2D]/10 pt-4">
-              <div className="min-w-0">
-                <p className="text-base font-semibold tabular-nums text-[#123C2D] sm:text-lg">
-                  {activeFormat.price !== null
-                    ? formatSom(activeFormat.price)
-                    : t.menu.priceOnRequest}
-                </p>
-              </div>
-
-              {inCart ? (
-                <div className="flex shrink-0 items-center rounded-lg border border-[#123C2D]/25 bg-white">
-                  <button
-                    type="button"
-                    onClick={() => updateCartQty(activeKey, -1)}
-                    aria-label={t.menu.decreaseQtyAria(dishName)}
-                    className="flex h-11 w-10 items-center justify-center text-[#123C2D] transition-colors hover:bg-[#F3ECE0]"
-                  >
-                    <Minus className="h-4 w-4" />
-                  </button>
-                  <span className="w-7 text-center text-sm font-semibold tabular-nums text-[#1F2421]">
-                    {inCart.quantity}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => updateCartQty(activeKey, 1)}
-                    aria-label={t.menu.increaseQtyAria(dishName)}
-                    className="flex h-11 w-10 items-center justify-center text-[#123C2D] transition-colors hover:bg-[#F3ECE0]"
-                  >
-                    <Plus className="h-4 w-4" />
-                  </button>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => addDishToCart(dish, activeFormat, 1)}
-                  className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg bg-[#123C2D] px-4 text-sm font-semibold text-[#FAF7F2] transition-colors hover:bg-[#0D2D22]"
-                >
-                  <Plus className="h-4 w-4" />
-                  <span>{t.menu.addToOrder}</span>
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-      </article>
-    );
-  };
-
   return (
-    <div className="min-h-screen bg-[#FAF7F2] text-[#1F2421]">
+    <div className="min-h-screen bg-[#072E23] text-[#F8F1E2]">
       {/* Top Navigation Bar — Strict 3-Zone Single Row */}
-      <header className="sticky top-0 z-40 border-b border-[#123C2D]/10 bg-[#FAF7F2]/95 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:gap-8 sm:px-6 lg:px-8">
+      <header className="sticky top-0 z-40 bg-[#03251D]/85 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-2 px-4 sm:gap-8 sm:px-6">
           <a
             href="#top"
             className="flex shrink-0 items-center gap-2.5 whitespace-nowrap sm:gap-3"
@@ -701,7 +466,7 @@ export default function App() {
               referrerPolicy="no-referrer"
               className="h-9 w-9 shrink-0 rounded-full object-cover"
             />
-            <span className="font-display text-xl font-semibold tracking-[0.04em] text-[#123C2D] sm:text-2xl">
+            <span className={`font-display text-[15px] ${cartCount > 0 ? 'max-[439px]:hidden' : 'max-[379px]:hidden'} font-semibold text-[#F8F1E2] sm:text-2xl`}>
               DAAM HOUSE
             </span>
           </a>
@@ -714,13 +479,7 @@ export default function App() {
               <a
                 key={link.href}
                 href={link.href}
-                onClick={(e) => {
-                  if (link.href === '#sets') {
-                    e.preventDefault();
-                    handleNavClick(link.href);
-                  }
-                }}
-                className="shrink-0 text-sm font-medium whitespace-nowrap text-[#1F2421] transition-colors hover:text-[#123C2D]"
+                className="shrink-0 text-sm font-medium whitespace-nowrap text-[#F8F1E2] transition-colors hover:text-[#F8F1E2]"
               >
                 {link.label}
               </a>
@@ -732,7 +491,7 @@ export default function App() {
             <div
               role="group"
               aria-label={lang === 'ky' ? 'Тилди тандоо' : 'Выбор языка'}
-              className="inline-flex h-11 shrink-0 items-center rounded-lg border border-[#123C2D]/15 bg-white p-0.5"
+              className="inline-flex h-11 shrink-0 items-center rounded-lg border border-[#F8F1E2]/15 bg-[#0C3E2F] p-0.5"
             >
               <button
                 type="button"
@@ -740,8 +499,8 @@ export default function App() {
                 aria-pressed={lang === 'ru'}
                 className={`h-full rounded-md px-2.5 text-xs font-semibold whitespace-nowrap transition-colors ${
                   lang === 'ru'
-                    ? 'bg-[#123C2D] text-[#FAF7F2]'
-                    : 'text-[#56615B] hover:text-[#123C2D]'
+                    ? 'bg-[#F8F1E2] text-[#05291F]'
+                    : 'text-[#BCCBC0] hover:text-[#F8F1E2]'
                 }`}
               >
                 РУ
@@ -752,8 +511,8 @@ export default function App() {
                 aria-pressed={lang === 'ky'}
                 className={`h-full rounded-md px-2.5 text-xs font-semibold whitespace-nowrap transition-colors ${
                   lang === 'ky'
-                    ? 'bg-[#123C2D] text-[#FAF7F2]'
-                    : 'text-[#56615B] hover:text-[#123C2D]'
+                    ? 'bg-[#F8F1E2] text-[#05291F]'
+                    : 'text-[#BCCBC0] hover:text-[#F8F1E2]'
                 }`}
               >
                 КЫР
@@ -763,12 +522,12 @@ export default function App() {
             <button
               type="button"
               onClick={() => setCartOpen(true)}
-              className="flex min-h-[44px] shrink-0 items-center gap-2 rounded-lg bg-[#123C2D] px-3.5 text-sm font-semibold whitespace-nowrap text-[#FAF7F2] transition-colors hover:bg-[#0D2D22] sm:px-4"
+              className="flex min-h-[44px] shrink-0 items-center gap-2 rounded-lg bg-[#F8F1E2] px-3.5 text-sm font-semibold whitespace-nowrap text-[#05291F] transition-colors hover:bg-white sm:px-4"
             >
               <ShoppingBag className="h-4 w-4" />
               <span className="hidden sm:inline">{t.nav.order}</span>
               {cartCount > 0 && (
-                <span className="tabular-nums text-[#C9A45C]">({cartCount})</span>
+                <span className="tabular-nums text-[#9A4B00]">({cartCount})</span>
               )}
             </button>
 
@@ -777,7 +536,7 @@ export default function App() {
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-expanded={mobileMenuOpen}
               aria-label={mobileMenuOpen ? t.nav.closeMenu : t.nav.openMenu}
-              className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#123C2D]/15 bg-white text-[#123C2D] lg:hidden"
+              className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#F8F1E2]/15 bg-[#0C3E2F] text-[#F8F1E2] lg:hidden"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -788,23 +547,18 @@ export default function App() {
         {mobileMenuOpen && (
           <nav
             aria-label={lang === 'ky' ? 'Мобилдик навигация' : 'Мобильная навигация'}
-            className="border-t border-[#123C2D]/10 bg-[#FAF7F2] px-4 py-3 lg:hidden"
+            className="border-t border-[#F8F1E2]/10 bg-[#072E23] px-4 py-3 lg:hidden"
           >
-            <div className="flex flex-col divide-y divide-[#123C2D]/10">
+            <div className="flex flex-col divide-y divide-[#F8F1E2]/10">
               {navLinks.map((link) => (
                 <a
                   key={link.href}
                   href={link.href}
-                  onClick={(e) => {
-                    if (link.href === '#sets') {
-                      e.preventDefault();
-                    }
-                    handleNavClick(link.href);
-                  }}
-                  className="flex min-h-[48px] items-center justify-between text-base font-medium text-[#1F2421] hover:text-[#123C2D]"
+                  onClick={handleNavClick}
+                  className="flex min-h-[48px] items-center justify-between text-base font-medium text-[#F8F1E2] hover:text-[#F8F1E2]"
                 >
                   <span>{link.label}</span>
-                  <ArrowRight className="h-4 w-4 text-[#123C2D]/60" />
+                  <ArrowRight className="h-4 w-4 text-[#F8F1E2]/60" />
                 </a>
               ))}
             </div>
@@ -813,344 +567,23 @@ export default function App() {
       </header>
 
       <main id="top">
-        {SHOW_POWER_NOTICE && (
-          <div role="note" className="border-b-4 border-[#C9A45C] bg-[#123C2D] text-[#FAF7F2]">
-            <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 sm:flex-row sm:gap-5 sm:px-6 sm:py-8 lg:px-8">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#C9A45C] text-[#123C2D]">
-                <Zap className="h-6 w-6" strokeWidth={2} aria-hidden="true" />
-              </span>
-              <div className="max-w-3xl">
-                <p className="font-display text-2xl leading-tight font-semibold sm:text-3xl">{t.notice.title}</p>
-                <p className="mt-2 text-base leading-relaxed sm:text-lg">{t.notice.text}</p>
-                <p className="mt-2 text-base leading-relaxed font-semibold text-[#E3C27E] sm:text-lg">{t.notice.promise}</p>
-              </div>
-            </div>
-          </div>
-        )}
+        {/* 1–3. Первый экран, меню и «Как всё работает» одной 3D-сценой */}
+        <MenuFilm
+          lang={lang}
+          groups={menuGroups}
+          cart={cart}
+          getItemKey={getItemKey}
+          getActiveFormat={getActiveFormat}
+          onSelectFormat={(dish, format) =>
+            setSelectedFormats((prev) => ({ ...prev, [dish.id]: format.label }))
+          }
+          onAdd={(dish, format) => addDishToCart(dish, format, 1)}
+          onQty={updateCartQty}
+          onOpenDish={setSelectedDish}
+        />
 
-        {/* 1. Первый экран (Hero) */}
-        <section className="mx-auto max-w-6xl px-4 pt-10 pb-16 sm:px-6 sm:pt-14 sm:pb-24 lg:px-8">
-          <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
-            <div className="flex flex-col justify-center lg:col-span-6">
-              <p className="text-xs font-semibold tracking-[0.16em] text-[#56615B] uppercase">
-                {t.hero.eyebrow}
-              </p>
-              <h1 className="font-display mt-4 text-4xl leading-[1.06] font-semibold text-[#123C2D] sm:text-5xl lg:text-[56px]">
-                {t.hero.title}
-              </h1>
-              <p className="mt-5 max-w-xl text-base leading-relaxed text-[#56615B] sm:text-lg">
-                {t.hero.subtitle}
-              </p>
-              <p className="mt-5 inline-flex items-center gap-2 rounded-lg border border-[#C9A45C]/60 bg-[#FBF5E8] px-3.5 py-2 text-sm font-semibold text-[#123C2D]">
-                <Clock className="h-4 w-4 shrink-0 text-[#8A6A2B]" strokeWidth={1.8} />
-                <span>{t.hero.preorder}</span>
-              </p>
-
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-                <a
-                  href="#menu"
-                  className="flex min-h-[48px] items-center justify-center gap-2 rounded-lg bg-[#123C2D] px-7 text-sm font-semibold text-[#FAF7F2] transition-colors hover:bg-[#0D2D22]"
-                >
-                  <span>{t.hero.primaryCta}</span>
-                  <ArrowRight className="h-4 w-4" />
-                </a>
-                <a
-                  href="#contacts"
-                  className="flex min-h-[48px] items-center justify-center rounded-lg border border-[#123C2D]/25 bg-transparent px-7 text-sm font-semibold text-[#123C2D] transition-colors hover:bg-[#F3ECE0]"
-                >
-                  {t.hero.secondaryCta}
-                </a>
-              </div>
-
-              <div className="mt-9 border-t border-[#123C2D]/12 pt-5">
-                <p className="text-sm text-[#56615B]">{t.hero.facts}</p>
-              </div>
-            </div>
-
-            <div className="lg:col-span-6">
-              <div className="aspect-[4/3] overflow-hidden rounded-2xl bg-[#EDE5D8] lg:aspect-auto lg:h-full lg:min-h-[440px]">
-                <ResilientImage
-                  src={BRAND_ASSETS.hero}
-                  alt={t.hero.imageAlt}
-                  loading="eager"
-                />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 2. Меню и стоимость: Салаты, Праздничные наборы, Выпечка и самсы */}
-        <section
-          id="menu"
-          className="scroll-mt-20 border-t border-[#123C2D]/10 bg-white py-16 sm:py-24"
-        >
+        <section className="relative z-10 bg-[#03251D] pb-16 sm:pb-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="max-w-3xl">
-              <p className="text-xs font-semibold tracking-[0.16em] text-[#56615B] uppercase">
-                {t.menu.eyebrow}
-              </p>
-              <h2 className="font-display mt-2 text-3xl leading-tight font-semibold text-[#123C2D] sm:text-5xl">
-                {t.menu.title}
-              </h2>
-              <p className="mt-3 text-base leading-relaxed text-[#56615B]">
-                {t.menu.subtitle}
-              </p>
-            </div>
-
-            {/* Так мы собираем заказ: реальные фото подачи DAAM HOUSE */}
-            <div className="mt-8 grid grid-cols-3 gap-2 sm:gap-4">
-              {BRAND_ASSETS.servingPhotos.map((src, i) => (
-                <div key={src} className="aspect-[4/5] overflow-hidden rounded-xl bg-[#EDE5D8]">
-                  <ResilientImage src={src} alt={`${t.menu.servingAlt} ${i + 1}`} />
-                </div>
-              ))}
-            </div>
-            <p className="mt-2 text-xs text-[#56615B]">{t.menu.servingCaption}</p>
-
-            {/* Category Filter Bar (Munduz filter-bar in DAAM HOUSE style) */}
-            <div
-              role="tablist"
-              aria-label={t.menu.eyebrow}
-              className="mt-8 flex flex-wrap gap-2"
-            >
-              {(
-                [
-                  { id: 'all', label: `${t.menu.filterAll} (${totalCatalogCount})` },
-                  ...menuGroups.filter((g) => g.items.length > 0).map((g) => ({
-                    id: g.id,
-                    label: `${t.menu.groupTitles[g.id]} (${g.items.length})`,
-                  })),
-                  ...(FESTIVE_SETS.length > 0
-                    ? [{ id: 'sets' as const, label: `${t.menu.tabSets} (${FESTIVE_SETS.length})` }]
-                    : []),
-                ] as { id: MenuFilterCategory; label: string }[]
-              ).map((tab) => {
-                const selected = menuCategory === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={selected}
-                    onClick={() => setMenuCategory(tab.id)}
-                    className={`min-h-[44px] rounded-lg border px-4 text-sm font-semibold whitespace-nowrap transition-colors ${
-                      selected
-                        ? 'border-[#123C2D] bg-[#123C2D] text-[#FAF7F2]'
-                        : 'border-[#123C2D]/18 bg-[#FAF7F2] text-[#1F2421] hover:border-[#123C2D] hover:bg-white'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            {menuGroups
-              .filter((g) => g.id === 'salads' && showGroup(g.id) && g.items.length > 0)
-              .map((g, idx) => (
-                <div
-                  key={g.id}
-                  id={`menu-${g.id}`}
-                  className={`scroll-mt-24 ${idx === 0 && g.id === 'salads' ? 'mt-10' : 'mt-14 border-t border-[#123C2D]/10 pt-12'}`}
-                >
-                  <div className="flex flex-col justify-between gap-2 border-b border-[#123C2D]/10 pb-3 sm:flex-row sm:items-baseline">
-                    <h3 className="font-display text-2xl font-semibold text-[#123C2D] sm:text-3xl">
-                      {t.menu.groupTitles[g.id]}
-                    </h3>
-                    <p className="text-sm text-[#56615B]">{g.note}</p>
-                  </div>
-                  <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                    {g.items.map((dish) => renderDishCard(dish))}
-                  </div>
-                </div>
-              ))}
-
-            {/* Group 2: Праздничные наборы */}
-            {showSets && (
-              <div
-                id="sets"
-                className="scroll-mt-24 mt-14 border-t border-[#123C2D]/10 pt-12"
-              >
-                <div className="flex flex-col justify-between gap-2 border-b border-[#123C2D]/10 pb-3 sm:flex-row sm:items-baseline">
-                  <div>
-                    <p className="text-xs font-semibold tracking-[0.14em] text-[#56615B] uppercase">
-                      {t.sets.eyebrow}
-                    </p>
-                    <h3 className="font-display mt-1 text-2xl font-semibold text-[#123C2D] sm:text-3xl">
-                      {t.sets.title}
-                    </h3>
-                  </div>
-                  <p className="max-w-md text-sm text-[#56615B]">{t.sets.subtitle}</p>
-                </div>
-
-                <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
-                  {FESTIVE_SETS.map((setItem) => {
-                    const setKey = getItemKey(setItem.id, 'set');
-                    const inCart = cart.find((c) => c.key === setKey);
-                    const setLabel = `${setItem.code[lang]} «${setItem.name[lang]}»`;
-                    const setHighlights = setItem.highlights[lang];
-
-                    return (
-                      <article
-                        key={setItem.id}
-                        className={`flex flex-col overflow-hidden rounded-2xl border transition-all ${
-                          inCart
-                            ? 'border-[#123C2D] bg-white ring-1 ring-[#123C2D]/15 shadow-sm'
-                            : 'border-[#123C2D]/12 bg-[#FAF7F2] hover:border-[#123C2D]/30'
-                        }`}
-                      >
-                        <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EDE5D8]">
-                          <ResilientImage
-                            src={setItem.image}
-                            alt={setLabel}
-                          />
-                          <span className="pointer-events-none absolute top-3 left-3 rounded-md bg-[#FAF7F2]/92 px-2.5 py-1 text-[11px] font-semibold tracking-[0.08em] text-[#123C2D] uppercase backdrop-blur-xs">
-                            {setItem.code[lang]}
-                          </span>
-                        </div>
-
-                        <div className="flex flex-1 flex-col p-5">
-                          <p className="text-xs font-medium text-[#56615B]">
-                            {setItem.guests[lang]} · {t.sets.preOrderShort}
-                          </p>
-                          <h4 className="font-display mt-1.5 text-3xl font-semibold text-[#123C2D]">
-                            {setItem.name[lang]}
-                          </h4>
-                          <p className="mt-2.5 text-sm leading-relaxed text-[#56615B]">
-                            {setItem.composition[lang]}
-                          </p>
-
-                          <details className="group/details mt-3.5 rounded-xl border border-[#123C2D]/12 bg-white/80">
-                            <summary className="flex min-h-[40px] cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2 text-xs font-semibold text-[#123C2D] select-none [&::-webkit-details-marker]:hidden">
-                              <span>{t.sets.highlightsSummary(setHighlights.length)}</span>
-                              <ChevronDown className="h-4 w-4 shrink-0 text-[#56615B] transition-transform duration-200 group-open/details:rotate-180" />
-                            </summary>
-                            <div className="border-t border-[#123C2D]/10 px-3.5 pt-2.5 pb-3">
-                              <ul className="space-y-1 text-xs leading-relaxed text-[#56615B]">
-                                {setHighlights.map((point) => (
-                                  <li key={point} className="flex items-start gap-2">
-                                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#C9A45C]" />
-                                    <span>{point}</span>
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-                          </details>
-
-                          <div className="mt-auto pt-4">
-                            <div className="flex items-center justify-between gap-3 border-t border-[#123C2D]/10 pt-4">
-                              <div className="min-w-0">
-                                <p className="text-sm font-semibold text-[#123C2D]">
-                                  {setItem.priceNote[lang]}
-                                </p>
-                                <button
-                                  type="button"
-                                  onClick={() => handleRequestFestiveSet(setItem)}
-                                  className="mt-0.5 text-xs font-medium text-[#56615B] underline-offset-4 hover:text-[#123C2D] hover:underline"
-                                >
-                                  {t.sets.requestCta}
-                                </button>
-                              </div>
-
-                              {inCart ? (
-                                <div className="flex shrink-0 items-center rounded-lg border border-[#123C2D]/25 bg-white">
-                                  <button
-                                    type="button"
-                                    onClick={() => updateCartQty(setKey, -1)}
-                                    aria-label={t.menu.decreaseQtyAria(setLabel)}
-                                    className="flex h-11 w-10 items-center justify-center text-[#123C2D] transition-colors hover:bg-[#F3ECE0]"
-                                  >
-                                    <Minus className="h-4 w-4" />
-                                  </button>
-                                  <span className="w-7 text-center text-sm font-semibold tabular-nums text-[#1F2421]">
-                                    {inCart.quantity}
-                                  </span>
-                                  <button
-                                    type="button"
-                                    onClick={() => updateCartQty(setKey, 1)}
-                                    aria-label={t.menu.increaseQtyAria(setLabel)}
-                                    className="flex h-11 w-10 items-center justify-center text-[#123C2D] transition-colors hover:bg-[#F3ECE0]"
-                                  >
-                                    <Plus className="h-4 w-4" />
-                                  </button>
-                                </div>
-                              ) : (
-                                <button
-                                  type="button"
-                                  onClick={() => addFestiveSetToCart(setItem)}
-                                  className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg bg-[#123C2D] px-4 text-sm font-semibold text-[#FAF7F2] transition-colors hover:bg-[#0D2D22]"
-                                >
-                                  <Plus className="h-4 w-4" />
-                                  <span>{t.sets.addToOrderCta}</span>
-                                </button>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {menuGroups
-              .filter((g) => g.id !== 'salads' && showGroup(g.id) && g.items.length > 0)
-              .map((g, idx) => (
-                <div
-                  key={g.id}
-                  id={`menu-${g.id}`}
-                  className={`scroll-mt-24 ${idx === 0 && g.id === 'salads' ? 'mt-10' : 'mt-14 border-t border-[#123C2D]/10 pt-12'}`}
-                >
-                  <div className="flex flex-col justify-between gap-2 border-b border-[#123C2D]/10 pb-3 sm:flex-row sm:items-baseline">
-                    <h3 className="font-display text-2xl font-semibold text-[#123C2D] sm:text-3xl">
-                      {t.menu.groupTitles[g.id]}
-                    </h3>
-                    <p className="text-sm text-[#56615B]">{g.note}</p>
-                  </div>
-                  <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                    {g.items.map((dish) => renderDishCard(dish))}
-                  </div>
-                </div>
-              ))}
-
-          </div>
-        </section>
-
-        {/* 3. Как всё работает — 3 шага + Видео процесса */}
-        <section
-          id="how-it-works"
-          className="scroll-mt-20 border-t border-[#123C2D]/10 bg-[#FAF7F2] py-16 sm:py-24"
-        >
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="max-w-2xl">
-              <p className="text-xs font-semibold tracking-[0.16em] text-[#56615B] uppercase">
-                {t.howItWorks.eyebrow}
-              </p>
-              <h2 className="font-display mt-2 text-3xl leading-tight font-semibold text-[#123C2D] sm:text-5xl">
-                {t.howItWorks.title}
-              </h2>
-            </div>
-
-            <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-3">
-              {HOW_IT_WORKS_STEPS.map((step) => (
-                <div
-                  key={step.number}
-                  className="flex flex-col border-t border-[#123C2D]/20 pt-6"
-                >
-                  <span className="font-display text-4xl font-semibold tabular-nums text-[#C9A45C]">
-                    {step.number}
-                  </span>
-                  <h3 className="font-display mt-3 text-2xl font-semibold text-[#123C2D]">
-                    {step.title[lang]}
-                  </h3>
-                  <p className="mt-3 text-base leading-relaxed text-[#56615B]">
-                    {step.description[lang]}
-                  </p>
-                </div>
-              ))}
-            </div>
-
             <ProcessVideoPlayer lang={lang} />
           </div>
         </section>
@@ -1159,73 +592,73 @@ export default function App() {
         <section
           ref={contactsSectionRef}
           id="contacts"
-          className="scroll-mt-20 border-t border-[#123C2D]/10 bg-[#F3ECE0] py-16 sm:py-24"
+          className="scroll-mt-20 border-t border-[#F8F1E2]/10 bg-[#0A3628] py-16 sm:py-24"
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-3xl">
                 <div>
-                  <p className="text-xs font-semibold tracking-[0.16em] text-[#56615B] uppercase">
+                  <p className="text-xs font-semibold tracking-[0.16em] text-[#BCCBC0] uppercase">
                     {t.contacts.eyebrow}
                   </p>
-                  <h2 className="font-display mt-2 text-3xl leading-tight font-semibold text-[#123C2D] sm:text-5xl">
+                  <h2 className="font-display mt-2 text-3xl leading-tight font-semibold text-[#F8F1E2] sm:text-5xl">
                     {t.contacts.title}
                   </h2>
-                  <p className="mt-3 text-base text-[#56615B]">{t.contacts.subtitle}</p>
+                  <p className="mt-3 text-base text-[#BCCBC0]">{t.contacts.subtitle}</p>
                 </div>
 
             </div>
 
             {/* 1. Заказ: блюда, сумма и данные клиента */}
             <div className="mx-auto mt-8 max-w-3xl">
-                <div className="rounded-2xl border border-[#123C2D]/12 bg-white p-6 sm:p-8 lg:p-10">
-                  <h3 className="font-display text-3xl font-semibold text-[#123C2D]">
+                <div className="rounded-2xl border border-[#F8F1E2]/12 bg-[#0C3E2F] p-6 sm:p-8 lg:p-10">
+                  <h3 className="font-display text-3xl font-semibold text-[#F8F1E2]">
                     {t.form.title}
                   </h3>
-                  <p className="mt-2 text-sm text-[#56615B]">{t.form.subtitle}</p>
+                  <p className="mt-2 text-sm text-[#BCCBC0]">{t.form.subtitle}</p>
 
                   {/* Встроенный расчёт заказа (как #orderCart у Munduz) */}
                   {!submittedLead && (
                     <div
                       id="orderCart"
-                      className="mt-6 rounded-xl border border-[#123C2D]/14 bg-[#FAF7F2] p-4 sm:p-5"
+                      className="mt-6 rounded-xl border border-[#F8F1E2]/14 bg-[#072E23] p-4 sm:p-5"
                     >
                       {cart.length === 0 ? (
                         <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
                           <div>
-                            <p className="text-sm font-semibold text-[#123C2D]">
+                            <p className="text-sm font-semibold text-[#F8F1E2]">
                               {t.orderSummary.emptyTitle}
                             </p>
-                            <p className="mt-1 text-xs leading-relaxed text-[#56615B]">
+                            <p className="mt-1 text-xs leading-relaxed text-[#BCCBC0]">
                               {t.orderSummary.emptyDesc}
                             </p>
                           </div>
                           <button
                             type="button"
                             onClick={() => scrollToMenuSection()}
-                            className="min-h-[40px] shrink-0 rounded-lg border border-[#123C2D]/25 bg-white px-4 text-xs font-semibold text-[#123C2D] transition-colors hover:bg-[#123C2D] hover:text-[#FAF7F2]"
+                            className="min-h-[40px] shrink-0 rounded-lg border border-[#F8F1E2]/25 bg-[#0C3E2F] px-4 text-xs font-semibold text-[#F8F1E2] transition-colors hover:bg-[#F8F1E2] hover:text-[#05291F]"
                           >
                             {t.orderSummary.goToMenuBtn}
                           </button>
                         </div>
                       ) : (
                         <div>
-                          <div className="flex items-center justify-between gap-2 border-b border-[#123C2D]/10 pb-3">
-                            <p className="text-sm font-semibold text-[#123C2D]">
+                          <div className="flex items-center justify-between gap-2 border-b border-[#F8F1E2]/10 pb-3">
+                            <p className="text-sm font-semibold text-[#F8F1E2]">
                               {t.orderSummary.title}{' '}
-                              <span className="font-normal tabular-nums text-[#56615B]">
+                              <span className="font-normal tabular-nums text-[#BCCBC0]">
                                 · {t.orderSummary.countLabel(cartCount)}
                               </span>
                             </p>
                             <button
                               type="button"
                               onClick={() => setCart([])}
-                              className="text-xs font-medium text-[#56615B] underline-offset-4 hover:text-[#123C2D] hover:underline"
+                              className="text-xs font-medium text-[#BCCBC0] underline-offset-4 hover:text-[#F8F1E2] hover:underline"
                             >
                               {t.orderSummary.clearBtn}
                             </button>
                           </div>
 
-                          <ul className="divide-y divide-[#123C2D]/10">
+                          <ul className="divide-y divide-[#F8F1E2]/10">
                             {cart.map((item) => {
                               const localizedName = getLocalizedItemName(
                                 item.id,
@@ -1248,10 +681,10 @@ export default function App() {
                                   className="flex flex-col justify-between gap-3 py-3 sm:flex-row sm:items-center"
                                 >
                                   <div className="min-w-0 flex-1">
-                                    <p className="truncate text-sm font-semibold text-[#1F2421]">
+                                    <p className="truncate text-sm font-semibold text-[#F8F1E2]">
                                       {localizedName}
                                     </p>
-                                    <p className="mt-0.5 text-xs tabular-nums text-[#56615B]">
+                                    <p className="mt-0.5 text-xs tabular-nums text-[#BCCBC0]">
                                       {localizedFormat} ·{' '}
                                       {item.unitPrice !== null
                                         ? formatSom(item.unitPrice)
@@ -1260,29 +693,29 @@ export default function App() {
                                   </div>
 
                                   <div className="flex items-center justify-between gap-3 sm:justify-end">
-                                    <div className="flex items-center rounded-lg border border-[#123C2D]/15 bg-white">
+                                    <div className="flex items-center rounded-lg border border-[#F8F1E2]/15 bg-[#0C3E2F]">
                                       <button
                                         type="button"
                                         onClick={() => updateCartQty(item.key, -1)}
                                         aria-label={t.menu.decreaseQtyAria(localizedName)}
-                                        className="flex h-9 w-9 items-center justify-center text-[#123C2D] hover:bg-[#F3ECE0]"
+                                        className="flex h-9 w-9 items-center justify-center text-[#F8F1E2] hover:bg-white/10"
                                       >
                                         <Minus className="h-3.5 w-3.5" />
                                       </button>
-                                      <span className="w-7 text-center text-xs font-semibold tabular-nums text-[#1F2421]">
+                                      <span className="w-7 text-center text-xs font-semibold tabular-nums text-[#F8F1E2]">
                                         {item.quantity}
                                       </span>
                                       <button
                                         type="button"
                                         onClick={() => updateCartQty(item.key, 1)}
                                         aria-label={t.menu.increaseQtyAria(localizedName)}
-                                        className="flex h-9 w-9 items-center justify-center text-[#123C2D] hover:bg-[#F3ECE0]"
+                                        className="flex h-9 w-9 items-center justify-center text-[#F8F1E2] hover:bg-white/10"
                                       >
                                         <Plus className="h-3.5 w-3.5" />
                                       </button>
                                     </div>
 
-                                    <span className="min-w-[82px] text-right text-sm font-semibold tabular-nums text-[#123C2D]">
+                                    <span className="min-w-[82px] text-right text-sm font-semibold tabular-nums text-[#F8F1E2]">
                                       {lineTotal}
                                     </span>
 
@@ -1290,7 +723,7 @@ export default function App() {
                                       type="button"
                                       onClick={() => removeCartItem(item.key)}
                                       aria-label={t.cart.removeAria(localizedName)}
-                                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-[#56615B] transition-colors hover:bg-white hover:text-[#123C2D]"
+                                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-[#BCCBC0] transition-colors hover:bg-white/10 hover:text-[#F8F1E2]"
                                     >
                                       <Trash2 className="h-4 w-4" />
                                     </button>
@@ -1300,19 +733,19 @@ export default function App() {
                             })}
                           </ul>
 
-                          <div className="mt-1 border-t border-[#123C2D]/12 pt-3">
+                          <div className="mt-1 border-t border-[#F8F1E2]/12 pt-3">
                             <div className="flex items-baseline justify-between gap-4">
-                              <span className="text-sm font-medium text-[#56615B]">
+                              <span className="text-sm font-medium text-[#BCCBC0]">
                                 {t.orderSummary.totalKnownLabel}
                               </span>
-                              <span className="text-lg font-semibold tabular-nums text-[#123C2D]">
+                              <span className="text-lg font-semibold tabular-nums text-[#F8F1E2]">
                                 {cartKnownTotal > 0
                                   ? formatSom(cartKnownTotal)
                                   : t.orderSummary.totalRequestVal}
                               </span>
                             </div>
                             {hasUnpricedCartItems && (
-                              <p className="mt-1.5 text-xs leading-relaxed text-[#56615B]">
+                              <p className="mt-1.5 text-xs leading-relaxed text-[#BCCBC0]">
                                 {cartKnownTotal > 0
                                   ? t.orderSummary.partialNote
                                   : t.orderSummary.unpricedOnlyNote}
@@ -1326,9 +759,9 @@ export default function App() {
 
                   {submittedLead ? (
                     <div id="order-done" className="mt-6 scroll-mt-24 space-y-4">
-                      <div className="rounded-xl bg-[#123C2D] p-5 text-[#FAF7F2]">
+                      <div className="rounded-xl bg-[#0E4B39] p-5 text-[#F8F1E2]">
                         <div className="flex items-center gap-2.5">
-                          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#C9A45C] text-[#123C2D]">
+                          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#C9A45C] text-[#05291F]">
                             <Check className="h-5 w-5" />
                           </span>
                           <p className="font-semibold">{t.done.title(submittedLead.id)}</p>
@@ -1346,8 +779,8 @@ export default function App() {
                         )}
                       </div>
 
-                      <div className="rounded-xl border border-[#123C2D]/15 bg-white p-5">
-                        <p className="text-sm font-semibold text-[#123C2D]">{t.done.payTitle}</p>
+                      <div className="rounded-xl border border-[#F8F1E2]/15 bg-[#0C3E2F] p-5">
+                        <p className="text-sm font-semibold text-[#F8F1E2]">{t.done.payTitle}</p>
                         <div className="mt-3 flex flex-col items-center gap-4 sm:flex-row sm:items-start">
                           <img
                             src="/assets/daam/qr-demir-bank.png"
@@ -1355,8 +788,8 @@ export default function App() {
                             className="h-56 w-56 shrink-0 rounded-xl border border-[#123C2D]/10 bg-white object-contain p-2"
                           />
                           <div className="order-first w-full space-y-3 sm:order-none">
-                            <p className="text-base font-semibold text-[#123C2D]">{t.done.bankAppCallout}</p>
-                            <p className="text-sm leading-relaxed text-[#56615B]">
+                            <p className="text-base font-semibold text-[#F8F1E2]">{t.done.bankAppCallout}</p>
+                            <p className="text-sm leading-relaxed text-[#BCCBC0]">
                               {submittedLead.total
                                 ? t.done.step2Text(formatSom(submittedLead.total))
                                 : t.done.step2TextNoSum}
@@ -1366,7 +799,7 @@ export default function App() {
                                 <a
                                   key={bank.name}
                                   href={bank.href}
-                                  className="flex min-h-[50px] items-center justify-center rounded-lg bg-[#123C2D] px-3 text-base font-semibold text-[#FAF7F2] transition-colors hover:bg-[#0E3024]"
+                                  className="flex min-h-[50px] items-center justify-center rounded-lg bg-[#F8F1E2] px-3 text-base font-semibold text-[#05291F] transition-colors hover:bg-white"
                                 >
                                   {bank.name}
                                 </a>
@@ -1374,22 +807,22 @@ export default function App() {
                               <a
                                 href="/assets/daam/qr-demir-bank.png"
                                 download="DAAM-HOUSE-QR-oplata.png"
-                                className="flex min-h-[50px] items-center justify-center rounded-lg border-2 border-[#123C2D] bg-white px-3 text-base font-semibold text-[#123C2D] transition-colors hover:bg-[#F3ECE0]"
+                                className="flex min-h-[50px] items-center justify-center rounded-lg border-2 border-[#F8F1E2] bg-[#0C3E2F] px-3 text-base font-semibold text-[#F8F1E2] transition-colors hover:bg-white/10"
                               >
                                 {t.done.otherBankBtn}
                               </a>
                             </div>
-                            <p className="text-xs leading-relaxed text-[#56615B]">{t.done.bankAppHint}</p>
-                            <p className="rounded-lg bg-[#F3ECE0] px-3 py-2 text-sm font-semibold text-[#123C2D]">
+                            <p className="text-xs leading-relaxed text-[#BCCBC0]">{t.done.bankAppHint}</p>
+                            <p className="rounded-lg bg-[#0A3628] px-3 py-2 text-sm font-semibold text-[#F8F1E2]">
                               {t.done.payCommentHint(submittedLead.id)}
                             </p>
                           </div>
                         </div>
                       </div>
 
-                      <div className="rounded-xl border border-[#123C2D]/15 bg-[#FAF7F2] p-5">
-                        <p className="text-sm font-semibold text-[#123C2D]">{t.done.sendTitle}</p>
-                        <p className="mt-1 text-sm text-[#56615B]">{t.done.sendText}</p>
+                      <div className="rounded-xl border border-[#F8F1E2]/15 bg-[#072E23] p-5">
+                        <p className="text-sm font-semibold text-[#F8F1E2]">{t.done.sendTitle}</p>
+                        <p className="mt-1 text-sm text-[#BCCBC0]">{t.done.sendText}</p>
                         <a
                           href={buildLeadWhatsAppUrl(submittedLead, 'paid')}
                           target="_blank"
@@ -1403,15 +836,15 @@ export default function App() {
                           href={buildLeadWhatsAppUrl(submittedLead, 'unpaid')}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="mt-2 flex min-h-[46px] items-center justify-center rounded-lg border border-[#123C2D]/30 bg-white px-5 text-sm font-semibold text-[#123C2D] transition-colors hover:bg-[#F3ECE0]"
+                          className="mt-2 flex min-h-[46px] items-center justify-center rounded-lg border border-[#F8F1E2]/30 bg-[#0C3E2F] px-5 text-sm font-semibold text-[#F8F1E2] transition-colors hover:bg-white/10"
                         >
                           {t.done.sendUnpaidBtn}
                         </a>
                       </div>
 
-                      <details className="rounded-xl border border-[#123C2D]/10 bg-white p-4 text-sm">
-                        <summary className="cursor-pointer font-semibold text-[#123C2D]">{t.done.detailsTitle}</summary>
-                        <p className="mt-3 whitespace-pre-line text-[#1F2421]">{submittedLead.message}</p>
+                      <details className="rounded-xl border border-[#F8F1E2]/10 bg-[#0C3E2F] p-4 text-sm">
+                        <summary className="cursor-pointer font-semibold text-[#F8F1E2]">{t.done.detailsTitle}</summary>
+                        <p className="mt-3 whitespace-pre-line text-[#F8F1E2]">{submittedLead.message}</p>
                       </details>
 
                       <button
@@ -1420,7 +853,7 @@ export default function App() {
                           setSubmittedLead(null);
                           setClientMessage('');
                         }}
-                        className="min-h-[46px] w-full rounded-lg border border-[#123C2D]/25 bg-white px-5 text-sm font-semibold text-[#123C2D] transition-colors hover:bg-[#F3ECE0]"
+                        className="min-h-[46px] w-full rounded-lg border border-[#F8F1E2]/25 bg-[#0C3E2F] px-5 text-sm font-semibold text-[#F8F1E2] transition-colors hover:bg-white/10"
                       >
                         {t.form.newLeadBtn}
                       </button>
@@ -1430,7 +863,7 @@ export default function App() {
                       <div>
                         <label
                           htmlFor="lead-name"
-                          className="block text-sm font-semibold text-[#123C2D]"
+                          className="block text-sm font-semibold text-[#F8F1E2]"
                         >
                           {t.form.nameLabel}
                         </label>
@@ -1444,14 +877,14 @@ export default function App() {
                           value={clientName}
                           onChange={(e) => setClientName(e.target.value)}
                           placeholder={t.form.namePlaceholder}
-                          className="mt-2 block min-h-[48px] w-full rounded-lg border border-[#123C2D]/20 bg-[#FAF7F2] px-4 text-base text-[#1F2421] placeholder:text-[#56615B]/70 focus:border-[#123C2D] focus:bg-white focus:outline-none"
+                          className="mt-2 block min-h-[48px] w-full rounded-lg border border-[#F8F1E2]/20 bg-[#072E23] px-4 text-base text-[#F8F1E2] placeholder:text-[#BCCBC0]/70 focus:border-[#F8F1E2] focus:bg-[#0C3E2F] focus:outline-none"
                         />
                       </div>
 
                       <div>
                         <label
                           htmlFor="lead-phone"
-                          className="block text-sm font-semibold text-[#123C2D]"
+                          className="block text-sm font-semibold text-[#F8F1E2]"
                         >
                           {t.form.phoneLabel}
                         </label>
@@ -1464,7 +897,7 @@ export default function App() {
                           value={clientPhone}
                           onChange={(e) => setClientPhone(e.target.value)}
                           placeholder={t.form.phonePlaceholder}
-                          className="mt-2 block min-h-[48px] w-full rounded-lg border border-[#123C2D]/20 bg-[#FAF7F2] px-4 text-base tabular-nums text-[#1F2421] placeholder:text-[#56615B]/70 focus:border-[#123C2D] focus:bg-white focus:outline-none"
+                          className="mt-2 block min-h-[48px] w-full rounded-lg border border-[#F8F1E2]/20 bg-[#072E23] px-4 text-base tabular-nums text-[#F8F1E2] placeholder:text-[#BCCBC0]/70 focus:border-[#F8F1E2] focus:bg-[#0C3E2F] focus:outline-none"
                         />
                       </div>
 
@@ -1472,15 +905,15 @@ export default function App() {
                         value={orderDetails}
                         onChange={setOrderDetails}
                         lang={lang}
-                        labelClassName="block text-sm font-semibold text-[#123C2D]"
-                        inputClassName="mt-2 block min-h-[48px] w-full rounded-lg border border-[#123C2D]/20 bg-[#FAF7F2] px-4 text-base text-[#1F2421] placeholder:text-[#56615B]/70 focus:border-[#123C2D] focus:bg-white focus:outline-none"
+                        labelClassName="block text-sm font-semibold text-[#F8F1E2]"
+                        inputClassName="mt-2 block min-h-[48px] w-full rounded-lg border border-[#F8F1E2]/20 bg-[#072E23] px-4 text-base text-[#F8F1E2] placeholder:text-[#BCCBC0]/70 focus:border-[#F8F1E2] focus:bg-[#0C3E2F] focus:outline-none"
                       />
 
                       <div>
                         <div className="flex items-center justify-between gap-2">
                           <label
                             htmlFor="lead-message"
-                            className="block text-sm font-semibold text-[#123C2D]"
+                            className="block text-sm font-semibold text-[#F8F1E2]"
                           >
                             {t.form.messageLabel}
                           </label>
@@ -1488,7 +921,7 @@ export default function App() {
                             <button
                               type="button"
                               onClick={() => setClientMessage(buildOrderMessage(cart, lang))}
-                              className="text-xs font-medium text-[#123C2D] underline underline-offset-4"
+                              className="text-xs font-medium text-[#F8F1E2] underline underline-offset-4"
                             >
                               {t.form.insertCartBtn}
                             </button>
@@ -1501,25 +934,25 @@ export default function App() {
                           value={clientMessage}
                           onChange={(e) => setClientMessage(e.target.value)}
                           placeholder={t.form.messagePlaceholder}
-                          className="mt-2 block w-full rounded-lg border border-[#123C2D]/20 bg-[#FAF7F2] px-4 py-3 text-base text-[#1F2421] placeholder:text-[#56615B]/70 focus:border-[#123C2D] focus:bg-white focus:outline-none"
+                          className="mt-2 block w-full rounded-lg border border-[#F8F1E2]/20 bg-[#072E23] px-4 py-3 text-base text-[#F8F1E2] placeholder:text-[#BCCBC0]/70 focus:border-[#F8F1E2] focus:bg-[#0C3E2F] focus:outline-none"
                         />
                       </div>
 
                       {formError && (
-                        <p role="alert" className="text-sm font-medium text-[#8B2635]">
+                        <p role="alert" className="text-sm font-medium text-[#FFA596]">
                           {formError}
                         </p>
                       )}
 
                       <button
                         type="submit"
-                        className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-lg bg-[#123C2D] px-6 text-base font-semibold text-[#FAF7F2] transition-colors hover:bg-[#0D2D22]"
+                        className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-lg bg-[#F8F1E2] px-6 text-base font-semibold text-[#05291F] transition-colors hover:bg-white"
                       >
                         <span>{t.form.submitBtn}</span>
                         <ArrowRight className="h-4 w-4" />
                       </button>
 
-                      <p className="text-xs leading-relaxed text-[#56615B]">
+                      <p className="text-xs leading-relaxed text-[#BCCBC0]">
                         {t.form.helperNote}
                       </p>
                     </form>
@@ -1529,17 +962,17 @@ export default function App() {
 
             {/* 2. Оплата: QR-код, WhatsApp и напоминание про чек */}
             <div className="mx-auto mt-10 max-w-3xl space-y-5">
-              <div className="flex items-start gap-3 rounded-2xl border border-[#C9A45C]/50 bg-[#FBF5E8] p-5">
-                <Bell className="mt-0.5 h-5 w-5 shrink-0 text-[#8A6A2B]" strokeWidth={1.8} />
+              <div className="flex items-start gap-3 rounded-2xl border border-[#C9A45C]/50 bg-[#123F2D] p-5">
+                <Bell className="mt-0.5 h-5 w-5 shrink-0 text-[#E3B964]" strokeWidth={1.8} />
                 <div>
-                  <p className="text-sm font-semibold text-[#123C2D]">{t.payment.reminderTitle}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-[#56615B]">{t.payment.reminderText}</p>
+                  <p className="text-sm font-semibold text-[#F8F1E2]">{t.payment.reminderTitle}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-[#BCCBC0]">{t.payment.reminderText}</p>
                 </div>
               </div>
 
                 {/* Официальный QR WhatsApp Business */}
-                <div className="flex flex-col items-start gap-5 rounded-2xl border border-[#123C2D]/12 bg-white p-5 sm:flex-row sm:items-center">
-                  <div className="h-36 w-36 shrink-0 overflow-hidden rounded-xl border border-[#123C2D]/10 bg-[#121716] p-1">
+                <div className="flex flex-col items-start gap-5 rounded-2xl border border-[#F8F1E2]/12 bg-[#0C3E2F] p-5 sm:flex-row sm:items-center">
+                  <div className="h-36 w-36 shrink-0 overflow-hidden rounded-xl border border-[#F8F1E2]/10 bg-[#121716] p-1">
                     <img
                       src={BRAND_ASSETS.whatsappQr}
                       alt={t.contacts.whatsappQrAlt}
@@ -1548,11 +981,11 @@ export default function App() {
                     />
                   </div>
                   <div className="space-y-3">
-                    <div className="flex items-center gap-2 text-sm font-semibold text-[#123C2D]">
+                    <div className="flex items-center gap-2 text-sm font-semibold text-[#F8F1E2]">
                       <MessageCircle className="h-4 w-4" />
                       <span>{t.contacts.whatsappTitle}</span>
                     </div>
-                    <p className="text-sm leading-relaxed text-[#56615B]">
+                    <p className="text-sm leading-relaxed text-[#BCCBC0]">
                       {t.contacts.whatsappDesc}
                     </p>
                     <a
@@ -1560,7 +993,7 @@ export default function App() {
                       onClick={() => track('Contact', { method: 'whatsapp' })}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#123C2D] px-4 text-sm font-semibold text-[#FAF7F2] transition-colors hover:bg-[#0D2D22]"
+                      className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#F8F1E2] px-4 text-sm font-semibold text-[#05291F] transition-colors hover:bg-white"
                     >
                       <MessageCircle className="h-4 w-4" />
                       <span>{t.contacts.whatsappBtn}</span>
@@ -1569,24 +1002,24 @@ export default function App() {
                 </div>
 
               {/* 3. Контакты */}
-                <dl className="space-y-4 border-t border-[#123C2D]/12 pt-6 text-sm">
+                <dl className="space-y-4 border-t border-[#F8F1E2]/12 pt-6 text-sm">
                   <div className="flex items-start gap-3">
-                    <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#123C2D]" strokeWidth={1.7} />
+                    <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#F8F1E2]" strokeWidth={1.7} />
                     <div>
-                      <dt className="font-semibold text-[#123C2D]">{t.contacts.cityLabel}</dt>
-                      <dd className="mt-0.5 text-[#56615B]">{CONTACT_INFO.city[lang]}</dd>
+                      <dt className="font-semibold text-[#F8F1E2]">{t.contacts.cityLabel}</dt>
+                      <dd className="mt-0.5 text-[#BCCBC0]">{CONTACT_INFO.city[lang]}</dd>
                     </div>
                   </div>
 
                   <div className="flex items-start gap-3">
-                    <Phone className="mt-0.5 h-5 w-5 shrink-0 text-[#123C2D]" strokeWidth={1.7} />
+                    <Phone className="mt-0.5 h-5 w-5 shrink-0 text-[#F8F1E2]" strokeWidth={1.7} />
                     <div>
-                      <dt className="font-semibold text-[#123C2D]">{t.contacts.phoneLabel}</dt>
+                      <dt className="font-semibold text-[#F8F1E2]">{t.contacts.phoneLabel}</dt>
                       <dd className="mt-0.5">
                         <a
                           href={CONTACT_INFO.phoneHref}
                           onClick={() => track('Contact', { method: 'phone' })}
-                          className="font-medium tabular-nums text-[#123C2D] underline-offset-4 hover:underline"
+                          className="font-medium tabular-nums text-[#F8F1E2] underline-offset-4 hover:underline"
                         >
                           {CONTACT_INFO.phoneDisplay}
                         </a>
@@ -1596,17 +1029,17 @@ export default function App() {
 
                   <div className="flex items-start gap-3">
                     <Instagram
-                      className="mt-0.5 h-5 w-5 shrink-0 text-[#123C2D]"
+                      className="mt-0.5 h-5 w-5 shrink-0 text-[#F8F1E2]"
                       strokeWidth={1.7}
                     />
                     <div>
-                      <dt className="font-semibold text-[#123C2D]">{t.contacts.instagramLabel}</dt>
+                      <dt className="font-semibold text-[#F8F1E2]">{t.contacts.instagramLabel}</dt>
                       <dd className="mt-0.5">
                         <a
                           href={CONTACT_INFO.instagramUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="font-medium text-[#123C2D] underline-offset-4 hover:underline"
+                          className="font-medium text-[#F8F1E2] underline-offset-4 hover:underline"
                         >
                           {CONTACT_INFO.instagramHandle}
                         </a>
@@ -1615,10 +1048,10 @@ export default function App() {
                   </div>
 
                   <div className="flex items-start gap-3">
-                    <Clock className="mt-0.5 h-5 w-5 shrink-0 text-[#123C2D]" strokeWidth={1.7} />
+                    <Clock className="mt-0.5 h-5 w-5 shrink-0 text-[#F8F1E2]" strokeWidth={1.7} />
                     <div>
-                      <dt className="font-semibold text-[#123C2D]">{t.contacts.hoursLabel}</dt>
-                      <dd className="mt-0.5 tabular-nums text-[#56615B]">
+                      <dt className="font-semibold text-[#F8F1E2]">{t.contacts.hoursLabel}</dt>
+                      <dd className="mt-0.5 tabular-nums text-[#BCCBC0]">
                         {t.contacts.hoursValue}
                       </dd>
                     </div>
@@ -1631,11 +1064,11 @@ export default function App() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-[#123C2D]/10 bg-[#FAF7F2] py-10 pb-24 md:pb-20">
+      <footer className="border-t border-[#F8F1E2]/10 bg-[#072E23] py-10 pb-24 md:pb-20">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 sm:px-6 md:flex-row md:items-center lg:px-8">
           <div>
-            <p className="font-display text-2xl font-semibold text-[#123C2D]">DAAM HOUSE</p>
-            <p className="mt-1 text-sm text-[#56615B]">{t.footer.tagline}</p>
+            <p className="font-display text-2xl font-semibold text-[#F8F1E2]">DAAM HOUSE</p>
+            <p className="mt-1 text-sm text-[#BCCBC0]">{t.footer.tagline}</p>
           </div>
 
           <nav
@@ -1646,20 +1079,14 @@ export default function App() {
               <a
                 key={link.href}
                 href={link.href}
-                onClick={(e) => {
-                  if (link.href === '#sets') {
-                    e.preventDefault();
-                    handleNavClick(link.href);
-                  }
-                }}
-                className="text-sm text-[#56615B] transition-colors hover:text-[#123C2D]"
+                className="text-sm text-[#BCCBC0] transition-colors hover:text-[#F8F1E2]"
               >
                 {link.label}
               </a>
             ))}
           </nav>
 
-          <p className="text-xs text-[#56615B]">© 2026 DAAM HOUSE</p>
+          <p className="text-xs text-[#BCCBC0]">© 2026 DAAM HOUSE</p>
         </div>
       </footer>
 
@@ -1667,20 +1094,20 @@ export default function App() {
       {cartCount > 0 && !isContactsVisible && (
         <div
           id="orderDock"
-          className="fixed inset-x-0 bottom-0 z-30 border-t border-[#123C2D]/15 bg-[#FAF7F2]/95 p-3 backdrop-blur-md md:inset-x-auto md:bottom-5 md:left-6 md:rounded-2xl md:border md:bg-white/95 md:p-3.5 md:shadow-xl"
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-[#F8F1E2]/15 bg-[#072E23]/95 p-3 backdrop-blur-md md:inset-x-auto md:bottom-5 md:left-6 md:rounded-2xl md:border md:bg-[#0C3E2F] md:p-3.5 md:shadow-xl"
         >
           <div className="flex items-center justify-between gap-3 md:gap-5">
             <button
               type="button"
               onClick={() => setCartOpen(true)}
-              className="flex min-h-[44px] items-center gap-2.5 rounded-lg px-2 text-left transition-colors hover:bg-[#F3ECE0]"
+              className="flex min-h-[44px] items-center gap-2.5 rounded-lg px-2 text-left transition-colors hover:bg-white/10"
             >
-              <ShoppingBag className="h-4 w-4 shrink-0 text-[#123C2D]" />
+              <ShoppingBag className="h-4 w-4 shrink-0 text-[#F8F1E2]" />
               <div>
-                <p className="text-xs font-medium text-[#56615B] tabular-nums">
+                <p className="text-xs font-medium text-[#BCCBC0] tabular-nums">
                   {t.orderSummary.dockPrefix}: {t.orderSummary.countLabel(cartCount)}
                 </p>
-                <p className="text-sm font-semibold tabular-nums text-[#123C2D]">
+                <p className="text-sm font-semibold tabular-nums text-[#F8F1E2]">
                   {cartKnownTotal > 0
                     ? formatSom(cartKnownTotal)
                     : t.orderSummary.totalRequestVal}
@@ -1691,7 +1118,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => scrollToContactsAndFocus()}
-              className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg bg-[#123C2D] px-4 text-sm font-semibold text-[#FAF7F2] transition-colors hover:bg-[#0D2D22]"
+              className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg bg-[#F8F1E2] px-4 text-sm font-semibold text-[#05291F] transition-colors hover:bg-white"
             >
               <span>{t.orderSummary.dockAction}</span>
               <ArrowRight className="h-4 w-4" />
@@ -1705,8 +1132,8 @@ export default function App() {
           role="status"
           className={`fixed inset-x-4 top-4 z-[60] mx-auto flex max-w-xl items-start gap-3 rounded-xl border px-4 py-3 text-sm shadow-lg ${
             paymentStatus === 'success'
-              ? 'border-[#123C2D]/20 bg-[#EAF2EC] text-[#123C2D]'
-              : 'border-[#A63D2F]/20 bg-[#FBEDEA] text-[#7A2A20]'
+              ? 'border-[#F8F1E2]/20 bg-[#0E4B39] text-[#F8F1E2]'
+              : 'border-[#A63D2F]/20 bg-[#3A2320] text-[#FFC4B8]'
           }`}
         >
           <span className="flex-1 leading-relaxed">

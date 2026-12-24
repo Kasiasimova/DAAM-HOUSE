@@ -611,15 +611,15 @@ export function ProcessVideoPlayer({ lang }: ProcessVideoPlayerProps) {
   };
 
   return (
-    <div className="mt-14 rounded-2xl border border-[#123C2D]/12 bg-white p-6 sm:p-8">
+    <div className="mt-14 rounded-2xl border border-[#F8F1E2]/12 bg-[#0C3E2F] p-6 sm:p-8">
       <div className="max-w-2xl">
-        <p className="text-xs font-semibold tracking-[0.16em] text-[#56615B] uppercase">
+        <p className="text-xs font-semibold tracking-[0.16em] text-[#BCCBC0] uppercase">
           {t.eyebrow}
         </p>
-        <h3 className="font-display mt-2 text-3xl leading-tight font-semibold text-[#123C2D] sm:text-4xl">
+        <h3 className="font-display mt-2 text-3xl leading-tight font-semibold text-[#F8F1E2] sm:text-4xl">
           {t.title}
         </h3>
-        <p className="mt-2.5 text-sm leading-relaxed text-[#56615B] sm:text-base">
+        <p className="mt-2.5 text-sm leading-relaxed text-[#BCCBC0] sm:text-base">
           {t.subtitle}
         </p>
       </div>
@@ -643,7 +643,7 @@ export function ProcessVideoPlayer({ lang }: ProcessVideoPlayerProps) {
               <button
                 type="button"
                 onClick={() => setIsPlaying((p) => !p)}
-                className="flex min-h-[44px] items-center gap-2 rounded-lg border border-[#123C2D]/20 bg-[#FAF7F2] px-4 text-sm font-semibold text-[#123C2D] transition-colors hover:bg-[#F3ECE0]"
+                className="flex min-h-[44px] items-center gap-2 rounded-lg border border-[#F8F1E2]/20 bg-[#072E23] px-4 text-sm font-semibold text-[#F8F1E2] transition-colors hover:bg-white/10"
               >
                 {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
                 <span>{isPlaying ? t.pause : t.play}</span>
@@ -653,12 +653,12 @@ export function ProcessVideoPlayer({ lang }: ProcessVideoPlayerProps) {
                 type="button"
                 onClick={handleRestart}
                 aria-label={t.restart}
-                className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#123C2D]/20 bg-[#FAF7F2] text-[#123C2D] transition-colors hover:bg-[#F3ECE0]"
+                className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#F8F1E2]/20 bg-[#072E23] text-[#F8F1E2] transition-colors hover:bg-white/10"
               >
                 <RotateCcw className="h-4 w-4" />
               </button>
 
-              <span className="ml-1 text-xs font-medium tabular-nums text-[#56615B]">
+              <span className="ml-1 text-xs font-medium tabular-nums text-[#BCCBC0]">
                 0:{displaySec.toString().padStart(2, '0')} / 0:{TOTAL_DURATION_SEC}
               </span>
             </div>
@@ -667,7 +667,7 @@ export function ProcessVideoPlayer({ lang }: ProcessVideoPlayerProps) {
               type="button"
               disabled={isExporting}
               onClick={handleExportVideo}
-              className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg bg-[#123C2D] px-5 text-sm font-semibold text-[#FAF7F2] transition-colors hover:bg-[#0D2D22] disabled:cursor-wait disabled:opacity-75 sm:w-auto"
+              className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg bg-[#F8F1E2] px-5 text-sm font-semibold text-[#05291F] transition-colors hover:bg-white disabled:cursor-wait disabled:opacity-75 sm:w-auto"
             >
               <Download className="h-4 w-4" />
               <span className="tabular-nums">
@@ -677,13 +677,13 @@ export function ProcessVideoPlayer({ lang }: ProcessVideoPlayerProps) {
           </div>
 
           {exportStatus && (
-            <p className="mt-3 flex items-center gap-2 text-sm font-medium text-[#123C2D]">
+            <p className="mt-3 flex items-center gap-2 text-sm font-medium text-[#F8F1E2]">
               <Check className="h-4 w-4" />
               <span>{exportStatus}</span>
             </p>
           )}
           {exportError && (
-            <p role="alert" className="mt-3 text-sm font-medium text-[#8B2635]">
+            <p role="alert" className="mt-3 text-sm font-medium text-[#FFA596]">
               {exportError}
             </p>
           )}
@@ -700,23 +700,23 @@ export function ProcessVideoPlayer({ lang }: ProcessVideoPlayerProps) {
                 onClick={() => jumpToScene(index)}
                 className={`block w-full rounded-xl border p-4 text-left transition-colors ${
                   isActive
-                    ? 'border-[#123C2D] bg-[#FAF7F2]'
-                    : 'border-[#123C2D]/10 bg-white hover:border-[#123C2D]/30 hover:bg-[#FAF7F2]/60'
+                    ? 'border-[#F8F1E2] bg-[#072E23]'
+                    : 'border-[#F8F1E2]/10 bg-[#0C3E2F] hover:border-[#F8F1E2]/30 hover:bg-[#072E23]/60'
                 }`}
               >
                 <div className="flex items-baseline gap-3">
                   <span
                     className={`font-display text-2xl font-semibold tabular-nums ${
-                      isActive ? 'text-[#123C2D]' : 'text-[#C9A45C]'
+                      isActive ? 'text-[#F8F1E2]' : 'text-[#E3B964]'
                     }`}
                   >
                     {scene.step}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-[#123C2D] sm:text-base">
+                    <p className="text-sm font-semibold text-[#F8F1E2] sm:text-base">
                       {scene.title}
                     </p>
-                    <p className="mt-1 text-xs leading-relaxed text-[#56615B] sm:text-sm">
+                    <p className="mt-1 text-xs leading-relaxed text-[#BCCBC0] sm:text-sm">
                       {scene.caption}
                     </p>
                   </div>

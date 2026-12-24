@@ -22,12 +22,12 @@ export function ResilientImage({
   if (!src || failed) {
     return (
       <div
-        className={`flex h-full w-full flex-col items-center justify-center bg-[#F3ECE0] px-4 text-center text-[#123C2D]/60 ${className}`}
+        className={`flex h-full w-full flex-col items-center justify-center bg-[#0A3628] px-4 text-center text-[#F8F1E2]/60 ${className}`}
         role="img"
         aria-label={alt}
       >
         <Utensils className="mb-2 h-6 w-6 opacity-70" strokeWidth={1.5} />
-        <span className="font-display text-lg font-medium tracking-wide text-[#123C2D]/75">
+        <span className="font-display text-lg font-medium tracking-wide text-[#F8F1E2]/75">
           DAAM HOUSE
         </span>
       </div>
@@ -44,7 +44,7 @@ export function ResilientImage({
         : '-translate-y-[62.5%] w-[108%] -left-[2.5%]';
 
     return (
-      <div className={`relative h-full w-full overflow-hidden bg-[#EDE5D8] ${className}`}>
+      <div className={`relative h-full w-full overflow-hidden bg-[#0A3628] ${className}`}>
         <img
           src={src}
           alt={alt}
