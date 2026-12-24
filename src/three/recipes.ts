@@ -12,7 +12,7 @@ export type SpriteName =
   // atlas-premium: целые фрукты, сыры, рулеты, ягоды к чаю
   | 'mandarin' | 'orangew' | 'appler' | 'appleg' | 'pear' | 'grapeg' | 'grapeb' | 'kiwi' | 'banana' | 'pineapple'
   | 'grapefruit' | 'lemonw' | 'parmesan' | 'gouda' | 'dorblu' | 'chechil' | 'walnut' | 'cracker' | 'stick' | 'honey'
-  | 'zucroll' | 'rollg' | 'rollo' | 'rollb' | 'boorsok' | 'pumpkin' | 'bottle' | 'apricot' | 'prune' | 'hibiscus'
+  | 'zucroll' | 'rollg' | 'rollo' | 'rollb' | 'boorsok' | 'pumpkin' | 'bottle' | 'apricot' | 'prune' | 'appledry'
   | 'raspberry' | 'buckthorn' | 'currant' | 'lemon' | 'mint' | 'ginger' | 'cinnamon'
   | 'appleslice' | 'cranberry' | 'orangeslice' | 'dipper';
 
@@ -51,7 +51,7 @@ export const RECIPES: Record<string, Recipe> = {
   'bakery-boorsok-tykva': { kind: 'bowl', fill: ['boorsok'], layers: [['pumpkin', 0]] },
   'board-syrnyi': { kind: 'bowl', pairs: true, layers: [['grapeg', 8], ['olive', 9], ['walnut', 7], ['honey', 6], ['cracker', 10, 'stick'], ['chechil', 5], ['mozzarella', 0], ['feta', 4], ['gouda', 2], ['parmesan', 1], ['dorblu', 3]] },
   'board-frukty-ng': { kind: 'basket', pairs: true, layers: [['pineapple', 7], ['banana', 6], ['grapeg', 4, 'grapeb'], ['pear', 3], ['appler', 2, 'appleg'], ['grapefruit', 8], ['orangew', 1], ['mandarin', 0], ['kiwi', 5], ['lemonw', 9]] },
-  'tea-kompot': { kind: 'bottles', pairs: true, layers: [['apricot', 0, 'prune'], ['hibiscus', 1]] },
+  'tea-kompot': { kind: 'bottles', pairs: true, layers: [['appledry', 0], ['apricot', 1], ['prune', 2]] },
 };
 
 /** Что кружит вокруг кубика каждого чая: только то, что есть в его составе */
