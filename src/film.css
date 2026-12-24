@@ -226,3 +226,25 @@ a.ghost { padding: 0 20px; box-shadow: inset 0 0 0 1.5px rgb(248 241 226 / .45);
   .photos-serving { gap: 8px; margin-top: 24px; }
   .photos-serving img { border-radius: 12px; }
 }
+
+/* Оплата: видна всегда, до оформления заказа */
+.pay { position: relative; z-index: 10; scroll-margin-top: 64px; padding: 72px 0; background: #0b4534; color: #f8f1e2; }
+.pay-in { max-width: 1240px; margin: auto; padding: 0 24px; }
+.pay h2 { font: 700 clamp(30px, 3.4vw, 46px)/1.1 var(--font-display); letter-spacing: -.02em; }
+.pay-sub { margin-top: 12px; font-size: 18px; line-height: 1.5; color: #d3dfd5; }
+.pay-banks { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 24px; }
+.pay-banks a { display: block; padding: 12px 18px; border-radius: 12px; background: #f8f1e2; color: #05291f; font-size: 17px; font-weight: 700; transition: background .2s; }
+.pay-banks a:hover { background: #fff; }
+.pay-banks .pay-any { font-size: 16px; font-weight: 500; }
+.pay-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 36px; counter-reset: pay; }
+.pay-steps li { position: relative; padding-left: 52px; counter-increment: pay; }
+.pay-steps li::before { content: counter(pay); position: absolute; left: 0; top: -6px; font: 700 40px/1 var(--font-display); color: #e3b964; }
+.pay-steps b { display: block; font-size: 19px; line-height: 1.3; }
+.pay-steps span { display: block; margin-top: 6px; font-size: 16px; line-height: 1.5; color: #d3dfd5; }
+.pay .buy { margin-top: 36px; }
+@media (max-width: 899px) {
+  .pay { padding: 48px 0; }
+  .pay-in { padding: 0 16px; }
+  .pay-steps { grid-template-columns: 1fr; gap: 22px; margin-top: 28px; }
+  .pay .buy { display: flex; margin-top: 28px; }
+}

@@ -26,7 +26,7 @@ import {
   formatOrderDetails,
   getMissingFields,
 } from './components/OrderDetails';
-import { PaymentQrCard } from './components/PaymentQrCard';
+import { PaymentSection } from './components/PaymentSection';
 
 // Ссылка из QR-кода Demir Bank (PayQR). На телефоне открывает список банковских приложений.
 const ELQR_PAYLOAD =
@@ -232,6 +232,7 @@ export default function App() {
       { href: '#menu', label: t.nav.menu },
       { href: '#photos', label: lang === 'ky' ? 'Сүрөт жана видео' : 'Фото и видео' },
       { href: '#how-it-works', label: t.nav.howItWorks },
+      { href: '#payment', label: lang === 'ky' ? 'Төлөм' : 'Оплата' },
       { href: '#contacts', label: t.nav.contacts },
     ],
     [t, lang],
@@ -592,6 +593,13 @@ export default function App() {
           </div>
         </section>
 
+        <PaymentSection
+          lang={lang}
+          banks={[...BANK_APP_LINKS.map((b) => b.name), 'DemirBank', 'Optima24', 'KICB', 'Элкарт']}
+          total={cartKnownTotal}
+          hasOrder={!!submittedLead}
+        />
+
         {/* 4. Контакты, расчёт заказа и форма заявки (строго 3 поля) */}
         <section
           ref={contactsSectionRef}
@@ -613,7 +621,7 @@ export default function App() {
             </div>
 
             {/* 1. Заказ: блюда, сумма и данные клиента */}
-            <div className="mx-auto mt-8 max-w-3xl">
+            <div id="order-form" className="mx-auto mt-8 max-w-3xl scroll-mt-20">
                 <div className="rounded-2xl border border-[#F8F1E2]/12 bg-[#0C3E2F] p-6 sm:p-8 lg:p-10">
                   <h3 className="font-display text-3xl font-semibold text-[#F8F1E2]">
                     {t.form.title}
