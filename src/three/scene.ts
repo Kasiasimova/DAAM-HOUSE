@@ -805,7 +805,7 @@ export function createScene(
     }
     scene.add(group);
   };
-  let stageMid = 0, teaGap = 0, W = 1, H = 1, wide = true, viewH = 6.6, cx = 0.5;
+  let stageMid = 0, stageH = 1, teaGap = 0, W = 1, H = 1, wide = true, viewH = 6.6, cx = 0.5;
   const resize = () => {
     const r = canvas.getBoundingClientRect();
     W = Math.max(1, r.width);
@@ -822,6 +822,7 @@ export function createScene(
     teaGap = dock ? 68 : 0;
     const bot = wide ? H - (dock && W < 1500 ? 152 : 74) : Math.min(H * 0.575, H - (H < 700 ? 358 : 366) - cartBar);
     stageMid = (top + bot) / 2;
+    stageH = bot - top;
     viewH = Math.max((6.75 * H) / (bot - top), wide ? 0 : 4.15 / cam.aspect);
     const d = viewH / (2 * Math.tan((14 * Math.PI) / 180));
     camBase.d = d;
@@ -899,10 +900,13 @@ export function createScene(
       smoothT.set(b, q);
       // Пока видна полоска с объявлением, первый экран чуть ниже
       const notice = bi === 0 ? Math.max(0, rect.top - 64) : 0;
-      const off = (leave - enter - notice / H) * viewH;
+      // Высокое объявление (телефон) забирает место у сцены: первое блюдо становится меньше и сдвигается вниз
+      const extra = Math.max(0, notice - 44), fit = 1 - Math.min(0.6, extra / stageH);
+      const off = (leave - enter - (notice - extra / 2) / H) * viewH;
       b.group.position.copy(up).multiplyScalar(off);
       const finale = !opts.reduced && (b.item.kind === 'bowl' || b.item.kind === 'cake' || b.item.kind === 'basket') ? smooth(0.68, 1, q) : 0;
-      const zoom = 1 + finale * (b.item.kind === 'basket' ? 0.22 : 0.34) * (wide ? 1 : 0.35);
+      const zoom = fit * (1 + finale * (b.item.kind === 'basket' ? 0.22 : 0.34) * (wide ? 1 : 0.35));
+      b.group.position.addScaledVector(up, 2.78 * (1 - fit));
       if (b.item.kind !== 'cubes') b.group.scale.setScalar(zoom);
       if (finale) b.group.position.addScaledVector(up, finale * (b.item.kind === 'basket' ? -0.1 : 0.35));
       const intro = bi === 0 && !opts.reduced ? smooth(0, 1, (now - introAt) / 1900) : 1;

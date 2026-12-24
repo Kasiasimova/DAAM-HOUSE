@@ -158,6 +158,16 @@ export function MenuFilm(props: MenuFilmProps) {
     setShown((prev) => (prev[prev.length - 1] === backdrop ? prev : [...prev.filter((s) => s !== backdrop), backdrop].slice(-2)));
   }, [backdrop]);
 
+  // Объявление раскрыто всегда, поэтому первый экран подстраивается под его высоту
+  const noticeRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = noticeRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => el.parentElement?.style.setProperty('--notice', `${el.offsetHeight}px`));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   const tabsRef = useRef<HTMLElement>(null);
   useEffect(() => {
     const nav = tabsRef.current;
@@ -309,14 +319,10 @@ export function MenuFilm(props: MenuFilmProps) {
   return (
     <div className={flat ? 'film film-flat' : 'film'}>
       {SHOW_POWER_NOTICE && (
-        <details className="power">
-          <summary>
-            <Zap aria-hidden="true" />
-            <span><b>{t.notice.title}</b><i>. {t.notice.promise}</i></span>
-            <Plus className="more" aria-hidden="true" />
-          </summary>
-          <p>{t.notice.text} <b>{t.notice.promise}</b></p>
-        </details>
+        <div className="power" role="note" ref={noticeRef}>
+          <Zap aria-hidden="true" />
+          <p><b>{t.notice.title}.</b> {t.notice.text} <b>{t.notice.promise}</b></p>
+        </div>
       )}
       <div className="backdrop" aria-hidden="true">
         {shown.map((src) => src && <img key={src} src={src} alt="" data-on={src === backdrop || undefined} />)}

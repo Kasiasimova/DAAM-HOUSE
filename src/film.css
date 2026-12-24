@@ -8,17 +8,13 @@
 @keyframes backdrop { from { opacity: 0; } }
 .backdrop::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #03251d 27%, rgb(3 37 29 / .82) 42%, rgb(3 37 29 / .22) 62%, rgb(3 37 29 / .22)), linear-gradient(rgb(3 37 29 / .55), transparent 22%, transparent 74%, rgb(3 37 29 / .75)); }
 
-.power { position: relative; z-index: 6; background: #0b4534; }
-.power summary { display: flex; align-items: center; gap: 12px; max-width: 1240px; margin: auto; padding: 12px 24px; cursor: pointer; list-style: none; font-size: 15px; line-height: 1.4; }
-.power summary::-webkit-details-marker { display: none; }
-.power svg { width: 20px; height: 20px; flex: none; color: var(--gold); }
-.power .more { margin-left: auto; transition: rotate .2s; }
-.power[open] .more { rotate: 45deg; }
-.power p { max-width: 1240px; margin: auto; padding: 0 24px 16px 56px; font-size: 15px; }
+.power { position: relative; z-index: 6; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 12px 24px; background: #0b4534; }
+.power svg { width: 22px; height: 22px; flex: none; color: var(--gold); }
+.power p { max-width: 1150px; font-size: 15px; line-height: 1.45; text-wrap: pretty; }
 
 .slide { position: relative; height: 230svh; }
 .slide-hero { height: auto; }
-.slide-hero .pin-hero { position: relative; top: auto; height: calc(100svh - 112px); padding: 24px; }
+.slide-hero .pin-hero { position: relative; top: auto; height: calc(100svh - 64px - var(--notice, 48px)); padding: 24px; }
 .slide-inner { height: 190svh; }
 .menu-mark { position: absolute; top: 34svh; }
 .slide-inner { position: relative; }
@@ -32,7 +28,6 @@
 .panel .desc { margin-top: 16px; font-size: 17px; line-height: 1.5; }
 .hero { width: min(500px, 100%); }
 .hero .desc { font-size: 16px; }
-.power i { font-style: normal; }
 @media (min-width: 900px) and (min-aspect-ratio: 105/100) { .hero .desc.short { display: none; } }
 .panel .comp { margin-top: 12px; font-size: 15px; line-height: 1.5; color: var(--soft); }
 .panel .comp b { color: var(--cream); font-weight: 600; }
@@ -135,15 +130,15 @@ a.ghost { padding: 0 20px; box-shadow: inset 0 0 0 1.5px rgb(248 241 226 / .45);
   .list-in { columns: 1; padding-inline: 16px; }
   .film-flat .pin { flex-direction: column; align-items: stretch; }
   .film-flat .flat { max-width: none; }
-  .power summary, .power p { padding-inline: 16px; }
-  .power summary { padding-block: 9px; font-size: 14px; }
-  .power summary i { display: none; }
+  .power { align-items: flex-start; gap: 10px; padding: 9px 14px 10px 12px; }
+  .power svg { width: 18px; height: 18px; margin-top: 1px; }
+  .power p { font-size: 13.5px; line-height: 1.38; }
   .slide .hero .desc.full { display: none; }
   .slide .hero .desc.short { display: block; }
   .hero .row { flex-wrap: nowrap; }
   .hero .row > * { font-size: 14.5px; }
   .hero .row svg { display: none; }
-  .slide-hero .pin-hero { height: calc(100svh - 106px); padding: 0 16px 20px; }
+  .slide-hero .pin-hero { height: calc(100svh - 64px - var(--notice, 42px)); padding: 0 16px 20px; }
   .hero .row .buy { padding: 0 16px; }
   .hero a.ghost { padding: 0 16px; }
   .panel .pre { line-height: 1.3; }
