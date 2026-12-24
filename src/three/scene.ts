@@ -3,7 +3,7 @@ import {
   InstancedBufferAttribute, InstancedBufferGeometry, LatheGeometry, LinearMipmapLinearFilter, Mesh,
   MeshBasicMaterial, MeshPhysicalMaterial, NoColorSpace, PerspectiveCamera, PlaneGeometry, PMREMGenerator,
   Scene, ShaderMaterial, SRGBColorSpace, Texture, TextureLoader, TorusGeometry, Vector2, Vector3,
-  WebGLRenderer, CircleGeometry, CylinderGeometry, InstancedMesh, Matrix4, Quaternion, Euler, SphereGeometry, RingGeometry, RepeatWrapping,
+  WebGLRenderer,
   AdditiveBlending, BufferGeometry, Points, BackSide, FrontSide, DynamicDrawUsage, Shape, ExtrudeGeometry,
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -20,8 +20,8 @@ export interface SceneItem {
   images?: string[];
   /** cubes: что кружит вокруг каждого кубика */
   garnish?: SpriteName[][];
-  /** Чаша с фото плаката вместо собранной из кусочков */
-  heroBowl?: string;
+  /** Первый слайд: начинается ещё на первом экране */
+  first?: boolean;
 }
 
 export interface SceneApi {
@@ -38,7 +38,7 @@ const RECTS = { ...(atlas.rects as unknown as Rects), ...PREMIUM };
 /** Высота кусочка в сцене (радиус чаши 1.62) */
 const SIZE: Partial<Record<SpriteName, number>> = {
   arugula: 2.1, noodle: 2.1, cheese: 1.95, oil: 1.05, soy: 1.05, mayo: 1.05, pomsauce: 1.05, sesame: 1.0,
-  lettuce: 1.3, tomato: 0.98, cucumber: 0.9, onion: 0.95, pepper: 1.0, egg: 0.86, chicken: 1.0, meat: 0.92, feta: 0.66,
+  lettuce: 1.3, tomato: 0.98, cucumber: 0.9, onion: 0.95, onionw: 0.95, pepper: 1.0, egg: 0.86, chicken: 1.0, meat: 0.92, feta: 0.66,
   mozzarella: 0.72, beet: 0.7, potato: 0.64, carrot: 0.66, pickle: 0.68, sausage: 0.8, bologna: 0.7, herring: 0.86,
   eggplant: 0.74, zucchini: 1.2, broccoli: 0.8, crouton: 0.66, orange: 0.9, olive: 0.46, pea: 0.56, garlic: 0.46, dill: 0.95,
   salmon: 0.88, jelly: 0.6, spinach: 0.95, cherry: 0.66,
@@ -50,7 +50,7 @@ const SIZE: Partial<Record<SpriteName, number>> = {
 };
 const FLY_COUNT: Partial<Record<SpriteName, number>> = {
   arugula: 2, noodle: 2, cheese: 2, oil: 1, soy: 1, mayo: 1, pomsauce: 1, sesame: 2, lettuce: 4, tomato: 4, cucumber: 5,
-  onion: 4, pepper: 4, egg: 4, chicken: 4, meat: 4, feta: 6, mozzarella: 5, beet: 6, potato: 6, carrot: 6, pickle: 5,
+  onion: 4, onionw: 4, pepper: 4, egg: 4, chicken: 4, meat: 4, feta: 6, mozzarella: 5, beet: 6, potato: 6, carrot: 6, pickle: 5,
   sausage: 5, bologna: 6, herring: 5, eggplant: 6, zucchini: 4, broccoli: 5, crouton: 6, orange: 5, olive: 7, pea: 6, garlic: 5,
   dill: 4, salmon: 5, jelly: 7, spinach: 5, cherry: 6, pumpkin: 9,
 };
@@ -116,12 +116,12 @@ interface Built {
   garnish?: (ReturnType<typeof makePiece> & { shade: number })[][];
   focus: number;
   bump: number;
-  bowl: 'glass' | 'photo' | null;
   loaded: boolean;
 }
 
 const RIM_Y = 1.18;
-const BOWL_R = 1.62;
+const LIP_R = 1.72;
+const LIP_IN = 1.54;
 
 function makePiece(name: SpriteName, i: number, r: () => number): Pick<Piece, 'uv' | 'w' | 'h' | 'rot' | 'spin' | 'phase' | 'prem' | 'tumble'> {
   const list = RECTS[name];
@@ -154,7 +154,6 @@ function buildBowlPieces(item: SceneItem, seed: number): { pieces: Piece[]; anch
   const isCake = item.kind === 'cake';
   const top = isCake ? 5.7 : 5.55;
   const bottom = isCake ? 2.35 : n === 1 ? 5.5 : item.recipe!.fill ? 2.3 : 1.95;
-  const isPhotoBowl = !!item.heroBowl;
   const solids = layers.filter(([s]) => !SAUCE.has(s) && s !== 'sesame');
 
   // Содержимое чаши: каждый продукт своей группой, как на реальной подаче
@@ -167,7 +166,7 @@ function buildBowlPieces(item: SceneItem, seed: number): { pieces: Piece[]; anch
   const flyIn = (y: number) => ({
     from: new Vector3((r() < 0.5 ? -1 : 1) * (2.4 + r() * 3.4), y + 1.5 + r() * 4, 1 + r() * 5), delay: r() * 0.5,
   });
-  if (!isPhotoBowl && !isCake) {
+  if (!isCake) {
     const inside: [SpriteName, number, SpriteName?][] = item.recipe!.fill ? [[item.recipe!.fill[0], 0]] : solids;
     const sector = (Math.PI * 2) / inside.length;
     inside.forEach(([name, , extra], si) => {
@@ -177,7 +176,7 @@ function buildBowlPieces(item: SceneItem, seed: number): { pieces: Piece[]; anch
       const step = big ? 0.6 : clamp((SIZE[name] ?? 0.55) * 0.62, 0.26, 0.5);
       const maxTop = big ? 1.15 : 0.78;
       let k = 0;
-      for (let rad = 0.22; rad < (big ? 1.2 : 1.36); rad += step) {
+      for (let rad = 0.22; rad < (big ? 1.0 : 1.2); rad += step) {
         const cnt = Math.max(1, Math.round((rad * sector) / step));
         for (let j = 0; j < cnt; j++) {
           const a = a0 + ((j + 0.5) / cnt) * sector + (r() - 0.5) * 0.1;
@@ -195,14 +194,14 @@ function buildBowlPieces(item: SceneItem, seed: number): { pieces: Piece[]; anch
       // То, что видно сквозь стенку
       for (let lv = big ? 1 : 0; lv < 3; lv++) {
         const y = 0.22 + lv * 0.3;
-        const wall = [0.82, 1.0, 1.18][lv];
+        const wall = [0.84, 0.97, 1.08][lv];
         const cnt = Math.max(1, Math.round((wall * sector) / (big ? 0.55 : step)));
         for (let j = 0; j < cnt; j++) {
           const a = a0 + ((j + 0.5 + (lv % 2 ? 0.28 : -0.22) + (r() - 0.5) * 0.3) / cnt) * sector;
           const p = makePiece(names[k % names.length], k, r);
           const fit = Math.min(1, (big ? 0.7 : 0.6) / Math.max(Math.abs(p.w), p.h));
           pieces.push({
-            ...p, w: p.w * fit, h: p.h * fit, rot: p.rot + (r() - 0.5) * 1.1, shade: [0.42, 0.58, 0.74][lv] + r() * 0.08,
+            ...p, w: p.w * fit, h: p.h * fit, rot: p.rot + (r() - 0.5) * 1.1, shade: rain ? 0.9 + r() * 0.1 : [0.5, 0.66, 0.8][lv] + r() * 0.08,
             rest: new Vector3(Math.cos(a) * wall, Math.max(y + (r() - 0.35) * 0.18, p.h * fit * 0.5 + 0.02), Math.sin(a) * wall),
             open: rain && j % 2 ? cloud() : null, ...flyIn(0.4), fadeAtRest: false,
           });
@@ -232,16 +231,15 @@ function buildBowlPieces(item: SceneItem, seed: number): { pieces: Piece[]; anch
       if (edge > mark.x) mark.set(edge, open.y - (CLUSTER.has(name) ? p.h * 0.18 : 0), open.z);
       const sa = si < 0 ? r() * 6.28 : ((si + 0.2 + r() * 0.6) / solids.length) * Math.PI * 2 + 0.5;
       const sr = 0.25 + r() * 0.85;
-      const rest = isCake ? new Vector3(open.x * 0.7, 1.5, open.z * 0.7) : isPhotoBowl
-        ? new Vector3(open.x * 0.8, 1.35 + r() * 0.2, 0.2)
+      const rest = isCake ? new Vector3(open.x * 0.7, 1.5, open.z * 0.7)
         : new Vector3(Math.cos(sa) * sr, 1.32 + 0.36 * (1 - (sr / 1.5) ** 2) + r() * 0.1, Math.sin(sa) * sr);
-      if (SAUCE.has(name)) rest.set(0, 1.5, 0.1);
+      if (WIDE.has(name)) rest.set((r() - 0.5) * 0.3, 1.6, 0.1);
       const side = r() < 0.5 ? -1 : 1;
       pieces.push({
         ...p, shade: 1, rest, open,
         from: new Vector3(side * (2.6 + r() * 3.6), y + (r() - 0.3) * 4, 3 + r() * 5.5),
         delay: (li / n) * 0.35 + r() * 0.25,
-        fadeAtRest: isPhotoBowl || isCake || !!item.recipe!.fill || SAUCE.has(name),
+        fadeAtRest: isCake || !!item.recipe!.fill || SAUCE.has(name),
       });
     }
     anchors.push(new Vector3(s * mark.x, mark.y, mark.z));
@@ -311,7 +309,7 @@ function buildPairs(item: SceneItem, seed: number, wide: boolean): { pieces: Pie
         from: new Vector3(Math.cos(from) * (4 + r() * 3), 2.8 + Math.sin(from) * (4 + r() * 3), r() * 7), delay: r() * 0.5, fadeAtRest: bottles,
       };
       pieces.push(piece);
-      heap.push({ p: piece, big: Math.max(Math.abs(p.w), p.h) + (name === 'pineapple' ? 5 : 0) });
+      heap.push({ p: piece, big: Math.max(Math.abs(p.w), p.h) + (name === 'pineapple' ? 5 : name === 'banana' ? 4 : 0) });
     }
     anchors.push(new Vector3(s * Math.max(0.3, ext - 0.12), y, 0.5));
   });
@@ -323,8 +321,8 @@ function buildPairs(item: SceneItem, seed: number, wide: boolean): { pieces: Pie
       for (let i = 0; i < n; i++) spots.push([mix(-x, x, n === 1 ? 0.5 : i / (n - 1)), y + (r() - 0.5) * 0.08]);
     });
     heap.forEach(({ p }, i) => {
-      const [x, y] = i === 0 ? [-0.55, 2.62] : spots[i % spots.length];
-      p.rest.set(x, y, 0.02 * i);
+      const [x, y] = i === 0 ? [-0.55, 2.62] : i === 1 ? [0.5, 2.4] : spots[i % spots.length];
+      p.rest.set(x, y, i === 1 ? 0.2 : 0.02 * i);
       p.tier = 1;
     });
     const [, , bw, bh] = RECTS.basket[0];
@@ -408,15 +406,20 @@ const GLASS_VERT = /* glsl */ `
   varying vec3 vN; varying vec3 vV; varying vec3 vP;
   void main(){ vec4 mv = modelViewMatrix*vec4(position,1.0); vN = normalize(normalMatrix*normal); vV = -mv.xyz; vP = position; gl_Position = projectionMatrix*mv; }`;
 const GLASS_FRAG = /* glsl */ `
-  uniform float k; varying vec3 vN; varying vec3 vV; varying vec3 vP;
+  uniform float k, rib; varying vec3 vN; varying vec3 vV; varying vec3 vP;
   float box(vec3 d, vec3 c, vec2 s){ vec3 r = normalize(cross(vec3(0.,1.,0.), c)); vec3 u = cross(c, r);
     float z = dot(d,c); vec2 p = vec2(dot(d,r), dot(d,u))/max(z,.001); vec2 e = smoothstep(s, s*.72, abs(p)); return z>0.? e.x*e.y : 0.; }
   void main(){
     vec3 v = normalize(vV); vec3 n = normalize(vN); if(dot(n,v)<0.) n = -n;
+    // рёбра прозрачного контейнера
+    float ang = atan(vP.z, vP.x) * 84.; float rr = length(vP.xz);
+    float wall = rib * smoothstep(1.2, 1.25, rr) * (1. - smoothstep(1.49, 1.53, rr)) * (1. - smoothstep(.9, 2.4, fwidth(ang)));
+    float wave = sin(ang);
+    n = normalize(n + normalize(vec3(n.z, 0., -n.x) + 1e-4) * cos(ang) * .3 * wall);
     float f = pow(1.0 - clamp(dot(n,v),0.,1.), 2.6);
     vec3 r = reflect(-v, n);
     float s = box(r, normalize(vec3(-.75,.55,.6)), vec2(.42,.62))*.62 + box(r, normalize(vec3(.95,.25,.35)), vec2(.16,.8))*.55 + box(r, normalize(vec3(.1,.95,.3)), vec2(.7,.22))*.35;
-    float a = (.035 + f*.42 + s*.5) * k;
+    float a = (.035 + f*.42 + s*.5 + wall*(.05 + .07*wave)) * k;
     vec3 col = mix(vec3(.72,.86,.80), vec3(1.), clamp(s+f*.5,0.,1.));
     gl_FragColor = vec4(col, clamp(a,0.,.85));
   }`;
@@ -471,7 +474,7 @@ export function createScene(
   geo.setAttribute('iFx', aFx);
   geo.setAttribute('iTilt', aTilt);
   let ready = false;
-  const atlasTex = loader.load('/assets/3d/studio-s.webp', () => {
+  const atlasTex = loader.load('/assets/3d/studio-v2-s.webp', () => {
     ready = true;
     dirty = true;
     introAt = performance.now();
@@ -495,7 +498,7 @@ export function createScene(
 
   // На большом экране сцена стартует с лёгкой версией, чёткая подменяет её, как только придёт
   const sharpen = () => {
-    const t = loader.load('/assets/3d/studio.webp', () => {
+    const t = loader.load('/assets/3d/studio-v2.webp', () => {
       spriteMat.uniforms.map.value = t;
       atlasTex.dispose();
       dirty = true;
@@ -511,7 +514,7 @@ export function createScene(
   const askPremium = () => {
     if (premiumAsked) return;
     premiumAsked = true;
-    const t = loader.load(small ? '/assets/3d/sets-s.webp' : '/assets/3d/sets.webp', () => {
+    const t = loader.load(small ? '/assets/3d/sets-v2-s.webp' : '/assets/3d/sets-v2.webp', () => {
       spriteMat.uniforms.map2.value = t;
       spriteMat.uniforms.has2.value = 1;
       dirty = true;
@@ -545,84 +548,37 @@ export function createScene(
   dust.renderOrder = 0;
   scene.add(dust);
 
-  // --- целый круглый торт ---
-  const CAKE_R = 1.46, CAKE_H = 1.62;
+  // --- целый круглый торт: студийный снимок, который чуть поворачивается к зрителю ---
+  const CAKE_W = 3.15;
   const makeCake = (name: 'shuba' | 'nezhnost') => {
     const g = new Group();
-    // Пока не пришли обе текстуры, торт не показываем
-    let waiting = 2;
     g.visible = false;
-    const done = () => { if (--waiting === 0) g.visible = true; };
-    const side = tex(`/assets/3d/cake-${name}-side.webp`, false, done);
-    side.wrapS = RepeatWrapping;
-    side.repeat.set(3, 1);
-    const top = tex(`/assets/3d/cake-${name}-top.webp`, false, done);
-    const mat = (map: Texture, relief: number) => new MeshPhysicalMaterial({
-      map, bumpMap: map, bumpScale: 3, displacementMap: map, displacementScale: relief, displacementBias: -relief / 2,
-      roughness: name === 'shuba' ? 0.38 : 0.6, specularIntensity: 0.4, clearcoat: name === 'shuba' ? 0.18 : 0.08, clearcoatRoughness: 0.35, envMapIntensity: 0.7,
+    const map = tex(`/assets/3d/tort-${name}.webp`, false, () => {
+      const im = map.image as HTMLImageElement;
+      m.scale.y = (CAKE_W * im.height) / im.width;
+      m.position.y = m.scale.y / 2;
+      g.visible = true;
     });
-    const body = new Mesh(new CylinderGeometry(CAKE_R, CAKE_R + 0.03, CAKE_H + 0.06, small ? 160 : 288, small ? 40 : 72, true), mat(side, 0.1));
-    body.position.y = CAKE_H / 2 + 0.05;
-    const lid = new Mesh(new RingGeometry(0, CAKE_R + 0.02, small ? 64 : 96, small ? 24 : 40), mat(top, 0.12));
-    lid.rotation.x = -Math.PI / 2;
-    lid.position.y = CAKE_H + 0.03;
-    g.add(body, lid);
-    const r = rng(name === 'shuba' ? 5 : 9);
-    const m4 = new Matrix4(), q4 = new Quaternion();
-    if (name === 'shuba') {
-      // кубики желе: настоящие объёмные тела, ловят блики при повороте
-      const n = small ? 130 : 190;
-      const jelly = new InstancedMesh(new RoundedBoxGeometry(0.19, 0.19, 0.19, 3, 0.055), new MeshPhysicalMaterial({
-        color: '#7d0010', emissive: '#250002', roughness: 0.3, specularIntensity: 0.6, clearcoat: 0.6, clearcoatRoughness: 0.08, envMapIntensity: 0.5,
-      }), n);
-      for (let i = 0; i < n; i++) {
-        const a = i * 2.39996, rad = (CAKE_R - 0.08) * Math.sqrt((i + 0.5) / n);
-        q4.setFromEuler(new Euler((r() - 0.5) * 1.7, r() * 6.28, (r() - 0.5) * 1.7));
-        const s = 0.75 + r() * 0.45;
-        m4.compose(new Vector3(Math.cos(a) * rad, CAKE_H + 0.1 + r() * 0.08, Math.sin(a) * rad), q4, new Vector3(s, s, s));
-        jelly.setMatrixAt(i, m4);
-      }
-      g.add(jelly);
-    } else {
-      const n = 90;
-      const roe = new InstancedMesh(new SphereGeometry(0.062, 16, 12), new MeshPhysicalMaterial({
-        color: '#f0480c', emissive: '#7a1500', roughness: 0.06, clearcoat: 1, transparent: true, opacity: 0.92, envMapIntensity: 1.6,
-      }), n);
-      for (let i = 0; i < n; i++) {
-        const k = (i + 0.5) / n, a = i * 2.39996, rad = 0.46 * Math.sqrt(k);
-        m4.makeTranslation(Math.cos(a) * rad, CAKE_H + 0.1 + 0.17 * (1 - k) + r() * 0.02, Math.sin(a) * rad);
-        roe.setMatrixAt(i, m4);
-      }
-      // хлопья тёртого яйца по верху и краю
-      const f = small ? 260 : 420;
-      const flakes = new InstancedMesh(new RoundedBoxGeometry(0.1, 0.045, 0.05, 1, 0.018), new MeshPhysicalMaterial({ color: '#fffaf0', roughness: 0.55, envMapIntensity: 0.9 }), f);
-      const white = new Color('#fffaf0'), yolk = new Color('#ffd257');
-      for (let i = 0; i < f; i++) {
-        const a = r() * 6.283, rad = i % 3 ? mix(1.3, CAKE_R + 0.05, r()) : mix(0.8, CAKE_R, r());
-        q4.setFromEuler(new Euler(r() * 3, r() * 6, r() * 3));
-        const s = 0.7 + r() * 0.7;
-        m4.compose(new Vector3(Math.cos(a) * rad, CAKE_H + 0.08 + r() * 0.05 - (rad > CAKE_R ? 0.05 : 0), Math.sin(a) * rad), q4, new Vector3(s, s, s));
-        flakes.setMatrixAt(i, m4);
-        flakes.setColorAt(i, r() < 0.2 ? yolk : white);
-      }
-      g.add(roe, flakes);
-    }
+    const m = new Mesh(new PlaneGeometry(CAKE_W, 1), new MeshBasicMaterial({ map, transparent: true, depthWrite: false, toneMapped: false }));
+    m.renderOrder = 4;
+    g.add(m);
     return g;
   };
 
   // --- прозрачная чаша ---
-  const profile = [[0, 0.02], [0.9, 0.0], [1.0, 0.04], [1.13, 0.22], [1.3, 0.52], [1.45, 0.82], [1.55, 1.06], [1.6, RIM_Y]].map(([x, y]) => new Vector2(x, y));
-  const lathe = new LatheGeometry(profile, 96);
-  const glass = (side: typeof BackSide | typeof FrontSide, k: number) =>
-    new ShaderMaterial({ vertexShader: GLASS_VERT, fragmentShader: GLASS_FRAG, uniforms: { k: { value: k } }, transparent: true, depthWrite: false, side });
-  const backMat = glass(BackSide, 0.8), frontMat = glass(FrontSide, 1.35), rimMat = glass(FrontSide, 3.4);
-  const lip = new TorusGeometry(BOWL_R + 0.02, 0.05, 10, 128);
-  const lip2 = new TorusGeometry(BOWL_R - 0.06, 0.018, 8, 128);
+  // форма контейнера Daam House: почти прямые рифлёные стенки и широкий плоский край
+  const profile = [[0, 0.02], [1.12, 0.0], [1.2, 0.05], [1.25, 0.22], [1.36, 0.62], [1.47, 1.02], [1.5, RIM_Y - 0.04], [1.56, RIM_Y], [1.7, RIM_Y + 0.02], [1.73, RIM_Y - 0.05]].map(([x, y]) => new Vector2(x, y));
+  const lathe = new LatheGeometry(profile, 128);
+  const glass = (side: typeof BackSide | typeof FrontSide, k: number, rib = 0) =>
+    new ShaderMaterial({ vertexShader: GLASS_VERT, fragmentShader: GLASS_FRAG, uniforms: { k: { value: k }, rib: { value: rib } }, transparent: true, depthWrite: false, side });
+  const backMat = glass(BackSide, 0.75, 1), frontMat = glass(FrontSide, 1.15, 1), rimMat = glass(FrontSide, 3.4);
+  const lip = new TorusGeometry(LIP_R, 0.022, 10, 128);
+  const lip2 = new TorusGeometry(LIP_IN, 0.014, 8, 128);
   const makeBowl = () => {
     const g = new Group();
     const add = (geom: LatheGeometry | TorusGeometry, mat: ShaderMaterial, order: number, y = 0, half = 0) => {
       let ge = geom as LatheGeometry | TorusGeometry;
-      if (half) ge = new TorusGeometry(geom === lip ? BOWL_R + 0.02 : BOWL_R - 0.06, geom === lip ? 0.05 : 0.018, 10, 96, Math.PI);
+      if (half) ge = new TorusGeometry(geom === lip ? LIP_R : LIP_IN, geom === lip ? 0.022 : 0.014, 10, 96, Math.PI);
       const m = new Mesh(ge, mat);
       if (geom !== lathe) m.rotation.x = half > 0 ? Math.PI / 2 : -Math.PI / 2;
       m.position.y = y;
@@ -707,7 +663,7 @@ export function createScene(
   svg.setAttribute('aria-hidden', 'true');
   overlay.appendChild(svg);
   const built: Built[] = items.map(({ item, el }) => ({
-    item, el, group: new Group(), pieces: [], anchors: [], labels: [], tiles: [], focus: 0, bump: 0, bowl: null, loaded: false,
+    item, el, group: new Group(), pieces: [], anchors: [], labels: [], tiles: [], focus: 0, bump: 0, loaded: false,
   }));
   let labelText: Record<string, string[]> = {};
 
@@ -727,18 +683,7 @@ export function createScene(
     } else if (item.kind === 'bowl') {
       Object.assign(b, item.recipe!.pairs ? buildPairs(item, idx * 977 + 13, wide) : buildBowlPieces(item, idx * 977 + 13));
       addShadow(group);
-      if (item.heroBowl) {
-        // Чаша с плаката: ось фото совпадает с осью камеры, поэтому плоскость всегда лицом
-        const w = (BOWL_R + 0.07) * 2 * (675 / 652);
-        const m = new Mesh(new PlaneGeometry(w, (w * 425) / 675), new MeshBasicMaterial({ map: tex(item.heroBowl), transparent: true, depthWrite: false, toneMapped: false }));
-        m.renderOrder = 4;
-        b.tiles.push(m);
-        group.add(m);
-        b.bowl = 'photo';
-      } else {
-        group.add(makeBowl());
-        b.bowl = 'glass';
-      }
+      group.add(makeBowl());
     } else if (item.kind === 'photo') {
       const [w, h] = item.recipe?.layers.length ? [3.05, 2.3] : [4.3, 3.24];
       Object.assign(b, buildPhotoPieces(item, idx * 977 + 13, h / 2));
@@ -876,7 +821,7 @@ export function createScene(
       any = true;
       const pin = clamp(-rect.top / Math.max(1, rect.height - H));
       // Первый слайд начинается ещё на первом экране, его ход считаем по панели блюда
-      const inner = b.item.heroBowl ? b.el.querySelector<HTMLElement>('.slide-inner')?.getBoundingClientRect() : undefined;
+      const inner = b.item.first ? b.el.querySelector<HTMLElement>('.slide-inner')?.getBoundingClientRect() : undefined;
       const raw = inner ? clamp(-inner.top / Math.max(1, inner.height - H), -1, 1) : pin - enter;
       const prev = smoothT.get(b) ?? raw;
       const q = opts.reduced || snap ? raw : prev + (raw - prev) * 0.14;
@@ -954,16 +899,13 @@ export function createScene(
       }
 
       if (b.cake) {
-        b.cake.rotation.y = opts.reduced ? 0.4 : q * 2.2 + time * 0.16;
+        b.cake.quaternion.copy(cam.quaternion);
+        if (!opts.reduced) b.cake.rotateZ(Math.sin(time * 0.5) * 0.012);
+        b.cake.position.copy(up).multiplyScalar(-0.32);
         const inn = opts.reduced ? 1 : smooth(-0.8, -0.05, q);
         b.cake.scale.setScalar(mix(0.55, 1, inn) * bounce * (1 + Math.sin(drop * 3.14) * 0.03));
       }
-      if (b.bowl === 'photo') {
-        const m = b.tiles[0];
-        m.quaternion.copy(cam.quaternion);
-        m.position.copy(up).multiplyScalar(-0.03).add(v.set(0, 0.62, 0));
-        m.scale.setScalar(bounce);
-      } else if (b.item.kind === 'photo') {
+      if (b.item.kind === 'photo') {
         const m = b.tiles[0];
         m.rotation.set(-0.1 + Math.sin(time * 0.6) * 0.025, opts.reduced ? -0.25 : mix(-0.75, 0.42, clamp((q + 0.6) / 1.6)) + Math.sin(time * 0.45) * 0.04, 0);
         m.scale.setScalar(mix(0.72, 1, smooth(-0.8, 0.05, q)) * mix(1, 1.12, drop) * bounce);

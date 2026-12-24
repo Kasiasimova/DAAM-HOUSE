@@ -72,7 +72,7 @@ export function MenuFilm(props: MenuFilmProps) {
       const recipe = RECIPES[d.id] ?? { kind: 'photo' as const, layers: [] };
       list.push({
         id: d.id, kind: recipe.kind, recipe, images: [d.image ?? BRAND_ASSETS.logo],
-        heroBowl: d.id === HERO_ID ? '/assets/3d/bowl-apelsinka.webp' : undefined,
+        first: d.id === HERO_ID,
       });
     }
     list.push({ id: 'how-it-works', kind: 'fan', images: [...BRAND_ASSETS.servingPhotos] });

@@ -8,7 +8,7 @@ export type SpriteName =
   | 'dill' | 'egg' | 'eggplant' | 'feta' | 'garlic' | 'herring' | 'jelly' | 'lettuce' | 'mayo'
   | 'meat' | 'mozzarella' | 'noodle' | 'oil' | 'olive' | 'onion' | 'orange' | 'pea' | 'pepper'
   | 'pickle' | 'pomsauce' | 'potato' | 'salmon' | 'sausage' | 'sesame' | 'soy'
-  | 'spinach' | 'tomato' | 'zucchini' | 'cherry' | 'bologna'
+  | 'spinach' | 'tomato' | 'zucchini' | 'cherry' | 'bologna' | 'onionw'
   // atlas-premium: целые фрукты, сыры, рулеты, ягоды к чаю
   | 'mandarin' | 'orangew' | 'appler' | 'appleg' | 'pear' | 'grapeg' | 'grapeb' | 'kiwi' | 'banana' | 'pineapple'
   | 'grapefruit' | 'lemonw' | 'parmesan' | 'gouda' | 'dorblu' | 'chechil' | 'walnut' | 'cracker' | 'stick' | 'honey'
@@ -47,7 +47,7 @@ export const RECIPES: Record<string, Recipe> = {
   'snack-kabachkovye-rulety': { kind: 'bowl', fill: ['zucroll'], layers: [['garlic', 2], ['tomato', 1], ['dill', 3, 'lettuce'], ['zucchini', 0]] },
   'snack-cvetnye-rulety': { kind: 'bowl', fill: ['rollg', 'rollo', 'rollb'], layers: [['mayo', 1], ['egg', 2], ['salmon', 4], ['herring', 7], ['carrot', 5], ['beet', 6], ['spinach', 0]] },
   'snack-tort-pod-shuboy': { kind: 'cake', cake: 'shuba', layers: [['mayo', 6], ['onion', 5], ['egg', 4], ['carrot', 2], ['potato', 1], ['herring', 0], ['beet', 3]] },
-  'snack-tort-nezhnost': { kind: 'cake', cake: 'nezhnost', layers: [['mayo', 6], ['onion', 4], ['cheese', 5], ['cucumber', 3], ['egg', 1], ['potato', 2], ['chicken', 0]] },
+  'snack-tort-nezhnost': { kind: 'cake', cake: 'nezhnost', layers: [['mayo', 6], ['onionw', 4], ['cheese', 5], ['cucumber', 3], ['egg', 1], ['potato', 2], ['chicken', 0]] },
   'bakery-boorsok-tykva': { kind: 'bowl', fill: ['boorsok'], layers: [['pumpkin', 0]] },
   'board-syrnyi': { kind: 'bowl', pairs: true, layers: [['grapeg', 8], ['olive', 9], ['walnut', 7], ['honey', 6], ['cracker', 10, 'stick'], ['chechil', 5], ['mozzarella', 0], ['feta', 4], ['gouda', 2], ['parmesan', 1], ['dorblu', 3]] },
   'board-frukty-ng': { kind: 'basket', pairs: true, layers: [['pineapple', 7], ['banana', 6], ['grapeg', 4, 'grapeb'], ['pear', 3], ['appler', 2, 'appleg'], ['grapefruit', 8], ['orangew', 1], ['mandarin', 0], ['kiwi', 5], ['lemonw', 9]] },
