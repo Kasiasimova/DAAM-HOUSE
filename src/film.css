@@ -1,6 +1,12 @@
 /* 3D-меню: зафиксированная сцена, поверх неё прокручиваются панели блюд */
 .film { --deep: #03251d; --cream: #f8f1e2; --soft: #c3d1c6; --gold: #e3b964; position: relative; color: var(--cream); }
-.film > canvas { position: fixed; inset: 0; width: 100%; height: 100lvh; pointer-events: none; z-index: 1; background: radial-gradient(46% 62% at 68% 46%, rgb(28 116 88 / .62), rgb(12 72 55 / .34) 52%, transparent 78%), radial-gradient(30% 16% at 68% 92%, rgb(227 185 100 / .13), transparent); }
+.film > canvas { position: fixed; inset: 0; width: 100%; height: 100lvh; pointer-events: none; z-index: 1; }
+/* Фото блюда за сценой: слегка не в фокусе, как глубина в кадре, и темнее под текстом */
+.backdrop { position: fixed; inset: 0; height: 100lvh; overflow: hidden; pointer-events: none; z-index: 0; background: radial-gradient(46% 62% at 68% 46%, rgb(38 146 112 / .75), rgb(16 90 70 / .4) 52%, transparent 78%), #03251d; }
+.backdrop img { position: absolute; inset: -8px -8px auto auto; width: 74%; height: calc(100% + 16px); max-width: none; object-fit: cover; filter: blur(1.6px) brightness(.66); opacity: 0; transition: opacity .7s; }
+.backdrop img[data-on] { opacity: 1; animation: backdrop .7s; }
+@keyframes backdrop { from { opacity: 0; } }
+.backdrop::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #03251d 27%, rgb(3 37 29 / .82) 42%, rgb(3 37 29 / .22) 62%, rgb(3 37 29 / .22)), linear-gradient(rgb(3 37 29 / .55), transparent 22%, transparent 74%, rgb(3 37 29 / .75)); }
 
 .power { position: relative; z-index: 6; background: #0b4534; }
 .power summary { display: flex; align-items: center; gap: 12px; max-width: 1240px; margin: auto; padding: 12px 24px; cursor: pointer; list-style: none; font-size: 15px; line-height: 1.4; }
@@ -100,7 +106,8 @@ a.ghost { padding: 0 20px; box-shadow: inset 0 0 0 1.5px rgb(248 241 226 / .45);
 .flat img { width: 100%; height: 100%; object-fit: cover; border-radius: 20px; }
 
 @media (max-width: 899px), (max-aspect-ratio: 105/100) {
-  .film > canvas { background: radial-gradient(90% 42% at 50% 34%, rgb(28 116 88 / .6), rgb(12 72 55 / .32) 55%, transparent 82%); }
+  .backdrop img { width: calc(100% + 16px); height: 66%; }
+  .backdrop::after { background: linear-gradient(rgb(3 37 29 / .45), rgb(3 37 29 / .18) 24%, rgb(3 37 29 / .28) 44%, #03251d 64%); }
   .pin { align-items: flex-end; padding: 64px 16px 78px; }
   .pin::before { content: ''; position: absolute; inset: auto 0 0; height: 50%; background: linear-gradient(transparent, rgb(3 37 29 / .9) 30%, #03251d 60%); z-index: -1; }
   .panel { width: 100%; max-width: 560px; margin: auto; margin-bottom: 0; }

@@ -44,6 +44,8 @@ export function MenuFilm(props: MenuFilmProps) {
   const [listOpen, setListOpen] = useState(false);
   const [tea, setTea] = useState(0);
   const [current, setCurrent] = useState<string>('');
+  const [scene, setScene] = useState<string>(HERO_ID);
+  const [shown, setShown] = useState<string[]>([]);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const apiRef = useRef<SceneApi | null>(null);
 
@@ -118,7 +120,13 @@ export function MenuFilm(props: MenuFilmProps) {
   // Какой раздел сейчас на экране
   useEffect(() => {
     const els = Array.from(document.querySelectorAll<HTMLElement>('[data-group]'));
+    const scenes = Array.from(document.querySelectorAll<HTMLElement>('[data-scene]'));
     const update = () => {
+      const at = scenes.find((el) => {
+        const r = el.getBoundingClientRect();
+        return r.top < window.innerHeight * 0.55 && r.bottom > window.innerHeight * 0.55;
+      });
+      if (at?.dataset.scene) setScene(at.dataset.scene);
       const mid = window.innerHeight / 2;
       const on = els.find((el) => {
         const r = el.getBoundingClientRect();
@@ -138,6 +146,17 @@ export function MenuFilm(props: MenuFilmProps) {
       window.removeEventListener('resize', update);
     };
   }, [sceneKey]);
+
+  // Фото блюда на заднем фоне: новое проявляется поверх прошлого
+  const backdropOf = (id: string) => {
+    if (id === TEAS_ID) return teas[tea]?.image ?? '';
+    if (SHOWS_OTHER_DISH.has(id)) return '';
+    return ordered.flatMap((g) => g.items).find((d) => d.id === id)?.image ?? '';
+  };
+  const backdrop = backdropOf(scene);
+  useEffect(() => {
+    setShown((prev) => (prev[prev.length - 1] === backdrop ? prev : [...prev.filter((s) => s !== backdrop), backdrop].slice(-2)));
+  }, [backdrop]);
 
   const tabsRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -299,6 +318,9 @@ export function MenuFilm(props: MenuFilmProps) {
           <p>{t.notice.text} <b>{t.notice.promise}</b></p>
         </details>
       )}
+      <div className="backdrop" aria-hidden="true">
+        {shown.map((src) => src && <img key={src} src={src} alt="" data-on={src === backdrop || undefined} />)}
+      </div>
       <canvas ref={canvasRef} aria-hidden="true" />
 
       <div>
