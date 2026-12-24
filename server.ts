@@ -376,7 +376,7 @@ app.post('/api/orders', async (req, res) => {
       ),
       '',
       total ? `💰 Сумма: ${total} сом${hasUnpriced ? ' + позиции по запросу' : ''}` : '💰 Сумма: уточнить',
-      `${method === 'pickup' ? '🏠 Самовывоз' : '🚗 Курьер (доставка отдельно)'}${date ? `, ${date.split('-').reverse().join('.')}` : ''}${time ? ` ${time}` : ''}`,
+      `${method === 'pickup' ? '🏠 Самовывоз' : '🚗 Доставка (оплачивается отдельно)'}${date ? `, ${date.split('-').reverse().join('.')}` : ''}${time ? ` ${time}` : ''}`,
       address ? `📍 ${address}` : '',
       comment ? `💬 ${comment}` : '',
       '',
