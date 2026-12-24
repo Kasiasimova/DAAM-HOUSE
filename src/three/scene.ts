@@ -110,7 +110,7 @@ interface Built {
   pieces: Piece[];
   tiles: Mesh[];
   cake?: Group;
-  /** фиолетовая крышка контейнера: у салата встаёт сзади, под тортом служит дном */
+  /** зелёная крышка контейнера: у салата встаёт сзади, под тортом служит дном */
   lid?: Mesh;
   /** прозрачный верх, который накрывает торт */
   dome?: Group;
@@ -551,7 +551,7 @@ export function createScene(
     return g;
   };
 
-  // --- контейнер: прозрачный рифлёный пластик, фиолетовая крышка ---
+  // --- контейнер: прозрачный рифлёный пластик, зелёная крышка ---
   /** Тело вращения с вертикальными рёбрами; flute: глубина ребра в каждой точке профиля */
   const fluted = (points: [x: number, y: number, flute: number][]) => {
     const seg = FLUTES * (small ? 8 : 12);
@@ -601,7 +601,7 @@ export function createScene(
     [0, 0.0], [0.86, 0.0], [0.9, 0.035], [0.98, 0.035], [1.02, 0.0], [1.3, 0.0], [1.34, 0.035], [1.42, 0.035], [1.46, 0.0],
     [1.66, 0.0], [1.72, 0.09], [1.88, 0.1], [1.94, 0.07], [1.95, -0.06], [1.99, -0.08],
   ] as const).map(([x, y]) => new Vector2(x, y)), small ? 96 : 160, Math.PI);
-  const lidMat = new MeshPhysicalMaterial({ color: '#520a4f', roughness: 0.5, specularIntensity: 0.3, clearcoat: 0.22, clearcoatRoughness: 0.2, envMapIntensity: 0.7, side: DoubleSide });
+  const lidMat = new MeshPhysicalMaterial({ color: '#005236', roughness: 0.5, specularIntensity: 0.2, clearcoat: 0.2, clearcoatRoughness: 0.2, envMapIntensity: 0.7, side: DoubleSide });
   const makeLid = () => {
     const m = new Mesh(lidGeo, lidMat);
     m.renderOrder = 1;
