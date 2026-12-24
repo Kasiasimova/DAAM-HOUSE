@@ -33,25 +33,26 @@ export interface SceneApi {
 }
 
 type Rects = Record<SpriteName, [number, number, number, number][]>;
-const PREMIUM = atlasPremium as unknown as Rects;
-const RECTS = { ...(atlas as unknown as Rects), ...PREMIUM };
+const PREMIUM = atlasPremium.rects as unknown as Rects;
+const RECTS = { ...(atlas.rects as unknown as Rects), ...PREMIUM };
 /** Высота кусочка в сцене (радиус чаши 1.62) */
 const SIZE: Partial<Record<SpriteName, number>> = {
-  arugula: 1.25, noodle: 1.5, cheese: 1.15, chicken: 1.25, pepper: 1.25, onion: 1.3, oil: 0.95, soy: 0.95, mayo: 0.95,
-  pomsauce: 0.95, sesame: 1.0, lettuce: 1.3, egg: 0.78, pea: 0.27, pomegranate: 0.25, dill: 0.95, spinach: 0.95,
-  salmon: 0.85, herring: 0.78, garlic: 0.4, broccoli: 0.82, crouton: 0.6, olive: 0.46, mozzarella: 0.5, orange: 0.62,
-  tomato: 0.62, cucumber: 0.66, zucchini: 0.8, meat: 0.68, eggplant: 0.58, beet: 0.46, feta: 0.44, potato: 0.44,
-  carrot: 0.44, sausage: 0.46, pickle: 0.52, jelly: 0.42,
+  arugula: 2.1, noodle: 2.1, cheese: 1.95, oil: 1.05, soy: 1.05, mayo: 1.05, pomsauce: 1.05, sesame: 1.0,
+  lettuce: 1.3, tomato: 0.98, cucumber: 0.9, onion: 0.95, pepper: 1.0, egg: 0.86, chicken: 1.0, meat: 0.92, feta: 0.66,
+  mozzarella: 0.72, beet: 0.7, potato: 0.64, carrot: 0.66, pickle: 0.68, sausage: 0.8, bologna: 0.7, herring: 0.86,
+  eggplant: 0.74, zucchini: 1.2, broccoli: 0.8, crouton: 0.66, orange: 0.9, olive: 0.46, pea: 0.56, garlic: 0.46, dill: 0.95,
+  salmon: 0.88, jelly: 0.6, spinach: 0.95, cherry: 0.66,
   mandarin: 0.74, orangew: 0.88, appler: 0.88, appleg: 0.86, pear: 0.98, grapeg: 1.05, grapeb: 1.05, kiwi: 0.66, banana: 1.2,
   pineapple: 1.75, grapefruit: 0.96, lemonw: 0.76, parmesan: 0.78, gouda: 0.82, dorblu: 0.82, chechil: 0.84, walnut: 0.56,
-  cracker: 0.62, stick: 0.9, honey: 0.86, zucroll: 0.86, rollg: 0.8, rollo: 0.8, rollb: 0.8, boorsok: 0.72, pumpkin: 0.52,
+  cracker: 0.62, stick: 0.9, honey: 0.86, zucroll: 0.86, rollg: 0.8, rollo: 0.8, rollb: 0.8, boorsok: 0.72, pumpkin: 0.6,
   apricot: 0.52, prune: 0.5, hibiscus: 0.62, raspberry: 0.52, buckthorn: 0.86, currant: 0.76, lemon: 0.68, mint: 0.72,
   ginger: 0.74, cinnamon: 0.78, appleslice: 0.68, cranberry: 0.66, orangeslice: 0.74, dipper: 0.95,
 };
 const FLY_COUNT: Partial<Record<SpriteName, number>> = {
-  arugula: 3, noodle: 2, cheese: 2, chicken: 2, pepper: 2, onion: 2, oil: 1, soy: 1, mayo: 1, pomsauce: 1, sesame: 2,
-  lettuce: 4, egg: 5, pea: 14, dill: 5, spinach: 6, salmon: 4, herring: 5, garlic: 5, broccoli: 6, beet: 12, feta: 11,
-  potato: 11, carrot: 11, sausage: 10, pumpkin: 9,
+  arugula: 2, noodle: 2, cheese: 2, oil: 1, soy: 1, mayo: 1, pomsauce: 1, sesame: 2, lettuce: 4, tomato: 4, cucumber: 5,
+  onion: 4, pepper: 4, egg: 4, chicken: 4, meat: 4, feta: 6, mozzarella: 5, beet: 6, potato: 6, carrot: 6, pickle: 5,
+  sausage: 5, bologna: 6, herring: 5, eggplant: 6, zucchini: 4, broccoli: 5, crouton: 6, orange: 5, olive: 7, pea: 6, garlic: 5,
+  dill: 4, salmon: 5, jelly: 7, spinach: 5, cherry: 6, pumpkin: 9,
 };
 /** Сколько штук каждого продукта летит в сете */
 const PAIR_COUNT: Partial<Record<SpriteName, number>> = {
@@ -60,7 +61,7 @@ const PAIR_COUNT: Partial<Record<SpriteName, number>> = {
 const WIDE = new Set<SpriteName>(['oil', 'soy', 'mayo', 'pomsauce', 'sesame']);
 const SAUCE = new Set<SpriteName>(['oil', 'soy', 'mayo', 'pomsauce']);
 /** Вырезаны целой горкой, а не по одному кусочку */
-const CLUSTER = new Set<SpriteName>(['arugula', 'noodle', 'cheese', 'chicken', 'pepper', 'onion', 'lettuce', 'dill']);
+const CLUSTER = new Set<SpriteName>(['arugula', 'noodle', 'cheese']);
 const UPRIGHT = new Set<SpriteName>(['arugula', 'oil', 'soy', 'mayo', 'pomsauce', 'chicken', 'zucroll', 'rollg', 'rollo', 'rollb', 'pineapple', 'honey', 'basket', 'basketfront', 'bottle', 'pear', 'dipper']);
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -128,15 +129,19 @@ function makePiece(name: SpriteName, i: number, r: () => number): Pick<Piece, 'u
   const size = (SIZE[name] ?? 0.55) * (0.9 + r() * 0.22);
   const k = size / (WIDE.has(name) ? w / 2.1 : Math.max(w, h));
   const calm = UPRIGHT.has(name);
+  const prem = name in PREMIUM;
+  const [aw, ah] = (prem ? atlasPremium : atlas).size;
+  // Продукты сняты лежащими горизонтально, поэтому сильно их не вращаем: слой читается как на съёмке
+  const flat = !prem;
   return {
-    uv: [x / 2048, y / 2048, w / 2048, h / 2048],
+    uv: [x / aw, y / ah, w / aw, h / ah],
     w: w * k * (calm && !SAUCE.has(name) && i % 2 ? -1 : 1),
     h: h * k,
-    rot: calm ? (r() - 0.5) * 0.35 : (r() - 0.5) * 1.5,
-    spin: calm ? 0.15 : (r() - 0.5) * 2.4,
+    rot: calm || flat ? (r() - 0.5) * 0.4 : (r() - 0.5) * 1.5,
+    spin: calm ? 0.15 : (r() - 0.5) * (flat ? 1.5 : 2.4),
     phase: r() * 6.28,
-    prem: name in PREMIUM ? 1 : 0,
-    tumble: SAUCE.has(name) ? 0.12 : calm || CLUSTER.has(name) ? 0.28 : 0.55,
+    prem: prem ? 1 : 0,
+    tumble: SAUCE.has(name) ? 0.12 : CLUSTER.has(name) ? 0.14 : calm || flat ? 0.26 : 0.55,
   };
 }
 
@@ -193,12 +198,12 @@ function buildBowlPieces(item: SceneItem, seed: number): { pieces: Piece[]; anch
         const wall = [0.82, 1.0, 1.18][lv];
         const cnt = Math.max(1, Math.round((wall * sector) / (big ? 0.55 : step)));
         for (let j = 0; j < cnt; j++) {
-          const a = a0 + ((j + 0.5) / cnt) * sector;
+          const a = a0 + ((j + 0.5 + (lv % 2 ? 0.28 : -0.22) + (r() - 0.5) * 0.3) / cnt) * sector;
           const p = makePiece(names[k % names.length], k, r);
           const fit = Math.min(1, (big ? 0.7 : 0.6) / Math.max(Math.abs(p.w), p.h));
           pieces.push({
-            ...p, w: p.w * fit, h: p.h * fit, shade: [0.42, 0.58, 0.74][lv] + r() * 0.08,
-            rest: new Vector3(Math.cos(a) * wall, y + r() * 0.08, Math.sin(a) * wall),
+            ...p, w: p.w * fit, h: p.h * fit, rot: p.rot + (r() - 0.5) * 1.1, shade: [0.42, 0.58, 0.74][lv] + r() * 0.08,
+            rest: new Vector3(Math.cos(a) * wall, Math.max(y + (r() - 0.35) * 0.18, p.h * fit * 0.5 + 0.02), Math.sin(a) * wall),
             open: rain && j % 2 ? cloud() : null, ...flyIn(0.4), fadeAtRest: false,
           });
           k++;
@@ -214,13 +219,17 @@ function buildBowlPieces(item: SceneItem, seed: number): { pieces: Piece[]; anch
     const cnt = n > 6 ? Math.max(1, Math.round(base * 0.8)) : base;
     const si = solids.findIndex(([s]) => s === name);
     const R = SAUCE.has(name) || cnt === 1 ? 0 : name === 'arugula' || name === 'sesame' ? 0.32 : cnt <= 2 ? 0.55 : 1.02;
-    let ext = 0;
+    const s = li % 2 ? -1 : 1;
+    const mark = new Vector3(-9, y, 0);
     for (let i = 0; i < cnt; i++) {
       const p = makePiece(names[i % names.length], i, r);
-      const a = i * 2.39996 + li;
-      const rad = R * Math.sqrt((i + 0.6) / cnt);
+      // ровный круг с одним кусочком в середине: между кусочками остаётся воздух
+      const ring = cnt >= 6 ? cnt - 1 : cnt;
+      const a = (i / ring) * 6.283 + li * 1.3 + (r() - 0.5) * 0.3;
+      const rad = i >= ring ? 0.1 : R * (0.86 + r() * 0.14);
       const open = new Vector3(Math.cos(a) * rad * 1.12, y + (r() - 0.5) * 0.2, Math.sin(a) * rad * 0.9);
-      ext = Math.max(ext, Math.abs(open.x) + Math.abs(p.w) * 0.42);
+      const edge = s * open.x + Math.abs(p.w) * (CLUSTER.has(name) || WIDE.has(name) ? 0.36 : 0.26);
+      if (edge > mark.x) mark.set(edge, open.y - (CLUSTER.has(name) ? p.h * 0.18 : 0), open.z);
       const sa = si < 0 ? r() * 6.28 : ((si + 0.2 + r() * 0.6) / solids.length) * Math.PI * 2 + 0.5;
       const sr = 0.25 + r() * 0.85;
       const rest = isCake ? new Vector3(open.x * 0.7, 1.5, open.z * 0.7) : isPhotoBowl
@@ -235,7 +244,7 @@ function buildBowlPieces(item: SceneItem, seed: number): { pieces: Piece[]; anch
         fadeAtRest: isPhotoBowl || isCake || !!item.recipe!.fill || SAUCE.has(name),
       });
     }
-    anchors.push(new Vector3((li % 2 ? -1 : 1) * Math.min(ext, 1.45) * 0.86, y, 0));
+    anchors.push(new Vector3(s * mark.x, mark.y, mark.z));
   });
   return { pieces, anchors };
 }
@@ -389,7 +398,8 @@ const SPRITE_FRAG = /* glsl */ `
     float lum = dot(t.rgb, vec3(.3,.55,.15));
     float spec = pow(max(dot(n, normalize(L + vec3(0.,0.,1.))), 0.), 26.) * (.1 + lum * .34);
     float rim = pow(1. - n.z, 2.) * max(n.y + .3, 0.) * .5;
-    t.rgb = t.rgb * (.66 + .5 * dif) + vec3(1.,.95,.84) * (spec + rim * .3);
+    // снимок уже освещён студийным светом, сцена лишь слегка оживляет его
+    t.rgb = t.rgb * mix(1., .66 + .5 * dif, .38) + vec3(1.,.95,.84) * (spec * .3 + rim * .1);
     if (a < 0.01) discard;
     gl_FragColor = vec4(t.rgb * vFx.y, a);
   }`;
@@ -461,12 +471,13 @@ export function createScene(
   geo.setAttribute('iFx', aFx);
   geo.setAttribute('iTilt', aTilt);
   let ready = false;
-  const atlasTex = loader.load(small ? '/assets/3d/ingredients-s.webp' : '/assets/3d/ingredients.webp', () => {
+  const atlasTex = loader.load('/assets/3d/studio-s.webp', () => {
     ready = true;
     dirty = true;
     introAt = performance.now();
     // второй атлас подгружаем заранее, как только первый экран готов
     window.setTimeout(askPremium, 1500);
+    if (!small) sharpen();
     opts.onReady?.();
   });
   atlasTex.flipY = false;
@@ -482,12 +493,25 @@ export function createScene(
   sprites.renderOrder = 5;
   scene.add(sprites);
 
+  // На большом экране сцена стартует с лёгкой версией, чёткая подменяет её, как только придёт
+  const sharpen = () => {
+    const t = loader.load('/assets/3d/studio.webp', () => {
+      spriteMat.uniforms.map.value = t;
+      atlasTex.dispose();
+      dirty = true;
+    });
+    t.flipY = false;
+    t.colorSpace = NoColorSpace;
+    t.minFilter = LinearMipmapLinearFilter;
+    t.anisotropy = 4;
+  };
+
   // Второй атлас (фрукты, сыры, рулеты, чаи) грузим, только когда до него долистали
   let premiumAsked = false;
   const askPremium = () => {
     if (premiumAsked) return;
     premiumAsked = true;
-    const t = loader.load(small ? '/assets/3d/premium-s.webp' : '/assets/3d/premium.webp', () => {
+    const t = loader.load(small ? '/assets/3d/sets-s.webp' : '/assets/3d/sets.webp', () => {
       spriteMat.uniforms.map2.value = t;
       spriteMat.uniforms.has2.value = 1;
       dirty = true;
@@ -521,24 +545,6 @@ export function createScene(
   dust.renderOrder = 0;
   scene.add(dust);
 
-  // --- подиум: тёмный камень с золотым ободком ---
-  const stone = new MeshPhysicalMaterial({ color: '#07291f', depthWrite: false, roughness: 0.5, clearcoat: 0.5, clearcoatRoughness: 0.3, envMapIntensity: 0.4 });
-  const gold = new MeshPhysicalMaterial({ color: '#e2b15a', roughness: 0.22, metalness: 1, envMapIntensity: 2.2 });
-  const china = new MeshPhysicalMaterial({ color: '#cfc8ba', roughness: 0.3, clearcoat: 0.8, envMapIntensity: 0.5 });
-  const podTop = new CylinderGeometry(1, 1, 0.2, 128);
-  const podRim = new TorusGeometry(1, 0.012, 10, 160);
-  const addPodium = (g: Group, rad = 2.05) => {
-    const m = new Mesh(podTop, stone);
-    m.scale.set(rad, 1, rad);
-    m.position.y = -0.14;
-    const t = new Mesh(podRim, gold);
-    t.rotation.x = Math.PI / 2;
-    t.scale.set(rad, rad, 2);
-    t.position.y = -0.05;
-    m.renderOrder = t.renderOrder = 0;
-    g.add(m, t);
-  };
-
   // --- целый круглый торт ---
   const CAKE_R = 1.46, CAKE_H = 1.62;
   const makeCake = (name: 'shuba' | 'nezhnost') => {
@@ -560,13 +566,7 @@ export function createScene(
     const lid = new Mesh(new RingGeometry(0, CAKE_R + 0.02, small ? 64 : 96, small ? 24 : 40), mat(top, 0.12));
     lid.rotation.x = -Math.PI / 2;
     lid.position.y = CAKE_H + 0.03;
-    const plate = new Mesh(new CylinderGeometry(1.78, 1.55, 0.07, 96), china);
-    plate.position.y = 0.0;
-    const ring = new Mesh(podRim, gold);
-    ring.rotation.x = Math.PI / 2;
-    ring.scale.set(1.78, 1.78, 1.4);
-    ring.position.y = 0.035;
-    g.add(plate, ring, body, lid);
+    g.add(body, lid);
     const r = rng(name === 'shuba' ? 5 : 9);
     const m4 = new Matrix4(), q4 = new Quaternion();
     if (name === 'shuba') {
@@ -717,17 +717,15 @@ export function createScene(
     if (item.kind === 'cubes' || Object.values(item.recipe ?? {}).flat(2).some((x) => typeof x === 'string' && x in PREMIUM) || item.kind === 'basket' || item.kind === 'bottles') askPremium();
     if (item.kind === 'cake') {
       Object.assign(b, buildBowlPieces(item, idx * 977 + 13));
-      addPodium(group, 2.15);
       const m = makeCake(item.recipe!.cake!);
       b.cake = m;
       group.add(m);
+      addShadow(group, 1.05, 0.02);
     } else if (item.kind === 'basket' || item.kind === 'bottles') {
       Object.assign(b, buildPairs(item, idx * 977 + 13, wide));
-      addPodium(group, 2.2);
       addShadow(group, 1, -0.02);
     } else if (item.kind === 'bowl') {
       Object.assign(b, item.recipe!.pairs ? buildPairs(item, idx * 977 + 13, wide) : buildBowlPieces(item, idx * 977 + 13));
-      addPodium(group);
       addShadow(group);
       if (item.heroBowl) {
         // Чаша с плаката: ось фото совпадает с осью камеры, поэтому плоскость всегда лицом
@@ -755,7 +753,6 @@ export function createScene(
         b.tiles.push(m);
         group.add(m);
       });
-      addPodium(group, 2.15);
       addShadow(group, 1.05, -0.02);
       const r = rng(41);
       b.garnish = (item.garnish ?? []).map((names) => Array.from({ length: names.length * 2 }, (_, i) => ({ ...makePiece(names[i % names.length], i, r), shade: 1 })));
@@ -1023,9 +1020,12 @@ export function createScene(
       const show = wait ? 0 : opts.reduced ? (selfFill ? 0 : 1) : (bi === 0 ? smooth(-0.4, 0, q) : smooth(0.02, 0.16, q)) * (1 - smooth(0.58, 0.7, q));
       const isBowl = b.item.kind !== 'photo';
       const mid = cx * W;
+      const below = [-99, -99]; // нижний край предыдущей подписи слева и справа
       b.labels.forEach((l, i) => {
         const an = b.anchors[i];
-        v.copy(an).add(b.group.position).project(cam);
+        if (selfFill || b.item.kind === 'photo') v.copy(an);
+        else v.set(an.x * cs + an.z * sn, an.y, -an.x * sn + an.z * cs);
+        v.add(b.group.position).project(cam);
         const px = (v.x * 0.5 + 0.5) * W, py = (-v.y * 0.5 + 0.5) * H;
         const o = String(show);
         l.root.style.opacity = o;
@@ -1037,14 +1037,19 @@ export function createScene(
           const tx = mid + s * reach;
           const inner = wide ? tx : px + s * 14;
           l.line.setAttribute('x1', String(px)); l.line.setAttribute('y1', String(py));
-          l.line.setAttribute('x2', String(inner)); l.line.setAttribute('y2', String(py));
+          l.line.setAttribute('x2', String(inner));
           l.dot.setAttribute('cx', String(px)); l.dot.setAttribute('cy', String(py));
           l.line.style.opacity = o; l.dot.style.opacity = o;
           const room = wide ? 0 : s > 0 ? W - inner - 14 : inner - 14;
           const over = wide ? 0 : Math.max(0, Math.min(l.w ?? 0, 96) - room);
           l.root.style.maxWidth = wide ? `${Math.max(70, Math.min(190, s > 0 ? W - tx - 20 : tx - 8 - panelRight))}px` : `${Math.max(96, room)}px`;
           l.root.style.textAlign = s > 0 ? 'left' : 'right';
-          l.root.style.transform = `translate(${inner + s * (8 - over)}px, ${py}px) translate(${s > 0 ? '0' : '-100%'}, -50%)`;
+          // на телефоне подписи в две строки не наезжают друг на друга
+          const half = wide ? 0 : Math.ceil(((l.w ?? 0) + 4) / Math.max(96, room)) * 8.5;
+          const ty = wide ? py : Math.max(py, below[i % 2] + half);
+          below[i % 2] = ty + half;
+          l.line.setAttribute('y2', String(ty));
+          l.root.style.transform = `translate(${inner + s * (8 - over)}px, ${ty}px) translate(${s > 0 ? '0' : '-100%'}, -50%)`;
         } else {
           l.line.style.opacity = '0'; l.dot.style.opacity = '0';
           l.root.style.maxWidth = wide ? '170px' : `${W * 0.235}px`;
