@@ -84,7 +84,7 @@ const BOTS: BotDefinition[] = [
   },
   {
     id: 'order',
-    shortLabel: { ru: 'Доставка', ky: 'Буюртма' },
+    shortLabel: { ru: 'Заказ', ky: 'Буюртма' },
     title: { ru: 'Заказ, упаковка и подача', ky: 'Буюртма жана таңгак' },
     subtitle: {
       ru: 'Контейнеры, соусы отдельно, график работы',

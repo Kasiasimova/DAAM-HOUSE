@@ -32,7 +32,10 @@ export const ORDER_DETAILS_TEXT = {
     time: 'Время',
     timePlaceholder: 'Выберите',
     method: 'Как получить заказ',
-    delivery: 'Доставка',
+    delivery: 'С курьером',
+    courierNote: 'Отправим заказ с курьером. Доставка оплачивается отдельно, в сумму заказа она не входит.',
+    courierPaid: 'Доставка курьером оплачивается отдельно, в эту сумму она не входит.',
+    msgCourier: 'с курьером, доставка оплачивается отдельно',
     pickup: 'Самовывоз',
     street: 'Улица и номер дома',
     streetPlaceholder: 'Например: ул. Киевская, 95',
@@ -58,7 +61,10 @@ export const ORDER_DETAILS_TEXT = {
     time: 'Убактысы',
     timePlaceholder: 'Тандаңыз',
     method: 'Буюртманы кантип аласыз',
-    delivery: 'Жеткирүү',
+    delivery: 'Курьер менен',
+    courierNote: 'Буюртманы курьер менен жөнөтөбүз. Жеткирүү өзүнчө төлөнөт, буюртманын суммасына кирбейт.',
+    courierPaid: 'Курьердин жеткирүүсү өзүнчө төлөнөт, бул суммага кирбейт.',
+    msgCourier: 'курьер менен, жеткирүү өзүнчө төлөнөт',
     pickup: 'Өзүм алып кетем',
     street: 'Көчө жана үйдүн номери',
     streetPlaceholder: 'Мисалы: Киев көч., 95',
@@ -115,7 +121,7 @@ export function formatOrderDetails(d: OrderDetails, lang: Language): string[] {
   const lines = [
     `${c.msgDate}: ${String(day).padStart(2, '0')}.${String(m).padStart(2, '0')}.${y} (${weekday})`,
     `${c.msgTime}: ${d.time}`,
-    `${c.msgMethod}: ${d.method === 'delivery' ? c.delivery : c.pickup}`,
+    `${c.msgMethod}: ${d.method === 'delivery' ? c.msgCourier : c.pickup}`,
   ];
   if (d.method === 'delivery') {
     const parts = [d.street.trim()];
@@ -190,6 +196,7 @@ export function OrderDetailsFields({ value, onChange, lang, inputClassName, labe
 
       {value.method === 'delivery' && (
         <div className="space-y-3">
+          <p className="rounded-lg bg-[#072E23] px-3 py-2.5 text-sm leading-relaxed font-semibold text-[#F8F1E2]">{c.courierNote}</p>
           <label className={labelClassName}>
             {c.street}
             <input

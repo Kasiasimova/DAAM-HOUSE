@@ -21,4 +21,5 @@ export interface LeadSubmission {
   createdAt: string;
   total?: number;
   hasUnpriced?: boolean;
+  courier?: boolean;
 }

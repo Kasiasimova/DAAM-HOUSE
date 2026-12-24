@@ -380,6 +380,7 @@ export default function App() {
       }),
       total: cart.reduce((sum, i) => sum + (i.unitPrice !== null ? i.unitPrice * i.quantity : 0), 0),
       hasUnpriced: cart.some((i) => i.unitPrice === null),
+      courier: orderDetails.method === 'delivery',
     };
     setSubmittedLead(submission);
     markOrderSent();
@@ -772,6 +773,9 @@ export default function App() {
                             </span>
                           </p>
                         ) : null}
+                        {submittedLead.courier && (
+                          <p className="mt-2 text-sm font-medium text-[#FAF7F2]">{ORDER_DETAILS_TEXT[lang].courierPaid}</p>
+                        )}
                         {submittedLead.hasUnpriced && (
                           <p className="mt-1 text-xs text-[#FAF7F2]/70">{t.done.unpricedNote}</p>
                         )}
