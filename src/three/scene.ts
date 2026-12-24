@@ -558,7 +558,7 @@ export function createScene(
   const CAKE_W = 3.15;
   /** во сколько раз купол торта выше контейнера для салата */
   const DOME = 1.75;
-  const makeCake = (name: 'shuba' | 'nezhnost') => {
+  const makeCake = (name: 'shuba' | 'nezhnost-v2') => {
     const g = new Group();
     g.visible = false;
     const map = tex(`/assets/3d/tort-${name}.webp`, false, () => {
