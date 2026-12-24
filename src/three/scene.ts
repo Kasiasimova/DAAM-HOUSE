@@ -378,7 +378,7 @@ const SPRITE_VERT = /* glsl */ `
   void main(){
     vec4 mv = modelViewMatrix * vec4(iPos, 1.0);
     float c = cos(iSize.z), s = sin(iSize.z);
-    float g = iFx.y < 0. ? 1.16 : 1.; // тени нужен запас по краям
+    float g = iFx.y < 0. ? 1.36 : 1.; // тени нужен запас по краям
     vec2 q = position.xy * iSize.xy * g;
     vec2 r2 = vec2(q.x*c - q.y*s, q.x*s + q.y*c);
     // поворот вокруг двух осей: кусочек кувыркается в объёме, а не лежит плоско на экране
@@ -398,7 +398,8 @@ const SPRITE_FRAG = /* glsl */ `
     if (vFx.y < 0.) { // тень: размытый силуэт самого кусочка
       vec2 u = clamp(vUv, vRect.xy, vRect.xy + vRect.zw);
       vec2 o = max(vRect.xy - vUv, vUv - vRect.xy - vRect.zw) / vRect.zw;
-      float s = tx(u, 4.2).a * (1. - smoothstep(0., .1, max(o.x, o.y)));
+      vec2 e = 1. - smoothstep(-.16, .17, o); // мягко гаснет к краям, чтобы не было видно прямоугольника
+      float s = tx(u, 4.2).a * e.x * e.y;
       gl_FragColor = vec4(.02, .03, .015, s * vFx.x * mix(1., has2, step(.5, vAtlas)));
       return;
     }

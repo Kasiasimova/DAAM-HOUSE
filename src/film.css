@@ -140,6 +140,7 @@ a.ghost { padding: 0 20px; box-shadow: inset 0 0 0 1.5px rgb(248 241 226 / .45);
   .hero .row svg { display: none; }
   .slide-hero .pin-hero { height: calc(100svh - 64px - var(--notice, 42px)); padding: 0 16px 20px; }
   .hero .row .buy { padding: 0 16px; }
+  .hero .row { gap: 8px; }
   .hero a.ghost { padding: 0 16px; }
   .panel .pre { line-height: 1.3; }
   .slide.slide-tea .panel > h3 { font-size: 18px; }
@@ -164,6 +165,7 @@ a.ghost { padding: 0 20px; box-shadow: inset 0 0 0 1.5px rgb(248 241 226 / .45);
   .slide .row .buy { padding: 0 16px; }
   .slide .row .ghost { flex: 0 1 auto; min-width: 0; padding-right: 4px; font-size: 14px; line-height: 1.2; }
   .slide-how .panel .note { display: block; }
+  .slide .hero .row a.ghost { flex: 0 0 min-content; justify-content: center; padding: 0 14px; line-height: 1.15; text-align: center; }
   .slide .row .shot { flex: none; width: 132px; height: 84px; border-radius: 13px; }
   .slide .row .shot span { padding: 14px 9px 5px; font-size: 12.5px; }
 }
