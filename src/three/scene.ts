@@ -1,5 +1,5 @@
 import {
-  AmbientLight, BufferAttribute, CanvasTexture, Color, DirectionalLight, DoubleSide, Group,
+  CircleGeometry,  AmbientLight, BufferAttribute, CanvasTexture, Color, DirectionalLight, DoubleSide, Group,
   InstancedBufferAttribute, InstancedBufferGeometry, LatheGeometry, LinearMipmapLinearFilter, Mesh,
   MeshBasicMaterial, MeshPhysicalMaterial, NoColorSpace, PerspectiveCamera, PlaneGeometry, PMREMGenerator,
   Scene, ShaderMaterial, SRGBColorSpace, Texture, TextureLoader, TorusGeometry, Vector2, Vector3,
@@ -632,37 +632,46 @@ export function createScene(
     return g;
   };
 
-  // Крышка: кольцевые ступени и низкий борт
+  // Крышка по фото KASI: борт с защёлками, а верх с рельефом и наклейкой, приклеенной в углублении
+  const TOP_R = 1.66;
   const lidGeo = new LatheGeometry(([
-    [0, 0.0], [0.86, 0.0], [0.9, 0.035], [0.98, 0.035], [1.02, 0.0], [1.3, 0.0], [1.34, 0.035], [1.42, 0.035], [1.46, 0.0],
-    [1.66, 0.0], [1.72, 0.09], [1.88, 0.1], [1.94, 0.07], [1.95, -0.06], [1.99, -0.08],
-  ] as const).map(([x, y]) => new Vector2(x, y)), small ? 96 : 160, Math.PI);
-  const lidMat = new MeshPhysicalMaterial({ color: '#005236', roughness: 0.5, specularIntensity: 0.2, clearcoat: 0.2, clearcoatRoughness: 0.2, envMapIntensity: 0.7, side: DoubleSide });
-  // Наклейка Daam House на крышке, как на настоящих заказах
-  const labelTex = loader.load('/assets/3d/nakleyka.webp', () => { dirty = true; });
-  labelTex.colorSpace = SRGBColorSpace;
-  labelTex.anisotropy = 8;
-  const labelGeo = new PlaneGeometry(1.7, 1.7);
-  const labelMat = new MeshBasicMaterial({ map: labelTex, side: DoubleSide, toneMapped: false });
-  // На куполе торта наклейка рисуется после торта, иначе он её закрывает
-  const domeLabelMat = labelMat.clone();
-  domeLabelMat.transparent = true;
-  domeLabelMat.depthTest = false;
-  const makeLabel = (y: number, order: number) => {
-    const m = new Mesh(labelGeo, order > 1 ? domeLabelMat : labelMat);
-    m.rotation.x = -Math.PI / 2;
-    m.position.y = y;
-    m.renderOrder = order;
-    return m;
+    [TOP_R, 0.0], [1.72, 0.07], [1.8, 0.085], [1.9, 0.085], [1.94, 0.06], [1.95, -0.06], [1.99, -0.08],
+  ] as const).map(([x, y]) => new Vector2(x, y)), small ? 144 : 288, Math.PI);
+  const lp = lidGeo.attributes.position;
+  for (let i = 0; i < lp.count; i++) {
+    const x = lp.getX(i), z = lp.getZ(i), r = Math.hypot(x, z);
+    if (r < 1.85 || r > 1.945) continue;
+    const seg = ((Math.atan2(z, x) / (Math.PI * 2)) * 20 + 20) % 1;
+    lp.setY(i, lp.getY(i) - 0.05 * Math.min(1, Math.max(0, (0.27 - Math.abs(seg - 0.5)) * 12)));
+  }
+  lidGeo.computeVertexNormals();
+  const lidLook = { roughness: 0.42, specularIntensity: 0.3, clearcoat: 0.24, clearcoatRoughness: 0.25, envMapIntensity: 0.7, side: DoubleSide } as const;
+  const lidMat = new MeshPhysicalMaterial({ color: '#032a20', ...lidLook });
+  const flatTex = (src: string, raw = false) => {
+    const t = loader.load(src, () => { dirty = true; });
+    t.colorSpace = raw ? NoColorSpace : SRGBColorSpace;
+    t.anisotropy = 8;
+    return t;
   };
+  const topGeo = new CircleGeometry(TOP_R, small ? 96 : 160);
+  const topMat = new MeshPhysicalMaterial({ map: flatTex('/assets/3d/kryshka.webp'), normalMap: flatTex('/assets/3d/kryshka-n.webp', true), ...lidLook });
   const makeLid = (label = false) => {
     const m = new Mesh(lidGeo, lidMat);
     m.renderOrder = 1;
-    if (label) {
-      const s = makeLabel(0.05, 1);
-      s.position.z = -0.3;
-      m.add(s);
-    }
+    const top = new Mesh(topGeo, label ? topMat : lidMat);
+    top.rotation.x = -Math.PI / 2;
+    top.renderOrder = 1;
+    m.add(top);
+    return m;
+  };
+  // На куполе торта наклейка рисуется после торта, иначе он её закрывает
+  const labelGeo = new PlaneGeometry(1.7, 1.7);
+  const labelMat = new MeshPhysicalMaterial({ map: flatTex('/assets/3d/nakleyka.webp'), ...lidLook, transparent: true, depthTest: false });
+  const makeLabel = () => {
+    const m = new Mesh(labelGeo, labelMat);
+    m.rotation.set(-Math.PI / 2, 0, 0.05);
+    m.position.y = -0.012;
+    m.renderOrder = 6;
     return m;
   };
 
@@ -751,7 +760,7 @@ export function createScene(
       b.dome = makeTub();
       b.dome.scale.set(1, -DOME, 1);
       b.dome.rotation.x = 0.1;
-      b.dome.add(makeLabel(-0.012, 9));
+      b.dome.add(makeLabel());
       group.add(b.lid, b.dome);
       addShadow(group, 1.05, -0.02);
     } else if (item.kind === 'basket') {
