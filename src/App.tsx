@@ -158,7 +158,9 @@ export default function App() {
   const [submittedLead, setSubmittedLead] = useState<LeadSubmission | null>(() => {
     try {
       const raw = localStorage.getItem('daam-last-order');
-      return raw ? (JSON.parse(raw) as LeadSubmission) : null;
+      const lead = raw ? (JSON.parse(raw) as LeadSubmission) : null;
+      // экран оплаты прошлого заказа держим сутки
+      return lead?.savedAt && Date.now() - lead.savedAt < 24 * 60 * 60 * 1000 ? lead : null;
     } catch {
       return null;
     }
@@ -171,23 +173,6 @@ export default function App() {
       /* ignore */
     }
   }, [submittedLead]);
-  // QR-код оплаты показываем только после того, как заказ ушёл в WhatsApp.
-  const [orderSent, setOrderSent] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem('daam-order-sent') === '1';
-    } catch {
-      return false;
-    }
-  });
-  const markOrderSent = () => {
-    setOrderSent(true);
-    try {
-      localStorage.setItem('daam-order-sent', '1');
-    } catch {
-      /* ignore */
-    }
-  };
-
   const nameInputRef = useRef<HTMLInputElement | null>(null);
   const orderSectionRef = useRef<HTMLElement | null>(null);
 
@@ -269,8 +254,6 @@ export default function App() {
   };
 
   const addDishToCart = (dish: DishItem, format: FormatOption, quantity = 1) => {
-    // Новый заказ после уже оформленного: снова показываем форму с датой, временем и адресом.
-    if (submittedLead) setSubmittedLead(null);
     const key = getItemKey(dish.id, format.label);
     track('AddToCart', {
       content_type: 'product',
@@ -327,7 +310,6 @@ export default function App() {
   const scrollToOrderAndFocus = (prefillMessage?: string) => {
     if (prefillMessage !== undefined) {
       setClientMessage(prefillMessage);
-      setSubmittedLead(null);
       setFormError(null);
     }
     const section = document.getElementById('order');
@@ -381,9 +363,9 @@ export default function App() {
       total: cart.reduce((sum, i) => sum + (i.unitPrice !== null ? i.unitPrice * i.quantity : 0), 0),
       hasUnpriced: cart.some((i) => i.unitPrice === null),
       courier: orderDetails.method === 'delivery',
+      savedAt: Date.now(),
     };
     setSubmittedLead(submission);
-    markOrderSent();
     track('Lead', {
       content_ids: cart.map((i) => i.id),
       num_items: cart.reduce((sum, i) => sum + i.quantity, 0),
@@ -426,6 +408,9 @@ export default function App() {
         lang,
       }),
     }).catch(() => undefined);
+
+    setCart([]);
+    setClientMessage('');
 
     // Показываем шаги «оплата по QR → заказ и чек в WhatsApp» сразу на месте формы.
     setTimeout(() => {
@@ -526,7 +511,7 @@ export default function App() {
 
             <button
               type="button"
-              onClick={() => setCartOpen(true)}
+              onClick={() => (cartCount > 0 ? setCartOpen(true) : scrollToOrderAndFocus())}
               className="flex min-h-[44px] shrink-0 items-center gap-2 rounded-lg bg-[#F8F1E2] px-3.5 text-sm font-semibold whitespace-nowrap text-[#05291F] transition-colors hover:bg-white sm:px-4"
             >
               <ShoppingBag className="h-4 w-4" />
@@ -616,7 +601,105 @@ export default function App() {
             <div className="mx-auto mt-8 max-w-3xl">
                 <div className="rounded-2xl border border-[#F8F1E2]/12 bg-[#0C3E2F] p-6 sm:p-8 lg:p-10">
                   {/* Встроенный расчёт заказа (как #orderCart у Munduz) */}
-                  {!submittedLead && (
+                  {submittedLead && (
+                    <div id="order-done" className="scroll-mt-24 space-y-4">
+                      <div className="rounded-xl bg-[#0E4B39] p-5 text-[#F8F1E2]">
+                        <div className="flex items-center gap-2.5">
+                          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#C9A45C] text-[#05291F]">
+                            <Check className="h-5 w-5" />
+                          </span>
+                          <p className="font-semibold">{t.done.title(submittedLead.id)}</p>
+                        </div>
+                        {submittedLead.total ? (
+                          <p className="mt-3 text-sm text-[#FAF7F2]/80">
+                            {t.done.amountLabel}{' '}
+                            <span className="text-2xl font-semibold tabular-nums text-[#FAF7F2]">
+                              {formatSom(submittedLead.total)}
+                            </span>
+                          </p>
+                        ) : null}
+                        {submittedLead.courier && (
+                          <p className="mt-2 text-sm font-medium text-[#FAF7F2]">{ORDER_DETAILS_TEXT[lang].courierPaid}</p>
+                        )}
+                        {submittedLead.hasUnpriced && (
+                          <p className="mt-1 text-xs text-[#FAF7F2]/70">{t.done.unpricedNote}</p>
+                        )}
+                      </div>
+
+                      <div className="rounded-xl border border-[#F8F1E2]/15 bg-[#0C3E2F] p-5">
+                        <p className="text-sm font-semibold text-[#F8F1E2]">{t.done.payTitle}</p>
+                        <div className="mt-3 flex flex-col items-center gap-4 sm:flex-row sm:items-start">
+                          <img
+                            src="/assets/daam/qr-demir-bank.png"
+                            alt={t.payment.qrAlt}
+                            className="h-56 w-56 shrink-0 rounded-xl border border-[#123C2D]/10 bg-white object-contain p-2"
+                          />
+                          <div className="order-first w-full space-y-3 sm:order-none">
+                            <p className="text-base font-semibold text-[#F8F1E2]">{t.done.bankAppCallout}</p>
+                            <p className="text-sm leading-relaxed text-[#BCCBC0]">
+                              {submittedLead.total
+                                ? t.done.step2Text(formatSom(submittedLead.total))
+                                : t.done.step2TextNoSum}
+                            </p>
+                            <div className="grid grid-cols-2 gap-2">
+                              {BANK_APP_LINKS.map((bank) => (
+                                <a
+                                  key={bank.name}
+                                  href={bank.href}
+                                  className="flex min-h-[50px] items-center justify-center rounded-lg bg-[#F8F1E2] px-3 text-base font-semibold text-[#05291F] transition-colors hover:bg-white"
+                                >
+                                  {bank.name}
+                                </a>
+                              ))}
+                              <a
+                                href="/assets/daam/qr-demir-bank.png"
+                                download="DAAM-HOUSE-QR-oplata.png"
+                                className="flex min-h-[50px] items-center justify-center rounded-lg border-2 border-[#F8F1E2] bg-[#0C3E2F] px-3 text-base font-semibold text-[#F8F1E2] transition-colors hover:bg-white/10"
+                              >
+                                {t.done.otherBankBtn}
+                              </a>
+                            </div>
+                            <p className="text-xs leading-relaxed text-[#BCCBC0]">{t.done.bankAppHint}</p>
+                            <p className="rounded-lg bg-[#0A3628] px-3 py-2 text-sm font-semibold text-[#F8F1E2]">
+                              {t.done.payCommentHint(submittedLead.id)}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="rounded-xl border border-[#F8F1E2]/15 bg-[#072E23] p-5">
+                        <p className="text-sm font-semibold text-[#F8F1E2]">{t.done.sendTitle}</p>
+                        <p className="mt-1 text-sm text-[#BCCBC0]">{t.done.sendText}</p>
+                        <a
+                          href={buildLeadWhatsAppUrl(submittedLead, 'paid')}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-3 flex min-h-[50px] items-center justify-center gap-2 rounded-lg bg-[#1F8A4C] px-5 text-base font-semibold text-white transition-colors hover:bg-[#18703D]"
+                        >
+                          <MessageCircle className="h-5 w-5" />
+                          <span>{t.done.sendBtn}</span>
+                        </a>
+                        <a
+                          href={buildLeadWhatsAppUrl(submittedLead, 'unpaid')}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-2 flex min-h-[46px] items-center justify-center rounded-lg border border-[#F8F1E2]/30 bg-[#0C3E2F] px-5 text-sm font-semibold text-[#F8F1E2] transition-colors hover:bg-white/10"
+                        >
+                          {t.done.sendUnpaidBtn}
+                        </a>
+                      </div>
+
+                      <div className="rounded-xl border border-[#F8F1E2]/10 bg-[#0C3E2F] p-4 text-sm">
+                        <p className="font-semibold text-[#F8F1E2]">{t.done.detailsTitle}</p>
+                        <p className="mt-3 whitespace-pre-line text-[#F8F1E2]">{submittedLead.message}</p>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Форма видна всегда, даже если прошлый заказ уже оформлен */}
+                  {submittedLead && (
+                    <h3 className="font-display mt-10 mb-4 text-2xl font-semibold text-[#F8F1E2]">{t.form.newLeadBtn}</h3>
+                  )}
                     <div
                       id="orderCart"
                       className="rounded-xl border border-[#F8F1E2]/14 bg-[#072E23] p-4 sm:p-5"
@@ -754,113 +837,7 @@ export default function App() {
                         </div>
                       )}
                     </div>
-                  )}
 
-                  {submittedLead ? (
-                    <div id="order-done" className="scroll-mt-24 space-y-4">
-                      <div className="rounded-xl bg-[#0E4B39] p-5 text-[#F8F1E2]">
-                        <div className="flex items-center gap-2.5">
-                          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#C9A45C] text-[#05291F]">
-                            <Check className="h-5 w-5" />
-                          </span>
-                          <p className="font-semibold">{t.done.title(submittedLead.id)}</p>
-                        </div>
-                        {submittedLead.total ? (
-                          <p className="mt-3 text-sm text-[#FAF7F2]/80">
-                            {t.done.amountLabel}{' '}
-                            <span className="text-2xl font-semibold tabular-nums text-[#FAF7F2]">
-                              {formatSom(submittedLead.total)}
-                            </span>
-                          </p>
-                        ) : null}
-                        {submittedLead.courier && (
-                          <p className="mt-2 text-sm font-medium text-[#FAF7F2]">{ORDER_DETAILS_TEXT[lang].courierPaid}</p>
-                        )}
-                        {submittedLead.hasUnpriced && (
-                          <p className="mt-1 text-xs text-[#FAF7F2]/70">{t.done.unpricedNote}</p>
-                        )}
-                      </div>
-
-                      <div className="rounded-xl border border-[#F8F1E2]/15 bg-[#0C3E2F] p-5">
-                        <p className="text-sm font-semibold text-[#F8F1E2]">{t.done.payTitle}</p>
-                        <div className="mt-3 flex flex-col items-center gap-4 sm:flex-row sm:items-start">
-                          <img
-                            src="/assets/daam/qr-demir-bank.png"
-                            alt={t.payment.qrAlt}
-                            className="h-56 w-56 shrink-0 rounded-xl border border-[#123C2D]/10 bg-white object-contain p-2"
-                          />
-                          <div className="order-first w-full space-y-3 sm:order-none">
-                            <p className="text-base font-semibold text-[#F8F1E2]">{t.done.bankAppCallout}</p>
-                            <p className="text-sm leading-relaxed text-[#BCCBC0]">
-                              {submittedLead.total
-                                ? t.done.step2Text(formatSom(submittedLead.total))
-                                : t.done.step2TextNoSum}
-                            </p>
-                            <div className="grid grid-cols-2 gap-2">
-                              {BANK_APP_LINKS.map((bank) => (
-                                <a
-                                  key={bank.name}
-                                  href={bank.href}
-                                  className="flex min-h-[50px] items-center justify-center rounded-lg bg-[#F8F1E2] px-3 text-base font-semibold text-[#05291F] transition-colors hover:bg-white"
-                                >
-                                  {bank.name}
-                                </a>
-                              ))}
-                              <a
-                                href="/assets/daam/qr-demir-bank.png"
-                                download="DAAM-HOUSE-QR-oplata.png"
-                                className="flex min-h-[50px] items-center justify-center rounded-lg border-2 border-[#F8F1E2] bg-[#0C3E2F] px-3 text-base font-semibold text-[#F8F1E2] transition-colors hover:bg-white/10"
-                              >
-                                {t.done.otherBankBtn}
-                              </a>
-                            </div>
-                            <p className="text-xs leading-relaxed text-[#BCCBC0]">{t.done.bankAppHint}</p>
-                            <p className="rounded-lg bg-[#0A3628] px-3 py-2 text-sm font-semibold text-[#F8F1E2]">
-                              {t.done.payCommentHint(submittedLead.id)}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="rounded-xl border border-[#F8F1E2]/15 bg-[#072E23] p-5">
-                        <p className="text-sm font-semibold text-[#F8F1E2]">{t.done.sendTitle}</p>
-                        <p className="mt-1 text-sm text-[#BCCBC0]">{t.done.sendText}</p>
-                        <a
-                          href={buildLeadWhatsAppUrl(submittedLead, 'paid')}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="mt-3 flex min-h-[50px] items-center justify-center gap-2 rounded-lg bg-[#1F8A4C] px-5 text-base font-semibold text-white transition-colors hover:bg-[#18703D]"
-                        >
-                          <MessageCircle className="h-5 w-5" />
-                          <span>{t.done.sendBtn}</span>
-                        </a>
-                        <a
-                          href={buildLeadWhatsAppUrl(submittedLead, 'unpaid')}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="mt-2 flex min-h-[46px] items-center justify-center rounded-lg border border-[#F8F1E2]/30 bg-[#0C3E2F] px-5 text-sm font-semibold text-[#F8F1E2] transition-colors hover:bg-white/10"
-                        >
-                          {t.done.sendUnpaidBtn}
-                        </a>
-                      </div>
-
-                      <details className="rounded-xl border border-[#F8F1E2]/10 bg-[#0C3E2F] p-4 text-sm">
-                        <summary className="cursor-pointer font-semibold text-[#F8F1E2]">{t.done.detailsTitle}</summary>
-                        <p className="mt-3 whitespace-pre-line text-[#F8F1E2]">{submittedLead.message}</p>
-                      </details>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSubmittedLead(null);
-                          setClientMessage('');
-                        }}
-                        className="min-h-[46px] w-full rounded-lg border border-[#F8F1E2]/25 bg-[#0C3E2F] px-5 text-sm font-semibold text-[#F8F1E2] transition-colors hover:bg-white/10"
-                      >
-                        {t.form.newLeadBtn}
-                      </button>
-                    </div>
-                  ) : (
                     <form onSubmit={handleLeadSubmit} noValidate className="mt-6 space-y-5">
                       <div>
                         <label
@@ -958,7 +935,6 @@ export default function App() {
                         {t.form.helperNote}
                       </p>
                     </form>
-                  )}
                 </div>
             </div>
 

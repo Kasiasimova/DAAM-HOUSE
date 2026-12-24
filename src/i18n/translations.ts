@@ -395,7 +395,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       submittedTitle: (id) => `Заказ ${id} открыт в WhatsApp — нажмите там «Отправить»`,
       submittedTime: (time) => `Время отправки: ${time}`,
       sendToWhatsappBtn: 'WhatsApp не открылся? Нажмите здесь',
-      newLeadBtn: 'Создать новую заявку',
+      newLeadBtn: 'Новый заказ',
     },
     orderSummary: {
       title: 'Ваш заказ и стоимость',
@@ -509,7 +509,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       saveQrBtn: 'Сохранить QR-код в галерею',
       saveQrHint: 'Если кнопка банка не открылась: сохраните QR-код, откройте приложение своего банка → «Оплата по QR» → выберите картинку из галереи.',
       payCommentHint: (code) => `В комментарии к платежу укажите номер заказа: ${code}. Так мы сразу найдём вашу оплату.`,
-      detailsTitle: 'Посмотреть мой заказ',
+      detailsTitle: 'Ваш заказ',
     },
     footer: {
       tagline: 'Весь стол под ключ · Бишкек',
@@ -687,7 +687,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       submittedTitle: (id) => `${id} буюртмасы WhatsApp’та ачылды — ал жерден «Жөнөтүү» басыңыз`,
       submittedTime: (time) => `Убактысы: ${time}`,
       sendToWhatsappBtn: 'WhatsApp ачылбадыбы? Бул жерди басыңыз',
-      newLeadBtn: 'Жаңы өтүнмө түзүү',
+      newLeadBtn: 'Жаңы буюртма',
     },
     orderSummary: {
       title: 'Сиздин буюртмаңыз жана баасы',
@@ -796,7 +796,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       saveQrBtn: 'QR-кодду галереяга сактоо',
       saveQrHint: 'Банк баскычы ачылбаса: QR-кодду сактап, банкыңыздын тиркемесин ачыңыз → «QR менен төлөө» → галереядан сүрөттү тандаңыз.',
       payCommentHint: (code) => `Төлөмдүн комментарийине буюртманын номерин жазыңыз: ${code}. Ошондо төлөмүңүздү дароо табабыз.`,
-      detailsTitle: 'Менин буюртмамды көрүү',
+      detailsTitle: 'Сиздин буюртмаңыз',
     },
     footer: {
       tagline: 'Бүт дасторкон даяр · Бишкек',

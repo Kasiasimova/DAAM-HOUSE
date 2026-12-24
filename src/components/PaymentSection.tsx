@@ -33,10 +33,10 @@ const TEXT = {
 export function PaymentSection({ lang, banks, total, hasOrder }: PaymentSectionProps) {
   const t = TEXT[lang];
   const steps = TRANSLATIONS[lang].payment.steps;
-  const [href, label] = hasOrder
-    ? ['#order-done', t.paid]
-    : total > 0
-      ? ['#order', t.cart(formatSom(total))]
+  const [href, label] = total > 0
+    ? ['#order', t.cart(formatSom(total))]
+    : hasOrder
+      ? ['#order-done', t.paid]
       : ['#menu', t.empty];
   return (
     <section id="payment" className="pay">

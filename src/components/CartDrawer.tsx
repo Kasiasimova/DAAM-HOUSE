@@ -299,40 +299,39 @@ export function CartDrawer({
                   )}
                 </div>
               </section>
+
+              {/* Сумма и кнопка в конце, а не поверх формы: так клиент видит дату, время, адрес и комментарий */}
+              <div className="space-y-3 pt-2">
+                <div className="flex items-baseline justify-between gap-4">
+                  <span className="text-sm text-[#BCCBC0]">{t.preliminaryLabel}</span>
+                  <span className="text-lg font-semibold tabular-nums text-[#F8F1E2]">
+                    {pricedSubtotal > 0
+                      ? formatSom(pricedSubtotal)
+                      : t.calculationByComposition}
+                  </span>
+                </div>
+                {hasUnpricedItems && (
+                  <p className="text-xs leading-relaxed text-[#BCCBC0]">
+                    {pricedSubtotal > 0 ? t.unpricedWithTotalNote : t.unpricedOnlyNote}
+                  </p>
+                )}
+
+                <p className="text-[11px] leading-relaxed text-[#BCCBC0]">
+                  {c.afterSend}
+                </p>
+
+                <button
+                  type="button"
+                  onClick={handleSend}
+                  className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-[#F8F1E2] px-5 text-sm font-semibold text-[#05291F] transition-colors hover:bg-white"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  <span>{t.sendWhatsappBtn}</span>
+                </button>
+              </div>
             </div>
           )}
         </div>
-
-        {items.length > 0 && (
-          <div className="space-y-3 border-t border-[#F8F1E2]/10 bg-[#0C3E2F] px-6 py-5">
-            <div className="flex items-baseline justify-between gap-4">
-              <span className="text-sm text-[#BCCBC0]">{t.preliminaryLabel}</span>
-              <span className="text-lg font-semibold tabular-nums text-[#F8F1E2]">
-                {pricedSubtotal > 0
-                  ? formatSom(pricedSubtotal)
-                  : t.calculationByComposition}
-              </span>
-            </div>
-            {hasUnpricedItems && (
-              <p className="text-xs leading-relaxed text-[#BCCBC0]">
-                {pricedSubtotal > 0 ? t.unpricedWithTotalNote : t.unpricedOnlyNote}
-              </p>
-            )}
-
-            <p className="text-[11px] leading-relaxed text-[#BCCBC0]">
-              {c.afterSend}
-            </p>
-
-            <button
-              type="button"
-              onClick={handleSend}
-              className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-[#F8F1E2] px-5 text-sm font-semibold text-[#05291F] transition-colors hover:bg-white"
-            >
-              <MessageCircle className="h-4 w-4" />
-              <span>{t.sendWhatsappBtn}</span>
-            </button>
-          </div>
-        )}
       </div>
     </div>
   );
