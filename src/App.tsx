@@ -42,7 +42,7 @@ const BANK_APP_LINKS = [
 import { ChatBotsWidget } from './components/ChatBotsWidget';
 import { DishDetailModal } from './components/DishDetailModal';
 import { MenuFilm } from './components/MenuFilm';
-import { PhotoVideo } from './components/PhotoVideo';
+import { KitchenVideo } from './components/KitchenVideo';
 import { ProcessVideoPlayer } from './components/ProcessVideoPlayer';
 import {
   BAKERY_ITEMS,
@@ -230,7 +230,7 @@ export default function App() {
   const navLinks = useMemo(
     () => [
       { href: '#menu', label: t.nav.menu },
-      { href: '#photos', label: lang === 'ky' ? 'Сүрөт жана видео' : 'Фото и видео' },
+      { href: '#photos', label: 'Видео' },
       { href: '#how-it-works', label: t.nav.howItWorks },
       { href: '#payment', label: lang === 'ky' ? 'Төлөм' : 'Оплата' },
       { href: '#contacts', label: t.nav.contacts },
@@ -585,7 +585,7 @@ export default function App() {
           onOpenDish={setSelectedDish}
         />
 
-        <PhotoVideo lang={lang} dishes={menuGroups.flatMap((g) => g.items)} onOpenDish={setSelectedDish} />
+        <KitchenVideo lang={lang} />
 
         <section className="relative z-10 bg-[#03251D] pb-16 sm:pb-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">

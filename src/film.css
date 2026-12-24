@@ -202,29 +202,24 @@ a.ghost { padding: 0 20px; box-shadow: inset 0 0 0 1.5px rgb(248 241 226 / .45);
   .tabs button { padding: 0 13px; }
 }
 
-/* Фото и видео блюд */
+/* Видео кухни и фото подачи */
 .photos { position: relative; z-index: 10; scroll-margin-top: 64px; padding: 72px 0 64px; background: #03251d; color: #f8f1e2; }
 .photos-in { max-width: 1240px; margin: auto; padding: 0 24px; }
 .photos h2 { font: 700 clamp(30px, 3.4vw, 46px)/1.1 var(--font-display); letter-spacing: -.02em; text-wrap: balance; }
-.photos p { margin-top: 12px; font-size: 17px; line-height: 1.5; color: #c3d1c6; }
-.photos-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px 16px; margin-top: 32px; }
-.photos-video { grid-row: span 3; display: flex; flex-direction: column; margin: 0; }
-.photos-video video { flex: 1; min-height: 0; width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 18px; background: #0a3628; }
+.photos-grid { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 16px; margin-top: 32px; }
+.photos-video { display: flex; flex-direction: column; margin: 0; }
+.photos-video video { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 18px; background: #0a3628; }
 .photos-video figcaption { margin-top: 10px; font-size: 15px; font-weight: 600; line-height: 1.35; }
-.photos-grid button { display: flex; flex-direction: column; text-align: left; cursor: pointer; }
-.photos-grid button img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 16px; transition: filter .2s; }
-.photos-grid button:hover img { filter: brightness(1.12); }
-.photos-grid button span { margin-top: 10px; font-size: 16px; font-weight: 600; line-height: 1.3; }
-.photos-grid button strong { margin-top: 2px; font-size: 15px; font-weight: 500; color: #e3b964; }
-.photos-serving { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 32px; }
-.photos-serving img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 18px; }
+.photos-serving { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 16px; height: 0; min-height: 100%; }
+.photos-serving img { width: 100%; height: 100%; min-height: 0; object-fit: cover; border-radius: 18px; }
+.photos-serving img:first-child { grid-column: 1 / -1; }
 @media (max-width: 899px) {
   .photos { padding: 48px 0 40px; }
   .photos-in { padding: 0 16px; }
   .photos-grid { grid-template-columns: 1fr 1fr; gap: 18px 12px; margin-top: 22px; }
-  .photos-video { grid-row: auto; }
-  .photos-serving { gap: 8px; margin-top: 24px; }
-  .photos-serving img { border-radius: 12px; }
+  .photos-serving { grid-column: 1 / -1; grid-template: auto / repeat(3, 1fr); gap: 8px; height: auto; min-height: 0; }
+  .photos-serving img { height: auto; aspect-ratio: 1; border-radius: 12px; }
+  .photos-serving img:first-child { grid-column: auto; }
 }
 
 /* Оплата: видна всегда, до оформления заказа */
