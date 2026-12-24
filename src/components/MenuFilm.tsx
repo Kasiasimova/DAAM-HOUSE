@@ -295,7 +295,7 @@ export function MenuFilm(props: MenuFilmProps) {
                 <button type="button" className="buy" onClick={() => jump(dish.id)}>
                   <span>{t.hero.primaryCta}</span><ArrowRight aria-hidden="true" />
                 </button>
-                <a className="ghost" href="#contacts">{t.hero.secondaryCta}</a>
+                <a className="ghost" href="#order">{t.hero.secondaryCta}</a>
               </div>
             </div>
           </div>

@@ -36,7 +36,7 @@ export function PaymentSection({ lang, banks, total, hasOrder }: PaymentSectionP
   const [href, label] = hasOrder
     ? ['#order-done', t.paid]
     : total > 0
-      ? ['#order-form', t.cart(formatSom(total))]
+      ? ['#order', t.cart(formatSom(total))]
       : ['#menu', t.empty];
   return (
     <section id="payment" className="pay">

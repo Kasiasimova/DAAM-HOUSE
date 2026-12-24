@@ -7,6 +7,7 @@ export interface Translations {
     menu: string;
     sets: string;
     howItWorks: string;
+    checkout: string;
     contacts: string;
     order: string;
     openMenu: string;
@@ -236,6 +237,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       howItWorks: 'Как заказать',
       contacts: 'Контакты',
       order: 'Заказ',
+      checkout: 'Оформить заказ',
       openMenu: 'Открыть меню',
       closeMenu: 'Закрыть меню',
     },
@@ -245,7 +247,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       subtitle:
         'Готовим салаты по 1 кг, закуски и торты-салаты, боорсок, сырные и фруктовые сеты и фруктовые чаи под ваш заказ в Бишкеке. Мы только начали добавлять блюда на сайт и постепенно будем пополнять меню, чтобы вы могли заказать у нас весь стол.',
       primaryCta: 'Выбрать блюда',
-      secondaryCta: 'Оставить заявку',
+      secondaryCta: 'Оформить заказ',
       facts: 'Салаты 1 кг и 0,5 кг · Закуски и торты-салаты · Сеты, боорсок и фруктовые чаи',
       preorder: 'Все заказы принимаются заранее — за 24–48 часов',
       imageAlt: 'Свежие салаты DAAM HOUSE в фирменной упаковке с доставкой по Бишкеку',
@@ -360,7 +362,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       eyebrow: 'Контакты',
       title: 'Свяжитесь с DAAM HOUSE',
       subtitle:
-        'Оставьте заявку в форме или напишите в WhatsApp Business — поможем подобрать блюда и рассчитать стол под ваше число гостей.',
+        'Напишите в WhatsApp Business — поможем подобрать блюда и рассчитать стол под ваше число гостей.',
       cityLabel: 'Город',
       cityValue: 'Бишкек',
       phoneLabel: 'Телефон и WhatsApp',
@@ -374,7 +376,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       whatsappQrAlt: 'QR-код WhatsApp Business DAAM HOUSE',
     },
     form: {
-      title: 'Оставить заявку',
+      title: 'Оформление заказа',
       subtitle:
         'Проверьте блюда и сумму, укажите дату, время и адрес — заявка уйдёт к нам в WhatsApp.',
       nameLabel: 'Имя',
@@ -502,7 +504,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       step2TextNoSum: 'Сумму подтвердим в WhatsApp, после этого отсканируйте QR-код в приложении банка и оплатите.',
       bankAppBtn: 'Оплатить в приложении банка',
       bankAppCallout: '👇 Чтобы оплатить, нажмите на свой банк',
-      bankAppHint: 'Другой банк (Optima24, KICB, DemirBank, Элкарт и др.): нажмите «Другой банк» — QR-код сохранится в галерею. Откройте приложение своего банка → «Оплата по QR» → выберите картинку из галереи. Получатель — DAAM HOUSE.',
+      bankAppHint: 'Другой банк (Optima24, KICB, DemirBank и др.): нажмите «Другой банк» — QR-код сохранится в галерею. Откройте приложение своего банка → «Оплата по QR» → выберите картинку из галереи. Получатель — DAAM HOUSE.',
       otherBankBtn: 'Другой банк',
       saveQrBtn: 'Сохранить QR-код в галерею',
       saveQrHint: 'Если кнопка банка не открылась: сохраните QR-код, откройте приложение своего банка → «Оплата по QR» → выберите картинку из галереи.',
@@ -527,6 +529,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       howItWorks: 'Кантип буюртма берем',
       contacts: 'Байланыш',
       order: 'Буюртма',
+      checkout: 'Буюртма берүү',
       openMenu: 'Менюну ачуу',
       closeMenu: 'Менюну жабуу',
     },
@@ -536,7 +539,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       subtitle:
         'Бишкек боюнча 1 кг салаттарды, закускаларды жана торт-салаттарды, боорсокту, сыр жана жемиш сеттерин, жемиш чайларын буюртма менен даярдайбыз. Сайтка тамактарды жаңы гана кошо баштадык, бүт дасторконду буюртма кыла алышыңыз үчүн менюну акырындык менен толуктайбыз.',
       primaryCta: 'Тамактарды тандоо',
-      secondaryCta: 'Өтүнмө калтыруу',
+      secondaryCta: 'Буюртма берүү',
       facts: 'Салаттар 1 кг жана 0,5 кг · Закускалар жана торт-салаттар · Сеттер, боорсок жана жемиш чайлары',
       preorder: 'Бардык буюртмалар алдын ала кабыл алынат — 24–48 саат мурун',
       imageAlt: 'DAAM HOUSE фирмалык таңгактагы жаңы салаттары, Бишкек',
@@ -651,7 +654,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       eyebrow: 'Байланыш',
       title: 'DAAM HOUSE менен байланышыңыз',
       subtitle:
-        'Форма аркылуу өтүнмө калтырыңыз же WhatsApp Business’ке жазыңыз — тамактарды тандап, коноктордун санына жараша дасторконду эсептеп беребиз.',
+        'WhatsApp Business’ке жазыңыз — тамактарды тандап, коноктордун санына жараша дасторконду эсептеп беребиз.',
       cityLabel: 'Шаар',
       cityValue: 'Бишкек',
       phoneLabel: 'Телефон жана WhatsApp',
@@ -665,7 +668,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       whatsappQrAlt: 'DAAM HOUSE WhatsApp Business QR-коду',
     },
     form: {
-      title: 'Өтүнмө калтыруу',
+      title: 'Буюртма берүү',
       subtitle:
         'Тамактарды жана сумманы текшерип, күнүн, убактысын жана дарегин көрсөтүңүз — өтүнмө WhatsApp аркылуу бизге келет.',
       nameLabel: 'Атыңыз',
@@ -788,7 +791,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       step2TextNoSum: 'Сумманы WhatsApp’та ырастайбыз, андан кийин банк тиркемесинде QR-кодду сканерлеп төлөңүз.',
       bankAppBtn: 'Банк тиркемесинде төлөө',
       bankAppCallout: '👇 Төлөө үчүн банкыңызды басыңыз',
-      bankAppHint: 'Башка банк (Optima24, KICB, DemirBank, Элкарт ж.б.): «Башка банк» баскычын басыңыз — QR-код галереяга сакталат. Банкыңыздын тиркемесин ачып → «QR менен төлөө» → галереядан сүрөттү тандаңыз. Алуучу — DAAM HOUSE.',
+      bankAppHint: 'Башка банк (Optima24, KICB, DemirBank ж.б.): «Башка банк» баскычын басыңыз — QR-код галереяга сакталат. Банкыңыздын тиркемесин ачып → «QR менен төлөө» → галереядан сүрөттү тандаңыз. Алуучу — DAAM HOUSE.',
       otherBankBtn: 'Башка банк',
       saveQrBtn: 'QR-кодду галереяга сактоо',
       saveQrHint: 'Банк баскычы ачылбаса: QR-кодду сактап, банкыңыздын тиркемесин ачыңыз → «QR менен төлөө» → галереядан сүрөттү тандаңыз.',

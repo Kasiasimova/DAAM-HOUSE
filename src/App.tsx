@@ -147,7 +147,7 @@ export default function App() {
     url.searchParams.delete('session_id');
     window.history.replaceState(null, '', url.toString());
   }, [paymentStatus]);
-  const [isContactsVisible, setIsContactsVisible] = useState(false);
+  const [isOrderVisible, setIsOrderVisible] = useState(false);
 
   // 3-field inquiry form state: Имя / Атыңыз, Телефон, Сообщение / Билдирүү
   const [clientName, setClientName] = useState('');
@@ -189,7 +189,7 @@ export default function App() {
   };
 
   const nameInputRef = useRef<HTMLInputElement | null>(null);
-  const contactsSectionRef = useRef<HTMLElement | null>(null);
+  const orderSectionRef = useRef<HTMLElement | null>(null);
 
   const t = TRANSLATIONS[lang];
 
@@ -205,20 +205,20 @@ export default function App() {
   useEffect(() => {
     if (!mobileMenuOpen) return;
     const closeOnResize = () => {
-      if (window.innerWidth >= 768) setMobileMenuOpen(false);
+      if (window.innerWidth >= 1280) setMobileMenuOpen(false);
     };
     window.addEventListener('resize', closeOnResize);
     return () => window.removeEventListener('resize', closeOnResize);
   }, [mobileMenuOpen]);
 
   useEffect(() => {
-    const target = contactsSectionRef.current;
+    const target = orderSectionRef.current;
     if (!target || typeof IntersectionObserver === 'undefined') return;
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
         if (entry) {
-          setIsContactsVisible(entry.isIntersecting);
+          setIsOrderVisible(entry.isIntersecting);
         }
       },
       { threshold: 0.15 },
@@ -232,6 +232,7 @@ export default function App() {
       { href: '#menu', label: t.nav.menu },
       { href: '#photos', label: 'Видео' },
       { href: '#how-it-works', label: t.nav.howItWorks },
+      { href: '#order', label: t.nav.checkout },
       { href: '#payment', label: lang === 'ky' ? 'Төлөм' : 'Оплата' },
       { href: '#contacts', label: t.nav.contacts },
     ],
@@ -323,13 +324,13 @@ export default function App() {
 
   const handleNavClick = () => setMobileMenuOpen(false);
 
-  const scrollToContactsAndFocus = (prefillMessage?: string) => {
+  const scrollToOrderAndFocus = (prefillMessage?: string) => {
     if (prefillMessage !== undefined) {
       setClientMessage(prefillMessage);
       setSubmittedLead(null);
       setFormError(null);
     }
-    const section = document.getElementById('contacts');
+    const section = document.getElementById('order');
     if (section) {
       section.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -341,7 +342,7 @@ export default function App() {
   const handleTransferCartToForm = () => {
     const summary = buildOrderMessage(cart, lang);
     setCartOpen(false);
-    scrollToContactsAndFocus(summary);
+    scrollToOrderAndFocus(summary);
   };
 
   // Единый шаг оформления — и из формы, и из корзины.
@@ -476,7 +477,7 @@ export default function App() {
 
           <nav
             aria-label={lang === 'ky' ? 'Негизги навигация' : 'Основная навигация'}
-            className="hidden items-center gap-7 lg:flex lg:gap-8"
+            className="hidden items-center gap-6 xl:flex"
           >
             {navLinks.map((link) => (
               <a
@@ -539,7 +540,7 @@ export default function App() {
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-expanded={mobileMenuOpen}
               aria-label={mobileMenuOpen ? t.nav.closeMenu : t.nav.openMenu}
-              className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#F8F1E2]/15 bg-[#0C3E2F] text-[#F8F1E2] lg:hidden"
+              className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#F8F1E2]/15 bg-[#0C3E2F] text-[#F8F1E2] xl:hidden"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -550,7 +551,7 @@ export default function App() {
         {mobileMenuOpen && (
           <nav
             aria-label={lang === 'ky' ? 'Мобилдик навигация' : 'Мобильная навигация'}
-            className="border-t border-[#F8F1E2]/10 bg-[#072E23] px-4 py-3 lg:hidden"
+            className="border-t border-[#F8F1E2]/10 bg-[#072E23] px-4 py-3 xl:hidden"
           >
             <div className="flex flex-col divide-y divide-[#F8F1E2]/10">
               {navLinks.map((link) => (
@@ -593,46 +594,31 @@ export default function App() {
           </div>
         </section>
 
-        <PaymentSection
-          lang={lang}
-          banks={[...BANK_APP_LINKS.map((b) => b.name), 'DemirBank', 'Optima24', 'KICB', 'Элкарт']}
-          total={cartKnownTotal}
-          hasOrder={!!submittedLead}
-        />
-
-        {/* 4. Контакты, расчёт заказа и форма заявки (строго 3 поля) */}
+        {/* 4. Оформление заказа: расчёт и форма */}
         <section
-          ref={contactsSectionRef}
-          id="contacts"
+          ref={orderSectionRef}
+          id="order"
           className="scroll-mt-20 border-t border-[#F8F1E2]/10 bg-[#0A3628] py-16 sm:py-24"
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-3xl">
                 <div>
-                  <p className="text-xs font-semibold tracking-[0.16em] text-[#BCCBC0] uppercase">
-                    {t.contacts.eyebrow}
-                  </p>
-                  <h2 className="font-display mt-2 text-3xl leading-tight font-semibold text-[#F8F1E2] sm:text-5xl">
-                    {t.contacts.title}
+                  <h2 className="font-display text-3xl leading-tight font-semibold text-[#F8F1E2] sm:text-5xl">
+                    {t.form.title}
                   </h2>
-                  <p className="mt-3 text-base text-[#BCCBC0]">{t.contacts.subtitle}</p>
+                  <p className="mt-3 text-base text-[#BCCBC0]">{t.form.subtitle}</p>
                 </div>
 
             </div>
 
             {/* 1. Заказ: блюда, сумма и данные клиента */}
-            <div id="order-form" className="mx-auto mt-8 max-w-3xl scroll-mt-20">
+            <div className="mx-auto mt-8 max-w-3xl">
                 <div className="rounded-2xl border border-[#F8F1E2]/12 bg-[#0C3E2F] p-6 sm:p-8 lg:p-10">
-                  <h3 className="font-display text-3xl font-semibold text-[#F8F1E2]">
-                    {t.form.title}
-                  </h3>
-                  <p className="mt-2 text-sm text-[#BCCBC0]">{t.form.subtitle}</p>
-
                   {/* Встроенный расчёт заказа (как #orderCart у Munduz) */}
                   {!submittedLead && (
                     <div
                       id="orderCart"
-                      className="mt-6 rounded-xl border border-[#F8F1E2]/14 bg-[#072E23] p-4 sm:p-5"
+                      className="rounded-xl border border-[#F8F1E2]/14 bg-[#072E23] p-4 sm:p-5"
                     >
                       {cart.length === 0 ? (
                         <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
@@ -770,7 +756,7 @@ export default function App() {
                   )}
 
                   {submittedLead ? (
-                    <div id="order-done" className="mt-6 scroll-mt-24 space-y-4">
+                    <div id="order-done" className="scroll-mt-24 space-y-4">
                       <div className="rounded-xl bg-[#0E4B39] p-5 text-[#F8F1E2]">
                         <div className="flex items-center gap-2.5">
                           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#C9A45C] text-[#05291F]">
@@ -972,8 +958,27 @@ export default function App() {
                 </div>
             </div>
 
-            {/* 2. Оплата: QR-код, WhatsApp и напоминание про чек */}
-            <div className="mx-auto mt-10 max-w-3xl space-y-5">
+          </div>
+        </section>
+
+        <PaymentSection
+          lang={lang}
+          banks={[...BANK_APP_LINKS.map((b) => b.name), 'DemirBank', 'Optima24', 'KICB']}
+          total={cartKnownTotal}
+          hasOrder={!!submittedLead}
+        />
+
+        {/* 5. Контакты: напоминание про чек, WhatsApp, телефон */}
+        <section id="contacts" className="scroll-mt-20 bg-[#0A3628] py-16 sm:py-24">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-3xl space-y-5">
+              <div className="pb-3">
+                <h2 className="font-display text-3xl leading-tight font-semibold text-[#F8F1E2] sm:text-5xl">
+                  {t.contacts.title}
+                </h2>
+                <p className="mt-3 text-base text-[#BCCBC0]">{t.contacts.subtitle}</p>
+              </div>
+
               <div className="flex items-start gap-3 rounded-2xl border border-[#C9A45C]/50 bg-[#123F2D] p-5">
                 <Bell className="mt-0.5 h-5 w-5 shrink-0 text-[#E3B964]" strokeWidth={1.8} />
                 <div>
@@ -1103,7 +1108,7 @@ export default function App() {
       </footer>
 
       {/* Плавающая панель заказа (Desktop bottom-left + Mobile sticky bottom bar) */}
-      {cartCount > 0 && !isContactsVisible && (
+      {cartCount > 0 && !isOrderVisible && (
         <div
           id="orderDock"
           className="fixed inset-x-0 bottom-0 z-30 border-t border-[#F8F1E2]/15 bg-[#072E23]/95 p-3 backdrop-blur-md md:inset-x-auto md:bottom-5 md:left-6 md:rounded-2xl md:border md:bg-[#0C3E2F] md:p-3.5 md:shadow-xl"
@@ -1129,7 +1134,7 @@ export default function App() {
 
             <button
               type="button"
-              onClick={() => scrollToContactsAndFocus()}
+              onClick={() => scrollToOrderAndFocus()}
               className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg bg-[#F8F1E2] px-4 text-sm font-semibold text-[#05291F] transition-colors hover:bg-white"
             >
               <span>{t.orderSummary.dockAction}</span>
@@ -1198,7 +1203,7 @@ export default function App() {
         lang={lang}
         hasCartItems={cartCount > 0}
         cartSummary={buildOrderMessage(cart, lang)}
-        onTransferSummaryToForm={(summary) => scrollToContactsAndFocus(summary)}
+        onTransferSummaryToForm={(summary) => scrollToOrderAndFocus(summary)}
       />
     </div>
   );
