@@ -9,8 +9,8 @@ interface PhotoVideoProps {
 }
 
 const TEXT = {
-  ru: { title: 'Фото и видео блюд', sub: 'Нажмите на фото, чтобы увидеть его крупно, состав и цену.', video: 'Видео: собираем и упаковываем заказ', from: 'от' },
-  ky: { title: 'Тамактардын сүрөтү жана видеосу', sub: 'Чоңойтуп көрүү, курамын жана баасын билүү үчүн сүрөттү басыңыз.', video: 'Видео: буйрутманы чогултуп, таңгактайбыз', from: 'баштап' },
+  ru: { title: 'Фото и видео блюд', sub: 'Нажмите на фото, чтобы увидеть его крупно, состав и цену.', from: 'от' },
+  ky: { title: 'Тамактардын сүрөтү жана видеосу', sub: 'Чоңойтуп көрүү, курамын жана баасын билүү үчүн сүрөттү басыңыз.', from: 'баштап' },
 };
 
 const price = (formats: FormatOption[], lang: Language) => {
@@ -21,11 +21,9 @@ const price = (formats: FormatOption[], lang: Language) => {
   return lang === 'ky' ? `${min} ${TEXT.ky.from}` : `${TEXT.ru.from} ${min}`;
 };
 
-export function PhotoVideo({ lang, dishes, onOpenDish }: PhotoVideoProps) {
-  const t = TEXT[lang];
+// Видео играет, только пока его видно
+function Clip({ src, poster, title }: { src: string; poster: string; title: string }) {
   const video = useRef<HTMLVideoElement>(null);
-
-  // Видео играет, только пока его видно
   useEffect(() => {
     const el = video.current;
     if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -36,6 +34,16 @@ export function PhotoVideo({ lang, dishes, onOpenDish }: PhotoVideoProps) {
     io.observe(el);
     return () => io.disconnect();
   }, []);
+  return (
+    <figure className="photos-video">
+      <video ref={video} src={src} poster={poster} muted loop playsInline controls preload="none" aria-label={title} />
+      <figcaption>{title}</figcaption>
+    </figure>
+  );
+}
+
+export function PhotoVideo({ lang, dishes, onOpenDish }: PhotoVideoProps) {
+  const t = TEXT[lang];
 
   return (
     <section id="photos" className="photos">
@@ -43,10 +51,7 @@ export function PhotoVideo({ lang, dishes, onOpenDish }: PhotoVideoProps) {
         <h2>{t.title}</h2>
         <p>{t.sub}</p>
         <div className="photos-grid">
-          <figure className="photos-video">
-            <video ref={video} src={BRAND_ASSETS.orderVideo} poster={BRAND_ASSETS.orderVideoPoster} muted loop playsInline controls preload="none" aria-label={t.video} />
-            <figcaption>{t.video}</figcaption>
-          </figure>
+          {BRAND_ASSETS.videos.map((v) => <Clip key={v.src} src={v.src} poster={v.poster} title={v.title[lang]} />)}
           {dishes.filter((d) => d.image && !SHOWS_OTHER_DISH.has(d.id)).map((d) => (
             <button key={d.id} type="button" onClick={() => onOpenDish(d)}>
               <img src={d.image} alt={d.name[lang]} loading="lazy" />

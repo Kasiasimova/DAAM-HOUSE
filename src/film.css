@@ -227,8 +227,7 @@ a.ghost { padding: 0 20px; box-shadow: inset 0 0 0 1.5px rgb(248 241 226 / .45);
   .photos { padding: 48px 0 40px; }
   .photos-in { padding: 0 16px; }
   .photos-grid { grid-template-columns: 1fr 1fr; gap: 18px 12px; margin-top: 22px; }
-  .photos-video { grid-column: 1 / -1; grid-row: auto; }
-  .photos-video video { aspect-ratio: 4 / 5; }
+  .photos-video { grid-row: auto; }
   .photos-serving { gap: 8px; margin-top: 24px; }
   .photos-serving img { border-radius: 12px; }
 }

@@ -519,7 +519,7 @@ export function createScene(
   const askPremium = () => {
     if (premiumAsked) return;
     premiumAsked = true;
-    const t = loader.load(small ? '/assets/3d/sets-v4-s.webp' : '/assets/3d/sets-v4.webp', () => {
+    const t = loader.load(small ? '/assets/3d/sets-v5-s.webp' : '/assets/3d/sets-v5.webp', () => {
       spriteMat.uniforms.map2.value = t;
       spriteMat.uniforms.has2.value = 1;
       dirty = true;
@@ -638,9 +638,31 @@ export function createScene(
     [1.66, 0.0], [1.72, 0.09], [1.88, 0.1], [1.94, 0.07], [1.95, -0.06], [1.99, -0.08],
   ] as const).map(([x, y]) => new Vector2(x, y)), small ? 96 : 160, Math.PI);
   const lidMat = new MeshPhysicalMaterial({ color: '#005236', roughness: 0.5, specularIntensity: 0.2, clearcoat: 0.2, clearcoatRoughness: 0.2, envMapIntensity: 0.7, side: DoubleSide });
-  const makeLid = () => {
+  // Наклейка Daam House на крышке, как на настоящих заказах
+  const labelTex = loader.load('/assets/3d/nakleyka.webp', () => { dirty = true; });
+  labelTex.colorSpace = SRGBColorSpace;
+  labelTex.anisotropy = 8;
+  const labelGeo = new PlaneGeometry(1.7, 1.7);
+  const labelMat = new MeshBasicMaterial({ map: labelTex, side: DoubleSide, toneMapped: false });
+  // На куполе торта наклейка рисуется после торта, иначе он её закрывает
+  const domeLabelMat = labelMat.clone();
+  domeLabelMat.transparent = true;
+  domeLabelMat.depthTest = false;
+  const makeLabel = (y: number, order: number) => {
+    const m = new Mesh(labelGeo, order > 1 ? domeLabelMat : labelMat);
+    m.rotation.x = -Math.PI / 2;
+    m.position.y = y;
+    m.renderOrder = order;
+    return m;
+  };
+  const makeLid = (label = false) => {
     const m = new Mesh(lidGeo, lidMat);
     m.renderOrder = 1;
+    if (label) {
+      const s = makeLabel(0.05, 1);
+      s.position.z = -0.3;
+      m.add(s);
+    }
     return m;
   };
 
@@ -729,6 +751,7 @@ export function createScene(
       b.dome = makeTub();
       b.dome.scale.set(1, -DOME, 1);
       b.dome.rotation.x = 0.1;
+      b.dome.add(makeLabel(-0.012, 9));
       group.add(b.lid, b.dome);
       addShadow(group, 1.05, -0.02);
     } else if (item.kind === 'basket') {
@@ -744,7 +767,7 @@ export function createScene(
     } else if (item.kind === 'bowl') {
       Object.assign(b, item.recipe!.pairs ? buildPairs(item, idx * 977 + 13, wide) : buildBowlPieces(item, idx * 977 + 13));
       addShadow(group);
-      b.lid = makeLid();
+      b.lid = makeLid(true);
       group.add(makeTub(), b.lid);
     } else if (item.kind === 'photo') {
       const [w, h] = item.recipe?.layers.length ? [3.05, 2.3] : [4.3, 3.24];

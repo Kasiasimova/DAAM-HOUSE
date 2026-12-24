@@ -67,8 +67,10 @@ export const BRAND_ASSETS = {
   whatsappQr: '/assets/aistudio/photo_2026-11-28_14-11-45_a6ef5e32.jpg',
   whatsappPreview: '/assets/aistudio/DAAM_HOUSE_-________WhatsApp_Business_c54c463e.png',
   caesarPhoto: '/assets/aistudio/__________________283c445f.png',
-  orderVideo: '/assets/video/sborka-zakaza.mp4',
-  orderVideoPoster: '/assets/video/sborka-zakaza.jpg',
+  videos: [
+    { src: '/assets/video/gotovim-i-upakovyvaem.mp4', poster: '/assets/video/gotovim-i-upakovyvaem.jpg', title: { ru: 'Видео: готовим и упаковываем', ky: 'Видео: даярдап, таңгактайбыз' } },
+    { src: '/assets/video/sborka-zakaza.mp4', poster: '/assets/video/sborka-zakaza.jpg', title: { ru: 'Видео: собираем заказ', ky: 'Видео: буйрутманы чогултабыз' } },
+  ],
   servingPhotos: [
     '/assets/daam/podacha-1.jpg',
     '/assets/daam/podacha-2.jpg',

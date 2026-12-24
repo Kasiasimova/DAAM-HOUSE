@@ -44,7 +44,7 @@ export const RECIPES: Record<string, Recipe> = {
   'salad-caesar': { kind: 'bowl', layers: [['mayo', 6], ['cheese', 3], ['crouton', 5], ['egg', 4], ['cherry', 2], ['chicken', 1], ['lettuce', 0]] },
   'salad-olivie': { kind: 'bowl', layers: [['mayo', 6], ['pea', 3], ['egg', 2], ['pickle', 4], ['bologna', 5], ['carrot', 1], ['potato', 0]] },
   'salad-rukkola-mozzarella': { kind: 'bowl', layers: [['pomsauce', 4], ['oil', 3], ['mozzarella', 2], ['cherry', 1], ['arugula', 0]] },
-  'snack-kabachkovye-rulety': { kind: 'bowl', fill: ['zucroll'], layers: [['garlic', 2], ['tomato', 1], ['dill', 3, 'lettuce'], ['zucchini', 0]] },
+  'snack-kabachkovye-rulety': { kind: 'bowl', fill: ['zucroll'], layers: [['garlic', 2], ['tomato', 1], ['dill', 3, 'lettuce'], ['zucroll', 0]] },
   'snack-cvetnye-rulety': { kind: 'bowl', fill: ['rollg', 'rollo', 'rollb'], layers: [['mayo', 1], ['egg', 2], ['salmon', 4], ['herring', 7], ['carrot', 5], ['beet', 6], ['spinach', 0]] },
   'snack-tort-pod-shuboy': { kind: 'cake', cake: 'shuba', layers: [['mayo', 6], ['onion', 5], ['egg', 4], ['carrot', 2], ['potato', 1], ['herring', 0], ['beet', 3]] },
   'snack-tort-nezhnost': { kind: 'cake', cake: 'nezhnost', layers: [['mayo', 6], ['onionw', 4], ['cheese', 5], ['cucumber', 3], ['egg', 1], ['potato', 2], ['chicken', 0]] },
