@@ -1,4 +1,4 @@
-import { timingSafeEqual } from 'node:crypto';
+import { createHash, timingSafeEqual } from 'node:crypto';
 import type { Express, Request } from 'express';
 import { waitUntil } from '@vercel/functions';
 import { handleIncoming, ownerDecision, pauseForOwner, type Deps, type Effect, type Incoming } from './engine.js';
@@ -12,12 +12,17 @@ const QR_IMAGE = `${SITE_URL}/assets/daam/qr-demir-bank.png`;
 
 const webhookKey = () => process.env.BOT_WEBHOOK_KEY?.trim() ?? '';
 
+// Telegram и заголовки HTTP принимают не все символы, поэтому наружу уходит хеш ключа, а не сам ключ.
+const hookSecret = () => createHash('sha256').update(webhookKey()).digest('hex');
+
 /** Без ключа в настройках бот закрыт для всех. */
-function keyMatches(given: unknown): boolean {
-  const expected = Buffer.from(webhookKey());
+function matches(given: unknown, secret: string): boolean {
+  const expected = Buffer.from(secret);
   const actual = Buffer.from(typeof given === 'string' ? given : '');
-  return expected.length >= 16 && expected.length === actual.length && timingSafeEqual(expected, actual);
+  return Buffer.byteLength(webhookKey()) >= 16 && expected.length === actual.length && timingSafeEqual(expected, actual);
 }
+
+const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 async function run(phone: string, e: Effect): Promise<void> {
   if (e.kind === 'text') return wa.sendText(phone, e.text);
@@ -70,7 +75,7 @@ export function registerBot(app: Express, knowledge: string) {
   };
 
   app.post('/api/whatsapp', (req, res) => {
-    if (!keyMatches(req.headers.authorization?.replace(/^Bearer /, ''))) {
+    if (!matches(req.headers.authorization?.replace(/^Bearer /, ''), hookSecret())) {
       res.sendStatus(401);
       return;
     }
@@ -88,7 +93,7 @@ export function registerBot(app: Express, knowledge: string) {
   });
 
   app.post('/api/telegram', async (req, res) => {
-    if (!keyMatches(req.headers['x-telegram-bot-api-secret-token'])) {
+    if (!matches(req.headers['x-telegram-bot-api-secret-token'], hookSecret())) {
       res.sendStatus(401);
       return;
     }
@@ -102,7 +107,7 @@ export function registerBot(app: Express, knowledge: string) {
 
   // Открывается один раз после настройки ключей: подключает оба вебхука и показывает, чего не хватает.
   app.get('/api/bot-setup', async (req, res) => {
-    if (!keyMatches(req.query.key)) {
+    if (!matches(req.query.key, webhookKey())) {
       res.sendStatus(401);
       return;
     }
@@ -114,26 +119,35 @@ export function registerBot(app: Express, knowledge: string) {
         lines.push(`❌ ${name}: ${err instanceof Error ? err.message : 'ошибка'}`);
       }
     };
-    const key = webhookKey();
+    const secret = hookSecret();
+    let ownerLink = '';
     await step('База заказов', async () => {
       await store.ownerChat();
     });
     await step('Нейросеть', async () => {
       if (!process.env.GEMINI_API_KEY?.trim()) throw new Error('нет GEMINI_API_KEY');
     });
-    await step('WhatsApp', () => wa.setWebhook(`${SITE_URL}/api/whatsapp`, key));
+    await step('WhatsApp', () => wa.setWebhook(`${SITE_URL}/api/whatsapp`, secret));
     await step('Telegram', async () => {
       await telegram('setWebhook', {
         url: `${SITE_URL}/api/telegram`,
-        secret_token: key,
+        secret_token: secret,
         allowed_updates: ['message', 'callback_query'],
       });
       const me = await telegram('getMe', {});
-      return (await store.ownerChat())
-        ? ': чат для заявок подключён'
-        : `. Откройте https://t.me/${me.username}?start=${key} и нажмите Start, чтобы получать заявки`;
+      if (await store.ownerChat()) return ': чат для заявок подключён';
+      ownerLink = `https://t.me/${me.username}?start=${secret}`;
+      return ': осталось подключить чат для заявок';
     });
-    res.type('text/plain; charset=utf-8').send(lines.join('\n'));
+    const button = ownerLink
+      ? `<p><a href="${escapeHtml(ownerLink)}" target="_blank" rel="noreferrer">Открыть Telegram и нажать «Старт»</a></p>`
+      : '';
+    res
+      .set('Cache-Control', 'no-store')
+      .type('html')
+      .send(
+        `<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Бот DAAM HOUSE</title><body style="font:18px/1.6 sans-serif;margin:24px;background:#fff;color:#111">${lines.map((l) => `<div>${escapeHtml(l)}</div>`).join('')}${button}</body></html>`,
+      );
   });
 }
 
@@ -142,7 +156,7 @@ async function onTelegram(deps: Deps, req: Request): Promise<void> {
   const message = update.message;
   if (typeof message?.text === 'string' && message.chat?.type === 'private') {
     const [cmd, key] = message.text.trim().split(/\s+/);
-    if (cmd !== '/start' || !keyMatches(key)) return;
+    if (cmd !== '/start' || !matches(key, hookSecret())) return;
     await store.setOwnerChat(String(message.chat.id));
     await telegram('sendMessage', { chat_id: message.chat.id, text: 'Готово! Заявки DAAM HOUSE будут приходить сюда.' });
     return;
