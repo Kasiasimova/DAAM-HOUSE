@@ -3,6 +3,7 @@ import express from 'express';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GoogleGenAI, ThinkingLevel } from '@google/genai';
+import { registerBot } from './bot/routes.js';
 import { ALL_DISHES } from './src/data/menu.js';
 
 type BotId = 'menu' | 'banquet' | 'order';
@@ -208,6 +209,7 @@ async function generateChatReplyWithRetry(
 
 export const app = express();
 app.use(express.json({ limit: '64kb' }));
+registerBot(app, DAAM_HOUSE_KNOWLEDGE);
 {
 
   app.get('/api/health', (_req, res) => {
