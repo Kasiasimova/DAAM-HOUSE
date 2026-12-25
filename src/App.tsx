@@ -371,14 +371,6 @@ export default function App() {
       currency: 'KGS',
     });
 
-    // Сначала клиент оплачивает (экран оплаты остаётся открытым), потом одной кнопкой
-    // отправляет заказ в WhatsApp. Сразу WhatsApp открываем только если есть позиции
-    // с ценой по запросу: тогда сумму нужно сначала согласовать.
-    if (submission.hasUnpriced) {
-      const win = window.open(buildLeadWhatsAppUrl(submission, 'unpaid'), '_blank');
-      if (win) win.opener = null;
-    }
-
     // Сохраняем заказ в CRM (Supabase) и шлём уведомление владельцу в WhatsApp. Ошибка сохранения не мешает клиенту оплатить и отправить заказ.
     void fetch('/api/orders', {
       method: 'POST',
@@ -407,10 +399,15 @@ export default function App() {
       }),
     }).catch(() => undefined);
 
+    // Сразу открываем WhatsApp с готовым заказом: так заявка приходит владельцу, даже если клиент
+    // оплатит позже. Экран оплаты остаётся на сайте. Если окно заблокировано, есть кнопка в шаге 1.
+    const win = window.open(buildLeadWhatsAppUrl(submission, 'unpaid'), '_blank');
+    if (win) win.opener = null;
+
     setCart([]);
     setClientMessage('');
 
-    // Показываем шаги «оплата по QR → заказ и чек в WhatsApp» сразу на месте формы.
+    // Показываем шаги «заказ в WhatsApp → оплата по QR → чек» сразу на месте формы.
     setTimeout(() => {
       document.getElementById('order-done')?.scrollIntoView({ behavior: 'instant', block: 'start' });
     }, 50);
@@ -624,6 +621,20 @@ export default function App() {
                         )}
                       </div>
 
+                      <div className="rounded-xl border border-[#F8F1E2]/15 bg-[#072E23] p-5">
+                        <p className="text-sm font-semibold text-[#F8F1E2]">{t.done.orderTitle}</p>
+                        <p className="mt-1 text-sm text-[#BCCBC0]">{t.done.orderText}</p>
+                        <a
+                          href={buildLeadWhatsAppUrl(submittedLead, 'unpaid')}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-3 flex min-h-[50px] items-center justify-center gap-2 rounded-lg bg-[#1F8A4C] px-3 py-2.5 text-[15px] sm:text-base font-semibold text-white transition-colors hover:bg-[#18703D]"
+                        >
+                          <MessageCircle className="h-5 w-5" />
+                          <span>{t.done.sendUnpaidBtn}</span>
+                        </a>
+                      </div>
+
                       <div className="rounded-xl border border-[#F8F1E2]/15 bg-[#0C3E2F] p-5">
                         <p className="text-sm font-semibold text-[#F8F1E2]">{t.done.payTitle}</p>
                         <div className="mt-3 flex flex-col items-center gap-4 sm:flex-row sm:items-start">
@@ -672,18 +683,10 @@ export default function App() {
                           href={buildLeadWhatsAppUrl(submittedLead, 'paid')}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="mt-3 flex min-h-[50px] items-center justify-center gap-2 rounded-lg bg-[#1F8A4C] px-5 text-base font-semibold text-white transition-colors hover:bg-[#18703D]"
+                          className="mt-3 flex min-h-[50px] items-center justify-center gap-2 rounded-lg bg-[#1F8A4C] px-3 py-2.5 text-[15px] sm:text-base font-semibold text-white transition-colors hover:bg-[#18703D]"
                         >
                           <MessageCircle className="h-5 w-5" />
                           <span>{t.done.sendBtn}</span>
-                        </a>
-                        <a
-                          href={buildLeadWhatsAppUrl(submittedLead, 'unpaid')}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="mt-2 flex min-h-[46px] items-center justify-center rounded-lg border border-[#F8F1E2]/30 bg-[#0C3E2F] px-5 text-sm font-semibold text-[#F8F1E2] transition-colors hover:bg-white/10"
-                        >
-                          {t.done.sendUnpaidBtn}
                         </a>
                       </div>
 
